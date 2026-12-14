@@ -12,13 +12,10 @@ Terakhir diperbarui: 14 Desember 2026.
 
 - **Bahasa:** balas pemilik dalam Bahasa Indonesia. Teks UI juga Bahasa Indonesia.
   Komentar kode boleh Bahasa Inggris.
-- **Branch kerja:** `claude/clever-dirac-8olqro`.
-  - PR terbuka: https://github.com/riyandimuhamad/jdmusicent/pull/1, ke `main`.
-  - Setiap push ke branch ini otomatis memperbarui PR tersebut.
-- **Setiap perubahan di-commit dan di-push** ke branch itu. Ini permintaan tetap pemilik:
+- **Branch kerja:** `main` (sebelumnya `claude/clever-dirac-8olqro`, sudah digabung ke `main`).
+- **Setiap perubahan di-commit dan di-push** ke `main`. Ini permintaan tetap pemilik:
   "perubahan apapun itu push github jadi nanti tinggal tarik lalu running di local".
 - Jangan commit `.env` atau `.env.local`.
-- Jangan buat PR baru kecuali diminta.
 - **Budaya:** semua tema undangan mengambil budaya daerah atau negara tertentu.
   - Jangan mengklaim atau mencampur budaya sembarangan.
   - Setiap motif harus sesuai asal daerahnya; sumbernya dicatat di `TEMA-UNDANGAN.md`.
