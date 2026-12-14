@@ -918,6 +918,198 @@ const EMBLEMS = {
       ))}
     </>
   ),
+
+  /* Cenderawasih: bird of paradise on a branch, plumes falling behind */
+  cenderawasih: () => (
+    <>
+      <path d="M36 96 Q100 86 168 94" {...stroke(1.3, 0.6)} />
+      {[[196, 50, 6], [206, 46, 6], [216, 42, 5.5], [226, 38, 5], [238, 32, 4.5]].map(([r, len, w], i) => (
+        <Leaf key={i} x={84} y={68} len={len} w={w} rot={r} color={i % 2 ? A : B} o={0.85} />
+      ))}
+      <path d="M84 70 C74 96 96 106 112 98 C118 95 116 88 110 90" {...stroke(1.1)} />
+      <path d="M86 70 C80 102 60 108 50 100 C46 96 50 90 55 93" {...stroke(1.1)} />
+      <ellipse cx="94" cy="62" rx="16" ry="9" transform="rotate(-24 94 62)" {...fill()} />
+      <path d="M88 60 Q98 48 108 58 Q98 64 88 60Z" fill={B} opacity="0.9" />
+      <circle cx="110" cy="48" r="6.5" {...fill()} />
+      <path d="M115 46 L124 45 L116 51Z" {...fill()} />
+      <circle cx="111.5" cy="47" r="1.3" fill="var(--bg)" />
+      <path d="M96 70 L96 90 M101 68 L103 89" {...stroke(1.1)} />
+    </>
+  ),
+
+  /* Surya Majapahit: eight-rayed sun of the Majapahit court */
+  surya: () => (
+    <>
+      <circle cx="100" cy="60" r="44" {...stroke(1, 0.45)} />
+      {Array.from({ length: 16 }).map((_, i) => {
+        const a = (Math.PI * 2 * i) / 16;
+        return <circle key={i} cx={r2(100 + Math.cos(a) * 50)} cy={r2(60 + Math.sin(a) * 50)} r="1.6" fill={B} />;
+      })}
+      {Array.from({ length: 8 }).map((_, i) => (
+        <path key={`l${i}`} d="M100 20 L106 48 L100 60 L94 48Z" transform={`rotate(${i * 45} 100 60)`} {...fill(0.95)} />
+      ))}
+      {Array.from({ length: 8 }).map((_, i) => (
+        <path key={`s${i}`} d="M100 30 L103 50 L100 60 L97 50Z" transform={`rotate(${22.5 + i * 45} 100 60)`} fill={B} opacity="0.9" />
+      ))}
+      <circle cx="100" cy="60" r="12" fill="var(--bg)" stroke={A} strokeWidth="1.4" />
+      <circle cx="100" cy="60" r="5" {...fill()} />
+    </>
+  ),
+
+  /* Bubungan Tinggi: the steep-roofed Banjar house with its side wings */
+  bubungan: () => (
+    <>
+      <path d="M30 108 H170" {...stroke(1.2, 0.6)} />
+      <path d="M68 66 L100 10 L132 66Z" fill={A} opacity="0.12" />
+      <path d="M68 66 L100 10 L132 66" {...stroke(1.6)} />
+      <path d="M84 38 H116 M77 52 H123" {...stroke(1, 0.5)} />
+      <path d="M100 10 V3" {...stroke(1.4)} />
+      <circle cx="100" cy="3" r="2" fill={B} />
+      <rect x="76" y="66" width="48" height="28" {...stroke(1.4)} />
+      <rect x="93" y="74" width="14" height="20" fill={B} opacity="0.85" />
+      <Mirror>
+        <path d="M38 76 L58 60 L76 68" {...stroke(1.4)} />
+        <rect x="44" y="76" width="32" height="18" {...stroke(1.2, 0.9)} />
+        {[50, 62].map((x) => (
+          <path key={x} d={`M${x} 94 V108`} {...stroke(1.1, 0.7)} />
+        ))}
+        <path d="M84 94 V108" {...stroke(1.1, 0.7)} />
+      </Mirror>
+    </>
+  ),
+
+  /* Angso Duo: the pair of swans of Jambi, beaks almost touching */
+  angso: () => (
+    <>
+      <path d="M36 104 Q68 96 100 104 T164 104" {...stroke(1.1, 0.5)} />
+      <Flower x={100} y={22} r={6} petals={6} color={B} />
+      <Mirror>
+        <ellipse cx="66" cy="84" rx="26" ry="11" {...fill()} />
+        <path d="M50 80 Q66 64 82 78 Q66 86 50 80Z" fill={B} opacity="0.85" />
+        <path d="M84 82 C98 72 74 50 84 38 C88 33 95 34 95 40" {...stroke(4.5)} />
+        <path d="M95 38 L100 41 L95 43Z" {...fill()} />
+        <circle cx="90.5" cy="38" r="1.1" fill="var(--bg)" />
+      </Mirror>
+    </>
+  ),
+
+  /* Siwaluh Jabu: Karo house roof crowned with buffalo horns */
+  siwaluh: () => (
+    <>
+      <path d="M30 108 H170" {...stroke(1.2, 0.6)} />
+      <path d="M68 46 L100 20 L132 46Z" fill={A} opacity="0.12" />
+      <path d="M68 46 L100 20 L132 46" {...stroke(1.5)} />
+      {[0, 1, 2].map((i) => (
+        <path key={i} d={`M${80 + i * 10} 46 L${100 + i * 4} ${30 + i * 5}`} {...stroke(0.9, 0.55)} />
+      ))}
+      <path d="M34 78 L66 46 H134 L166 78Z" {...stroke(1.5)} />
+      <path d="M50 78 L72 56 H128 L150 78" {...stroke(1, 0.5)} />
+      <rect x="52" y="78" width="96" height="16" {...stroke(1.3)} />
+      <Mirror>
+        <path d="M100 20 C92 18 86 12 86 4" {...stroke(2.4)} />
+        <path d="M60 94 V108 M80 94 V108" {...stroke(1.1, 0.7)} />
+        <Diamond x={64} y={86} r={3} fill={B} />
+      </Mirror>
+    </>
+  ),
+
+  /* Karawo: Gorontalo openwork embroidery, a flower inside a drawn grid */
+  karawo: () => (
+    <>
+      <rect x="62" y="22" width="76" height="76" {...stroke(1.4)} />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <g key={i}>
+          <path d={`M${73 + i * 11} 22 V98`} {...stroke(0.6, 0.3)} />
+          <path d={`M62 ${33 + i * 11} H138`} {...stroke(0.6, 0.3)} />
+        </g>
+      ))}
+      <Flower x={100} y={60} r={14} petals={8} color={B} />
+      <circle cx="100" cy="60" r="4" {...fill()} />
+      <Mirror>
+        <Diamond x={62} y={22} r={4} fill={A} />
+        <Diamond x={62} y={98} r={4} fill={A} />
+        <path d="M30 60 H54" {...stroke(1.2, 0.7)} />
+        <Diamond x={44} y={60} r={3} fill={B} />
+      </Mirror>
+    </>
+  ),
+
+  /* Kembang: a batik pesisir bouquet with isen-isen dots */
+  kembang: () => (
+    <>
+      <path d="M100 108 Q100 76 100 50" {...stroke(1.3)} />
+      <Mirror>
+        <path d="M100 96 Q84 80 70 62" {...stroke(1.1)} />
+        <Leaf x={92} y={86} len={18} w={6} rot={-55} color={B} o={0.85} />
+        <Leaf x={100} y={104} len={20} w={6.5} rot={-80} color={A} o={0.7} />
+        <Flower x={68} y={58} r={8} petals={6} color={B} />
+        {[[52, 44], [58, 36], [82, 30], [48, 70]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="1.4" fill={A} opacity="0.6" />
+        ))}
+      </Mirror>
+      <Flower x={100} y={38} r={13} petals={8} color={A} />
+    </>
+  ),
+
+  /* Mbaru Niang: the conical houses of Wae Rebo, Manggarai */
+  mbaruniang: () => (
+    <>
+      <path d="M24 106 H176" {...stroke(1.2, 0.6)} />
+      <path d="M54 104 Q74 40 100 10 Q126 40 146 104Z" fill={A} opacity="0.12" />
+      <path d="M54 104 Q74 40 100 10 Q126 40 146 104" {...stroke(1.6)} />
+      <path d="M86 40 Q100 44 114 40 M76 60 Q100 65 124 60 M66 82 Q100 88 134 82" {...stroke(1, 0.55)} />
+      <path d="M93 6 Q100 12 107 6" {...stroke(1.4)} />
+      <rect x="94" y="90" width="12" height="14" fill={B} opacity="0.85" />
+      <Mirror>
+        <path d="M24 106 Q32 82 40 66 Q48 82 56 106" {...stroke(1.1, 0.5)} />
+      </Mirror>
+    </>
+  ),
+
+  /* Ti'i Langga: the lontar hat of Rote with its upright crest */
+  tiilangga: () => (
+    <>
+      <ellipse cx="100" cy="94" rx="58" ry="10" {...stroke(1.6)} />
+      <path d="M66 92 Q70 64 100 60 Q130 64 134 92" fill={A} opacity="0.12" />
+      <path d="M66 92 Q70 64 100 60 Q130 64 134 92" {...stroke(1.5)} />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <path key={i} d={`M${74 + i * 12} 88 L${82 + i * 12} 68`} {...stroke(0.8, 0.45)} />
+      ))}
+      <path d="M70 84 Q100 76 130 84" stroke={B} strokeWidth="2.4" fill="none" />
+      <path d="M97 61 C95 42 101 24 91 6 L96 5 C105 22 104 42 103 61Z" {...fill()} />
+      <Mirror>
+        <Diamond x={44} y={94} r={3} fill={B} />
+      </Mirror>
+    </>
+  ),
+
+  /* Sandeq: the Mandar outrigger sailboat */
+  sandeq: () => (
+    <>
+      <path d="M30 110 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" {...stroke(1, 0.5)} />
+      <path d="M98 86 V8" {...stroke(1.4)} />
+      <path d="M100 12 L152 78 L100 80Z" fill={B} opacity="0.85" />
+      <path d="M96 16 L62 76 L96 78Z" fill={A} opacity="0.35" />
+      <path d="M52 90 Q100 102 150 90 L144 84 H58Z" {...fill()} />
+      <path d="M38 100 H162" {...stroke(1.3)} />
+      <path d="M70 90 L64 100 M130 90 L136 100" {...stroke(1.2)} />
+    </>
+  ),
+
+  /* Tulip: Ottoman/Delft tulip with saz leaves */
+  tulip: () => (
+    <>
+      <path d="M100 110 Q100 80 100 52" {...stroke(1.3)} />
+      <path d="M100 54 C86 48 84 28 88 14 Q94 26 100 18 Q106 26 112 14 C116 28 114 48 100 54Z" {...fill()} />
+      <path d="M100 50 C96 42 96 32 100 24 C104 32 104 42 100 50Z" fill={B} opacity="0.75" />
+      <Mirror>
+        <path d="M100 104 C80 96 66 76 58 58 C76 70 90 84 100 98Z" fill={B} opacity="0.85" />
+        <path d="M58 58 C50 50 52 40 58 34 C62 42 66 48 58 58Z" {...fill(0.9)} />
+        <circle cx="42" cy="80" r="2" fill={A} opacity="0.6" />
+        <circle cx="50" cy="94" r="1.5" fill={A} opacity="0.5" />
+      </Mirror>
+    </>
+  ),
 };
 
 export function Emblem({ motif, initials, className, style }) {
@@ -1052,8 +1244,23 @@ const TILES = {
   pasura: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44'><rect x='2' y='2' width='40' height='40' fill='none' stroke='${a}' stroke-width='1'/><circle cx='22' cy='22' r='9' fill='none' stroke='${a}' stroke-width='1.2'/><path d='M22 13 V31 M13 22 H31' stroke='${a}' stroke-width='1.2'/><circle cx='22' cy='22' r='2.6' fill='${b}'/><path d='M2 2 L8 8 M42 2 L36 8 M2 42 L8 36 M42 42 L36 36' stroke='${b}' stroke-width='1.2'/></svg>`,
   tapis: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='40'><rect y='0' width='48' height='2' fill='${a}'/><rect y='18' width='48' height='4' fill='${b}'/><path d='M6 14 H30 L26 9 H10Z M18 9 V3 L26 9' fill='none' stroke='${a}' stroke-width='1'/><path d='M0 32 L6 26 L12 32 L18 26 L24 32 L30 26 L36 32 L42 26 L48 32' fill='none' stroke='${a}' stroke-width='1'/></svg>`,
   sasirangan: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><path d='M6 0 L12 9 L6 18 L12 27 L6 36' fill='none' stroke='${a}' stroke-width='1.4'/><path d='M24 0 L30 9 L24 18 L30 27 L24 36' fill='none' stroke='${b}' stroke-width='1.4'/><circle cx='18' cy='9' r='1.2' fill='${a}'/><circle cx='18' cy='27' r='1.2' fill='${b}'/></svg>`,
+  // Kept for reference only: Javanese custom avoids parang at weddings, so no wedding theme uses it.
   parang: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path d='M-10 30 L30 -10 M10 50 L50 10' stroke='${a}' stroke-width='1.2'/><path d='M4 24 C8 16 16 16 14 22 C12 28 20 28 24 20' fill='none' stroke='${b}' stroke-width='1.1'/><circle cx='30' cy='30' r='1.6' fill='${a}'/></svg>`,
   tumpal: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='28' height='36'><path d='M2 34 L14 6 L26 34Z' fill='none' stroke='${a}' stroke-width='1'/><path d='M14 16 L20 32 H8Z' fill='${b}'/></svg>`,
+  /* Truntum: small blossoms, the batik worn by the couple's parents */
+  truntum: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><path d='M5 9 H13 M9 5 V13 M6.2 6.2 L11.8 11.8 M11.8 6.2 L6.2 11.8 M23 27 H31 M27 23 V31 M24.2 24.2 L29.8 29.8 M29.8 24.2 L24.2 29.8' stroke='${a}' stroke-width='0.9' stroke-linecap='round'/><circle cx='9' cy='9' r='1.3' fill='${b}'/><circle cx='27' cy='27' r='1.3' fill='${b}'/><circle cx='27' cy='9' r='0.9' fill='${a}'/><circle cx='9' cy='27' r='0.9' fill='${a}'/></svg>`,
+  /* Gajah oling: the curling trunk of Banyuwangi batik */
+  gajaholing: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='none' stroke='${a}' stroke-width='1.1' stroke-linecap='round'><path d='M6 22 C6 8 22 4 26 12 C29 18 22 22 18 18'/><path d='M42 26 C42 40 26 44 22 36 C19 30 26 26 30 30'/></g><circle cx='18' cy='18' r='1.4' fill='${b}'/><circle cx='30' cy='30' r='1.4' fill='${b}'/></svg>`,
+  /* Corak insang: the fish-gill arcs of Pontianak Malay cloth */
+  insang: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='40' height='28'><g fill='none' stroke='${a}' stroke-width='1'><path d='M0 28 Q20 6 40 28'/><path d='M7 28 Q20 13 33 28'/></g><circle cx='20' cy='22' r='1.3' fill='${b}'/></svg>`,
+  /* Delft: blue-and-white tile with corner quarters */
+  delft: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><rect width='56' height='56' fill='none' stroke='${a}' stroke-width='0.7'/><g fill='none' stroke='${a}' stroke-width='0.9'><path d='M0 9 A9 9 0 0 0 9 0 M47 0 A9 9 0 0 0 56 9 M56 47 A9 9 0 0 0 47 56 M9 56 A9 9 0 0 0 0 47'/></g><g fill='${b}'><ellipse cx='28' cy='22' rx='2.6' ry='5'/><ellipse cx='28' cy='34' rx='2.6' ry='5'/><ellipse cx='22' cy='28' rx='5' ry='2.6'/><ellipse cx='34' cy='28' rx='5' ry='2.6'/></g><circle cx='28' cy='28' r='2.2' fill='${a}'/></svg>`,
+  /* Talavera: bold star rosette with quarter fans */
+  talavera: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='52' height='52'><path d='M26 10 L30 22 L42 26 L30 30 L26 42 L22 30 L10 26 L22 22Z' fill='none' stroke='${a}' stroke-width='1.1'/><circle cx='26' cy='26' r='3' fill='${b}'/><g fill='${b}' opacity='0.7'><path d='M0 0 H8 A8 8 0 0 1 0 8Z M52 0 V8 A8 8 0 0 1 44 0Z M52 52 H44 A8 8 0 0 1 52 44Z M0 52 V44 A8 8 0 0 1 8 52Z'/></g></svg>`,
+  /* Iznik: small tulip sprays set in a half-drop */
+  iznik: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='64'><g fill='${a}'><path d='M12 22 C7 20 6 12 8 7 Q10 11 12 8 Q14 11 16 7 C18 12 17 20 12 22Z'/><path d='M36 54 C31 52 30 44 32 39 Q34 43 36 40 Q38 43 40 39 C42 44 41 52 36 54Z'/></g><g fill='none' stroke='${b}' stroke-width='1'><path d='M12 22 V30 M12 28 Q6 26 4 20 M36 54 V62 M36 60 Q42 58 44 52'/></g></svg>`,
+  /* Karawo: openwork grid with tiny drawn-thread blossoms */
+  karawo: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><path d='M0 0 H28 M0 0 V28' stroke='${a}' stroke-width='0.5' opacity='0.6'/><g fill='${b}'><rect x='12' y='8' width='4' height='4'/><rect x='12' y='16' width='4' height='4'/><rect x='8' y='12' width='4' height='4'/><rect x='16' y='12' width='4' height='4'/></g></svg>`,
 };
 
 /** Returns a CSS background-image value for the pattern, or "none". */

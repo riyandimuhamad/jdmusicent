@@ -45,6 +45,13 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
   if (isPublicChromeHidden(pathname)) return null;
 
   const transparent = pathname === "/" && !scrolled && !open;
@@ -134,6 +141,7 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center justify-between border-b border-white/5 py-3.5 text-[15px] ${
                     active ? "text-white" : "text-slate-300"
@@ -146,6 +154,7 @@ export default function Navbar() {
             })}
             <Link
               href="/booking"
+              onClick={() => setOpen(false)}
               className="mb-2 mt-4 rounded-full bg-brass py-3 text-center text-[14px] font-medium text-navy"
             >
               Cek ketersediaan

@@ -87,6 +87,11 @@ function toSeconds(v) {
   return parts.length === 2 ? parts[0] * 60 + parts[1] : parts[0];
 }
 
+function isoToday() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 function slugify(s) {
   return s
     .toLowerCase()
@@ -134,8 +139,12 @@ function InvitationOrderForm() {
     else if (!WA_REGEX.test(form.clientWhatsapp.replace(/[\s-]+/g, ""))) e.clientWhatsapp = "Gunakan format 08xx atau 62xx.";
     if (!form.groomName.trim()) e.groomName = "Nama lengkap mempelai pria wajib diisi.";
     if (!form.brideName.trim()) e.brideName = "Nama lengkap mempelai wanita wajib diisi.";
+    const today = isoToday();
     if (!form.akadDate) e.akadDate = "Tanggal wajib diisi.";
+    else if (form.akadDate < today) e.akadDate = "Tanggal sudah lewat.";
     if (!form.resepsiDate) e.resepsiDate = "Tanggal wajib diisi.";
+    else if (form.resepsiDate < today) e.resepsiDate = "Tanggal sudah lewat.";
+    else if (form.akadDate && form.resepsiDate < form.akadDate) e.resepsiDate = `Resepsi tidak boleh sebelum ${ceremony.toLowerCase()}.`;
     if (!form.venue.trim()) e.venue = "Nama venue resepsi wajib diisi.";
     setErrors(e);
     return e;
@@ -192,8 +201,11 @@ Terima kasih.`;
     const resepsiLabel = longDate(form.resepsiDate);
 
     try {
+      const base = `${slugify(form.groomNick || form.groomName) || "mempelai"}-${slugify(form.brideNick || form.brideName) || "mempelai"}`;
+      let id = base;
+      for (let n = 2; n < 20 && (await mockDb.getClient(id).catch(() => null)); n++) id = `${base}-${n}`;
       await mockDb.addClient({
-        id: `${slugify(form.groomNick || form.groomName)}-${slugify(form.brideNick || form.brideName)}`,
+        id,
         groom: form.groomName.trim(),
         bride: form.brideName.trim(),
         groomNick: form.groomNick.trim() || undefined,
@@ -217,7 +229,8 @@ Terima kasih.`;
         assets: {
           gallery: [],
           bgmTitle: form.bgmTitle,
-          bgmUrl: form.bgmUrl,
+          // Reference link for the admin, who uploads a playable audio file.
+          bgmRef: form.bgmUrl,
           bgmStart: toSeconds(form.bgmStart),
           driveLink: form.driveLink,
         },
@@ -243,6 +256,8 @@ Terima kasih.`;
           onChange={set}
           placeholder={opts.placeholder}
           inputMode={opts.inputMode}
+          min={opts.min}
+          suppressHydrationWarning={opts.type === "date" || undefined}
           error={errors[name]}
         />
       )}
@@ -337,14 +352,14 @@ Terima kasih.`;
           <FormSection step={4} title="Waktu dan tempat">
             <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-stone">{ceremony}</p>
             <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
-              {input("akadDate", "Tanggal", { required: true, type: "date" })}
+              {input("akadDate", "Tanggal", { required: true, type: "date", min: isoToday() })}
               {input("akadTime", "Waktu", { placeholder: "08.00 – 10.00 WIB" })}
             </div>
             {input("akadVenue", "Tempat", { hint: "Kosongkan bila sama dengan venue resepsi." })}
 
             <p className="pt-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-stone">Resepsi</p>
             <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
-              {input("resepsiDate", "Tanggal", { required: true, type: "date" })}
+              {input("resepsiDate", "Tanggal", { required: true, type: "date", min: form.akadDate || isoToday() })}
               {input("resepsiTime", "Waktu", { placeholder: "11.00 – 14.00 WIB" })}
             </div>
             {input("venue", "Nama venue", { required: true, placeholder: "Nama gedung atau rumah" })}
@@ -355,7 +370,7 @@ Terima kasih.`;
           <FormSection step={5} title="Musik dan foto">
             <div className="grid gap-5 sm:grid-cols-2">
               {input("bgmTitle", "Judul lagu latar")}
-              {input("bgmUrl", "Tautan lagu", { type: "url", placeholder: "YouTube atau Spotify" })}
+              {input("bgmUrl", "Tautan lagu", { type: "url", placeholder: "YouTube atau Spotify", hint: "Sebagai referensi; tim kami yang menyiapkan berkas audionya." })}
             </div>
             {input("bgmStart", "Mulai diputar dari", { placeholder: "01:15", className: "sm:max-w-[200px]" })}
             {input("driveLink", "Folder foto prewedding", { type: "url", placeholder: "Google Drive atau Dropbox" })}

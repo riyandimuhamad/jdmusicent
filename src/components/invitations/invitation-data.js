@@ -40,32 +40,51 @@ const firstName = (full = "") =>
     .split(/\s+/)[0] || full;
 
 /** "Sabtu, 19 Juni 2027" + "11.00 WIB" -> Date (WIB). */
-export function parseIndoDate(dateStr, timeStr) {
+/** UTC offset for the Indonesian time zone written in a time string. */
+function zoneOffset(timeStr) {
+  const t = String(timeStr || "").toUpperCase();
+  if (/\bWITA\b/.test(t)) return "+08:00";
+  if (/\bWIT\b/.test(t)) return "+09:00";
+  return "+07:00";
+}
+
+/**
+ * "Sabtu, 19 Juni 2027" + "11.00 – 14.00 WITA" -> Date of the start time.
+ * Pass { end: true } to get the end of a time range instead.
+ */
+export function parseIndoDate(dateStr, timeStr, { end = false } = {}) {
   if (!dateStr) return null;
+  let y, mo, d;
   const m = String(dateStr).toLowerCase().match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
-  if (!m || MONTHS[m[2]] === undefined) {
-    const d = new Date(dateStr);
-    return Number.isNaN(d.getTime()) ? null : d;
+  const iso = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m && MONTHS[m[2]] !== undefined) [y, mo, d] = [m[3], MONTHS[m[2]] + 1, Number(m[1])];
+  else if (iso) [y, mo, d] = [iso[1], Number(iso[2]), Number(iso[3])];
+  else {
+    const fallback = new Date(dateStr);
+    return Number.isNaN(fallback.getTime()) ? null : fallback;
   }
-  const t = String(timeStr || "").match(/(\d{1,2})[.:](\d{2})/);
-  const hh = t ? Number(t[1]) : 8;
-  const mm = t ? Number(t[2]) : 0;
-  const iso = `${m[3]}-${String(MONTHS[m[2]] + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}T${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:00+07:00`;
-  return new Date(iso);
+  const times = [...String(timeStr || "").matchAll(/(\d{1,2})[.:](\d{2})/g)];
+  const pick = end ? times[1] : times[0];
+  if (end && !pick) return null;
+  const hh = pick ? Number(pick[1]) : 8;
+  const mm = pick ? Number(pick[2]) : 0;
+  const p2 = (n) => String(n).padStart(2, "0");
+  return new Date(`${y}-${p2(mo)}-${p2(d)}T${p2(hh)}:${p2(mm)}:00${zoneOffset(timeStr)}`);
 }
 
 /** Google Calendar "add event" link for an event block. */
 export function calendarLink(title, ev) {
   const start = parseIndoDate(ev.date, ev.time);
   if (!start) return null;
-  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+  const stated = parseIndoDate(ev.date, ev.time, { end: true });
+  const end = stated && stated > start ? stated : new Date(start.getTime() + 2 * 60 * 60 * 1000);
   const fmt = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: title,
     dates: `${fmt(start)}/${fmt(end)}`,
     location: [ev.venue, ev.address].filter(Boolean).join(", "),
-    ctz: "Asia/Jakarta",
+    ctz: /\bWITA\b/i.test(ev.time || "") ? "Asia/Makassar" : /\bWIT\b/i.test(ev.time || "") ? "Asia/Jayapura" : "Asia/Jakarta",
   });
   return `https://calendar.google.com/calendar/render?${params}`;
 }
@@ -83,6 +102,12 @@ const DEMO_CEREMONY_VENUE = {
   tionghoa: ["Vihara & Gedung Harmoni", "Jl. Kelenteng No. 9, Bandung"],
   umum: ["The Garden Hall", "Jl. Dago No. 21, Bandung"],
 };
+
+/** Streaming-page links (YouTube, Spotify, ...) cannot be played by an <audio> element. */
+function playableAudio(url) {
+  if (!url || /youtu\.?be|spotify|soundcloud|music\.apple|joox|deezer/i.test(url)) return "";
+  return url;
+}
 
 export function buildInvitation(client, faith = "islam") {
   const demo = !client;
@@ -141,7 +166,7 @@ export function buildInvitation(client, faith = "islam") {
     gifts,
     giftAddress: c.gift?.address || "",
     music: {
-      url: c.assets?.bgmUrl || (demo ? "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" : ""),
+      url: playableAudio(c.assets?.bgmUrl) || (demo ? "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" : ""),
       title: c.assets?.bgmTitle || "",
       start: Number(c.assets?.bgmStart) || 0,
     },

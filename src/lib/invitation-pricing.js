@@ -3,6 +3,9 @@ import { themeTier } from "@/data/theme-designs";
 /** Fallback list prices (before discount) per tier when settings are unavailable. */
 const LIST_PRICE = { premium: 150000, eksklusif: 200000, luxury: 265000 };
 
+// Bundled invitations are always this much cheaper than the standalone price.
+const BUNDLE_SAVING = 10000;
+
 const tierKey = (theme) => themeTier(theme).toLowerCase();
 
 /** Price the client pays for the invitation on its own. */
@@ -27,7 +30,5 @@ export function discountPercent(theme, settings) {
 
 /** Bundled price when the invitation is ordered together with a live-music package. */
 export function addonPrice(theme, settings) {
-  const cfg = settings?.invitations?.[tierKey(theme)];
-  if (cfg && Number(cfg.basePrice)) return standalonePrice(theme, settings) - 10000;
-  return theme.priceAddon;
+  return standalonePrice(theme, settings) - BUNDLE_SAVING;
 }

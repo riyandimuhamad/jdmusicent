@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import themesData from "@/data/themes.json";
+import packagesData from "@/data/packages.json";
 import { usePackages } from "@/lib/package-pricing";
 import { addonPrice, listPrice } from "@/lib/invitation-pricing";
 import { mockDb } from "@/lib/supabase";
@@ -44,9 +45,15 @@ function BookingForm() {
   }, []);
 
   const [form, setForm] = useState({ name: "", whatsapp: "", date: "", venue: "", notes: "" });
-  const [packageId, setPackageId] = useState(params.get("package") || "");
-  const [withInvitation, setWithInvitation] = useState(false);
-  const [themeId, setThemeId] = useState(params.get("themeId") || themesData[0].id);
+  const [packageId, setPackageId] = useState(() => {
+    const id = params.get("package");
+    return packagesData.some((p) => p.id === id) ? id : "";
+  });
+  const [themeId, setThemeId] = useState(() => {
+    const id = params.get("themeId");
+    return themesData.some((t) => t.id === id) ? id : themesData[0].id;
+  });
+  const [withInvitation, setWithInvitation] = useState(() => themesData.some((t) => t.id === params.get("themeId")));
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [waUrl, setWaUrl] = useState("");
@@ -78,7 +85,7 @@ function BookingForm() {
     else if (new Date(form.date + "T00:00:00") < new Date(isoDate(minDate) + "T00:00:00"))
       e.date = `Pemesanan minimal ${MIN_DAYS} hari sebelum acara.`;
     if (!form.venue.trim()) e.venue = "Nama dan alamat venue wajib diisi.";
-    if (!packageId) e.package = "Pilih paket live music.";
+    if (!pkg) e.package = "Pilih paket live music.";
     setErrors(e);
     return e;
   };
@@ -302,6 +309,10 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
             </Field>
           </FormSection>
 
+          <div className="flex items-baseline justify-between border-t border-line pt-6 lg:hidden">
+            <span className="text-[14px] text-stone">Total</span>
+            <span className="font-serif text-[24px]">{pkg ? formatIDR(total) : "–"}</span>
+          </div>
           <button
             type="submit"
             disabled={submitting}

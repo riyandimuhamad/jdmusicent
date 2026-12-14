@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { X, ExternalLink } from "lucide-react";
 import themesData from "@/data/themes.json";
@@ -23,11 +24,43 @@ const TIER_NOTE = {
   Eksklusif: "Sampul gerbang terbuka",
   Luxury: "Sampul amplop bersegel",
 };
+/** Honest framing of what the ornaments are (and are not). */
+const CULTURE_NOTE = {
+  Lokal:
+    "Ornamen digambar ulang secara sederhana sebagai penghormatan pada budaya asalnya, bukan salinan motif pusaka atau sakral. Untuk prosesi adat, ikuti arahan keluarga dan tetua adat.",
+  Nasional: "Gaya modern tanpa rujukan adat tertentu, bebas dipadukan dengan budaya keluarga mana pun.",
+  Internasional:
+    "Terinspirasi gaya visual negara asalnya; tidak mewakili upacara atau adat pernikahan setempat.",
+};
 const FEATURES = ["Nama tamu personal", "RSVP & buku ucapan", "Galeri foto", "Amplop digital", "Peta & simpan tanggal", "Musik latar"];
 
 export default function UndanganPage() {
-  const [category, setCategory] = useState("Semua");
-  const [tier, setTier] = useState("Semua");
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
+      <Catalog />
+    </Suspense>
+  );
+}
+
+// Filter lives in the URL (?kategori=&tier=) so Back from a demo or the booking form keeps it.
+function Catalog() {
+  const params = useSearchParams();
+  const rawCategory = params.get("kategori");
+  const rawTier = params.get("tier");
+  const category = CATEGORIES.some(([v]) => v === rawCategory) ? rawCategory : "Semua";
+  const tier = TIERS.includes(rawTier) ? rawTier : "Semua";
+  const setFilter = useCallback(
+    (key, value) => {
+      const next = new URLSearchParams(params.toString());
+      if (value === "Semua") next.delete(key);
+      else next.set(key, value);
+      const qs = next.toString();
+      window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    },
+    [params]
+  );
+  const setCategory = (v) => setFilter("kategori", v);
+  const setTier = (v) => setFilter("tier", v);
   const [previewId, setPreviewId] = useState(null);
   const [settings, setSettings] = useState(null);
 
@@ -47,6 +80,7 @@ export default function UndanganPage() {
   return (
     <div className="min-h-screen bg-ivory text-ink">
       <link rel="stylesheet" href={allThemeFontsHref()} precedence="default" />
+      <title>Katalog undangan digital | JD Music Entertainment</title>
 
       <PageHeader eyebrow="Undangan digital" title={`${themesData.length} desain undangan, dari ragam budaya Nusantara hingga gaya mancanegara.`}>
         <p>
@@ -158,10 +192,13 @@ function PreviewDialog({ theme, settings, onClose }) {
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
+    const onMessage = (e) => e.origin === window.location.origin && e.data?.type === "jd-preview-close" && onClose();
     document.addEventListener("keydown", onKey);
+    window.addEventListener("message", onMessage);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("message", onMessage);
       document.body.style.overflow = "";
     };
   }, [onClose]);
@@ -172,7 +209,7 @@ function PreviewDialog({ theme, settings, onClose }) {
         className="relative flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl bg-ivory text-ink shadow-2xl sm:rounded-2xl md:flex-row"
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" onClick={onClose} aria-label="Tutup" className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-ink shadow">
+        <button type="button" onClick={onClose} aria-label="Tutup" autoFocus className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-ink shadow">
           <X className="h-4 w-4" />
         </button>
 
@@ -189,6 +226,9 @@ function PreviewDialog({ theme, settings, onClose }) {
           <h3 className="mt-2 font-serif text-3xl font-medium">{theme.name}</h3>
           {d.region && <p className="mt-1 text-sm text-stone">{d.region}</p>}
           <p className="mt-5 text-[15px] leading-relaxed text-ink/80">{theme.description}</p>
+          <p className="mt-4 border-l-2 border-line pl-3 text-[12.5px] leading-relaxed text-stone">
+            {CULTURE_NOTE[theme.category]}
+          </p>
 
           <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5 text-sm">
             <div>
