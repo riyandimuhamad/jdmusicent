@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import DefaultTheme from "@/components/invitations/DefaultTheme";
@@ -29,23 +31,25 @@ export default function ClientInvitationRouter() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-navy-dark flex flex-col items-center justify-center text-white">
-        <div className="w-8 h-8 border-4 border-gold border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="animate-pulse text-xs tracking-widest font-bold">MENYIAPKAN UNDANGAN...</p>
+      <div className="flex min-h-screen items-center justify-center bg-ivory text-stone">
+        <p className="text-[14px]">Menyiapkan undangan…</p>
       </div>
     );
   }
 
   if (error || !clientData) {
     return (
-      <div className="min-h-screen bg-navy-dark flex flex-col items-center justify-center text-white p-8 text-center">
-        <h1 className="font-heading text-4xl text-gold mb-4">404</h1>
-        <p className="text-sm opacity-80 mb-8 max-w-md">
-          Maaf, undangan untuk "{clientSlug}" tidak ditemukan atau masa aktifnya telah habis.
+      <div className="flex min-h-screen flex-col items-center justify-center bg-ivory p-8 text-center text-ink">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-brass-deep">Undangan tidak ditemukan</p>
+        <h1 className="mt-4 max-w-md font-serif text-[30px] font-medium leading-tight">
+          Tautan ini tidak aktif atau masa tayangnya telah berakhir.
+        </h1>
+        <p className="mt-4 max-w-md text-[15px] text-stone">
+          Periksa kembali tautan dari pengirim undangan. Alamat yang dibuka: <span className="text-ink">/{clientSlug}</span>
         </p>
-        <a href="/booking" className="px-6 py-3 rounded-full bg-gold text-navy-dark font-bold text-xs uppercase tracking-widest">
-          Buat Undangan Anda
-        </a>
+        <Link href="/undangan" className="mt-8 rounded-full bg-navy px-6 py-3 text-[14px] font-medium text-white">
+          Lihat katalog undangan
+        </Link>
       </div>
     );
   }

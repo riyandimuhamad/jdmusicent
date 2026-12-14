@@ -1,684 +1,440 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
-import Image from "next/image";
+import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Phone, User, Calendar, Send, CheckCircle, Clock, MapPin } from "lucide-react";
 import themesData from "@/data/themes.json";
-import { formatIDR, cn } from "@/lib/utils";
+import { getThemeDesign, themeTier } from "@/data/theme-designs";
+import { standalonePrice, listPrice, discountPercent } from "@/lib/invitation-pricing";
 import { mockDb } from "@/lib/supabase";
+import { formatIDR } from "@/lib/utils";
+import ThemeThumbnail from "@/components/invitations/ThemeThumbnail";
+import ThemePicker from "@/components/site/ThemePicker";
+import { allThemeFontsHref } from "@/components/invitations/ThemeThumbnail";
+import { Container, PageHeader } from "@/components/site/ui";
+import {
+  ADMIN_WA,
+  Field,
+  FormSection,
+  SelectInput,
+  SummaryRow,
+  TextArea,
+  TextInput,
+  WA_REGEX,
+  WhatsAppDialog,
+} from "@/components/site/form";
 
-const getThemeTier = (price) => {
-  if (price <= 115000) return 'Premium';
-  if (price === 140000) return 'Eksklusif';
-  return 'Luxury';
+const FAITHS = [
+  ["islam", "Islam"],
+  ["kristen", "Kristen / Katolik"],
+  ["hindu", "Hindu"],
+  ["tionghoa", "Tradisi Tionghoa"],
+  ["umum", "Umum / lainnya"],
+];
+
+const CEREMONY_LABEL = {
+  islam: "Akad nikah",
+  kristen: "Pemberkatan",
+  hindu: "Upacara pawiwahan",
+  tionghoa: "Upacara sangjit / teapai",
+  umum: "Upacara pernikahan",
 };
 
-const getOriginalPrice = (theme, defaultPrice, settings) => {
-  const tier = getThemeTier(defaultPrice).toLowerCase();
-  if (settings && settings.invitations[tier]) {
-    return settings.invitations[tier].basePrice;
-  }
-  if (defaultPrice <= 115000) return 150000;
-  if (defaultPrice === 140000) return 200000;
-  return 265000;
+const EMPTY = {
+  clientName: "",
+  clientWhatsapp: "",
+  religion: "",
+  groomName: "",
+  groomNick: "",
+  groomParents: "",
+  brideName: "",
+  brideNick: "",
+  brideParents: "",
+  akadDate: "",
+  akadTime: "",
+  akadVenue: "",
+  resepsiDate: "",
+  resepsiTime: "",
+  venue: "",
+  address: "",
+  mapsLink: "",
+  bgmTitle: "",
+  bgmUrl: "",
+  bgmStart: "",
+  driveLink: "",
+  sendViaWa: false,
+  bankName: "",
+  bankAccount: "",
+  bankAccountName: "",
+  notes: "",
 };
 
-const getDiscountPercentage = (theme, currentPrice, settings) => {
-  const original = getOriginalPrice(theme, currentPrice, settings);
-  if (original <= currentPrice) return 0;
-  return Math.round(((original - currentPrice) / original) * 100);
-};
-
-const getDynamicPrice = (theme, settings) => {
-  const tier = getThemeTier(theme.priceStandalone).toLowerCase();
-  if (settings && settings.invitations[tier]) {
-    return settings.invitations[tier].basePrice - settings.invitations[tier].discount;
-  }
-  return theme.priceStandalone;
-};
-
-function BookingUndanganContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const initialThemeId = searchParams.get("themeId");
-  
-  const [selectedThemeId, setSelectedThemeId] = useState(initialThemeId || themesData[0].id);
-
-  // Form States
-  const [formData, setFormData] = useState({
-    clientName: "",
-    clientWhatsapp: "",
-    groomName: "",
-    groomNameShort: "",
-    brideName: "",
-    brideNameShort: "",
-    akadDate: "",
-    akadTime: "",
-    resepsiDate: "",
-    resepsiTime: "",
-    venue: "",
-    mapsLink: "",
-    notes: "",
-    bgmTitle: "",
-    bgmUrl: "",
-    bgmStart: "",
-    driveLink: "",
-    sendViaWa: false,
-    bankName: "",
-    bankAccount: "",
-    bankAccountName: ""
+function longDate(iso) {
+  if (!iso) return "";
+  return new Date(iso + "T00:00:00").toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
   });
+}
 
+/** "01:15" or "75" → 75 seconds. */
+function toSeconds(v) {
+  if (!v) return 0;
+  const parts = String(v).split(/[:.]/).map(Number);
+  if (parts.some(Number.isNaN)) return 0;
+  return parts.length === 2 ? parts[0] * 60 + parts[1] : parts[0];
+}
+
+function slugify(s) {
+  return s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9\s]/g, "")
+    .trim()
+    .split(/\s+/)[0];
+}
+
+function InvitationOrderForm() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [themeId, setThemeId] = useState(
+    themesData.some((t) => t.id === params.get("themeId")) ? params.get("themeId") : themesData[0].id
+  );
+  const [changingTheme, setChangingTheme] = useState(false);
+  const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [waUrl, setWaUrl] = useState("");
   const [settings, setSettings] = useState(null);
 
-  React.useEffect(() => {
-    async function loadSettings() {
-      const data = await mockDb.getSettings();
-      setSettings(data);
-    }
-    loadSettings();
+  useEffect(() => {
+    mockDb.getSettings().then(setSettings).catch(() => {});
   }, []);
 
-  const selectedTheme = themesData.find((t) => t.id === selectedThemeId) || themesData[0];
+  const theme = themesData.find((t) => t.id === themeId) || themesData[0];
+  const design = getThemeDesign(theme.id);
+  const faith = form.religion || design.faith || "umum";
+  const ceremony = CEREMONY_LABEL[faith] || CEREMONY_LABEL.umum;
+  const price = standalonePrice(theme, settings);
+  const was = listPrice(theme, settings);
+  const pct = discountPercent(theme, settings);
 
-  const handleInputChange = (e) => {
+  const set = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({ 
-      ...prev, 
-      [name]: type === 'checkbox' ? checked : value 
-    }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: null }));
-    }
+    setForm((f) => ({ ...f, [name]: type === "checkbox" ? checked : value }));
+    if (errors[name]) setErrors((x) => ({ ...x, [name]: null }));
   };
 
-  const validateForm = () => {
-    const newErrors = {};
-    if (!formData.clientName.trim()) newErrors.clientName = "Nama lengkap Anda wajib diisi.";
-    
-    if (!formData.clientWhatsapp.trim()) {
-      newErrors.clientWhatsapp = "Nomor WhatsApp wajib diisi.";
-    } else {
-      const waRegex = /^(08|62|\+62)[0-9]{8,13}$/;
-      if (!waRegex.test(formData.clientWhatsapp.replace(/\s+/g, ""))) {
-        newErrors.clientWhatsapp = "Format nomor WhatsApp tidak valid.";
-      }
-    }
-
-    if (!formData.groomName.trim()) newErrors.groomName = "Nama lengkap mempelai pria wajib diisi.";
-    if (!formData.brideName.trim()) newErrors.brideName = "Nama lengkap mempelai wanita wajib diisi.";
-    
-    if (!formData.akadDate) newErrors.akadDate = "Tanggal akad nikah wajib diisi.";
-    if (!formData.resepsiDate) newErrors.resepsiDate = "Tanggal resepsi pernikahan wajib diisi.";
-    if (!formData.venue.trim()) newErrors.venue = "Nama & alamat venue wajib diisi.";
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  const validate = () => {
+    const e = {};
+    if (!form.clientName.trim()) e.clientName = "Nama Anda wajib diisi.";
+    if (!form.clientWhatsapp.trim()) e.clientWhatsapp = "Nomor WhatsApp wajib diisi.";
+    else if (!WA_REGEX.test(form.clientWhatsapp.replace(/[\s-]+/g, ""))) e.clientWhatsapp = "Gunakan format 08xx atau 62xx.";
+    if (!form.groomName.trim()) e.groomName = "Nama lengkap mempelai pria wajib diisi.";
+    if (!form.brideName.trim()) e.brideName = "Nama lengkap mempelai wanita wajib diisi.";
+    if (!form.akadDate) e.akadDate = "Tanggal wajib diisi.";
+    if (!form.resepsiDate) e.resepsiDate = "Tanggal wajib diisi.";
+    if (!form.venue.trim()) e.venue = "Nama venue resepsi wajib diisi.";
+    setErrors(e);
+    return e;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validateForm()) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  const submit = async (ev) => {
+    ev.preventDefault();
+    const e = validate();
+    const first = Object.keys(e)[0];
+    if (first) {
+      document.querySelector(`[name="${first}"]`)?.focus();
       return;
     }
+    setSubmitting(true);
 
-    setIsSubmitting(true);
+    const dmy = (iso) => (iso ? iso.split("-").reverse().join("/") : "-");
+    const message = `Halo Admin JD Music, saya ingin memesan undangan digital.
 
-    const formatDate = (dateString) => {
-      if (!dateString) return "";
-      return dateString.split("-").reverse().join("/");
-    };
+*PEMESAN*
+Nama           : ${form.clientName}
+WhatsApp       : ${form.clientWhatsapp}
+Tema           : ${theme.name} (${themeTier(theme)})
+Harga          : ${formatIDR(price)}
 
-    const adminWhatsapp = process.env.NEXT_PUBLIC_ADMIN_WA || "6285147746761"; 
+*MEMPELAI*
+Pria           : ${form.groomName} (${form.groomNick || "-"})
+Orang tua      : ${form.groomParents || "-"}
+Wanita         : ${form.brideName} (${form.brideNick || "-"})
+Orang tua      : ${form.brideParents || "-"}
+Agama/tradisi  : ${FAITHS.find(([k]) => k === faith)?.[1] || "-"}
 
-    const message = `Halo Admin JD Music! Saya ingin memesan pembuatan Undangan Digital:
+*ACARA*
+${ceremony}: ${dmy(form.akadDate)}, ${form.akadTime || "-"} ${form.akadVenue ? `di ${form.akadVenue}` : ""}
+Resepsi        : ${dmy(form.resepsiDate)}, ${form.resepsiTime || "-"}
+Venue resepsi  : ${form.venue}
+Alamat         : ${form.address || "-"}
+Google Maps    : ${form.mapsLink || "-"}
 
-*DETAIL PEMESANAN*
-Nama Klien : ${formData.clientName}
-WhatsApp   : ${formData.clientWhatsapp}
-Tema Pilihan: ${selectedTheme.name}
+*MEDIA*
+Lagu latar     : ${form.bgmTitle || "-"} ${form.bgmUrl ? `(${form.bgmUrl})` : ""}
+Mulai di       : ${form.bgmStart || "-"}
+Foto           : ${form.sendViaWa ? "Dikirim lewat WhatsApp" : form.driveLink || "-"}
 
-*DATA PERNIKAHAN*
-Mempelai Pria  : ${formData.groomName} (${formData.groomNameShort || "-"})
-Mempelai Wanita: ${formData.brideName} (${formData.brideNameShort || "-"})
-Tanggal Akad   : ${formatDate(formData.akadDate)} @ ${formData.akadTime || "09.00 - Selesai"}
-Tanggal Resepsi: ${formatDate(formData.resepsiDate)} @ ${formData.resepsiTime || "11.00 - Selesai"}
-Lokasi/Venue   : ${formData.venue}
-Link Gmaps     : ${formData.mapsLink || "-"}
+*AMPLOP DIGITAL*
+${form.bankAccount ? `${form.bankName || "-"} ${form.bankAccount} a.n. ${form.bankAccountName || "-"}` : "-"}
 
-*ASET & MEDIA*
-Lagu BGM       : ${formData.bgmTitle || "-"}
-Link BGM       : ${formData.bgmUrl || "-"}
-Mulai di Detik : ${formData.bgmStart || "-"}
-Foto Prewedding: ${formData.sendViaWa ? "Akan dikirim manual via WA" : (formData.driveLink || "-")}
+*Catatan*
+${form.notes.trim() || "-"}
 
-*ANGPAO / GIFT*
-Bank/E-Wallet  : ${formData.bankName || "-"}
-No. Rekening   : ${formData.bankAccount || "-"}
-Atas Nama      : ${formData.bankAccountName || "-"}
+Terima kasih.`;
 
-*Catatan Khusus*: 
-${formData.notes.trim() || "-"}
+    const url = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(message)}`;
+    const akadLabel = longDate(form.akadDate);
+    const resepsiLabel = longDate(form.resepsiDate);
 
-Total Harga    : ${formatIDR(getDynamicPrice(selectedTheme, settings))}
+    try {
+      await mockDb.addClient({
+        id: `${slugify(form.groomNick || form.groomName)}-${slugify(form.brideNick || form.brideName)}`,
+        groom: form.groomName.trim(),
+        bride: form.brideName.trim(),
+        groomNick: form.groomNick.trim() || undefined,
+        brideNick: form.brideNick.trim() || undefined,
+        short: `${form.groomNick || form.groomName} & ${form.brideNick || form.brideName}`,
+        parentsGroom: form.groomParents.trim(),
+        parentsBride: form.brideParents.trim(),
+        religion: faith,
+        themeId: theme.id,
+        eventDateISO: form.akadDate || form.resepsiDate,
+        dateStr: akadLabel || resepsiLabel,
+        status: "Nonaktif",
+        akad: { date: akadLabel, time: form.akadTime, venue: form.akadVenue },
+        resepsi: {
+          date: resepsiLabel,
+          time: form.resepsiTime,
+          venue: form.venue,
+          address: form.address,
+          mapUrl: form.mapsLink,
+        },
+        assets: {
+          gallery: [],
+          bgmTitle: form.bgmTitle,
+          bgmUrl: form.bgmUrl,
+          bgmStart: toSeconds(form.bgmStart),
+          driveLink: form.driveLink,
+        },
+        gift: { bank: form.bankName, account: form.bankAccount, name: form.bankAccountName },
+      });
+    } catch {
+      // Pesanan tetap diteruskan lewat WhatsApp meski penyimpanan gagal.
+    }
 
-Tolong bantu proses undangan saya ya. Terima kasih!`;
-
-    const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://wa.me/${adminWhatsapp}?text=${encodedMessage}`;
-
-    // Save to Admin Clients
-    const slug = `${formData.groomName.toLowerCase().split(' ')[0]}-${formData.brideName.toLowerCase().split(' ')[0]}`;
-    const clientData = {
-      id: slug,
-      groom: formData.groomName,
-      bride: formData.brideName,
-      short: formData.groomNameShort + " & " + formData.brideNameShort,
-      parentsGroom: "",
-      parentsBride: "",
-      themeId: selectedThemeId,
-      eventDateISO: formData.akadDate || formData.resepsiDate,
-      dateStr: new Date(formData.akadDate || formData.resepsiDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase(),
-      status: 'Nonaktif',
-      akad: { date: formData.akadDate, time: formData.akadTime },
-      resepsi: { date: formData.resepsiDate, time: formData.resepsiTime, venue: formData.venue, address: formData.mapsLink },
-      assets: {
-        gallery: [],
-        bgmTitle: formData.bgmTitle,
-        bgmUrl: formData.bgmUrl,
-        bgmStart: formData.bgmStart
-      },
-      gift: {
-        bank: formData.bankName,
-        account: formData.bankAccount,
-        name: formData.bankAccountName
-      }
-    };
-    
-    await mockDb.addClient(clientData);
-
-    setWaUrl(whatsappUrl);
-    setIsSubmitting(false);
-    setShowSuccessModal(true);
-    
-    // Attempt to open WhatsApp automatically
-    setTimeout(() => {
-      window.open(whatsappUrl, '_blank');
-    }, 500);
+    setWaUrl(url);
+    setSubmitting(false);
+    window.open(url, "_blank", "noopener");
   };
 
-  return (
-    <>
-      <div className="min-h-screen pt-28 sm:pt-32 pb-12 sm:pb-20 px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="absolute top-[10%] right-1/4 w-[500px] h-[500px] rounded-full bg-radial-gradient-glow opacity-25 pointer-events-none z-0" />
-
-        <div className="max-w-4xl mx-auto space-y-12 relative z-10">
-        
-        {/* Header */}
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-gold/10 border border-gold/20 text-gold text-xs font-bold uppercase tracking-wider mb-2">
-            <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
-            <span>Form Pendaftaran</span>
-          </div>
-          <h1 className="font-heading font-black text-4xl sm:text-5xl text-white">
-            Personalisasi <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold to-yellow-500">Undangan</span>
-          </h1>
-          <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto">
-            Silakan lengkapi data diri dan detail acara pernikahan Anda. Kami akan segera menyusun rancangan undangan digital untuk Anda.
-          </p>
-        </div>
-
-        {/* Selected Theme Preview */}
-        <div className="p-4 sm:p-6 rounded-3xl bg-navy-darker/80 border border-white/10 backdrop-blur-md shadow-2xl flex flex-col sm:flex-row items-center gap-6">
-          <div 
-            className="relative w-full sm:w-32 aspect-[3/4] rounded-xl overflow-hidden border-4 shrink-0 flex flex-col items-center justify-center p-2"
-            style={{ 
-              backgroundColor: selectedTheme.colors[0], 
-              borderColor: selectedTheme.colors[1] || 'rgba(255,255,255,0.1)' 
-            }}
-          >
-            {/* Ornament Mockup */}
-            <div 
-              className="w-8 h-8 rounded-full border-2 border-dashed mb-3 opacity-60 flex items-center justify-center"
-              style={{ borderColor: selectedTheme.colors[2] }}
-            >
-               <div className="w-4 h-4 rounded-full opacity-40" style={{ backgroundColor: selectedTheme.colors[2] }} />
-            </div>
-            
-            {/* Text Mockup */}
-            <div className="w-3/4 h-1.5 rounded-full mb-1.5 opacity-80" style={{ backgroundColor: selectedTheme.colors[3] }} />
-            <div className="w-1/2 h-1 rounded-full mb-4 opacity-50" style={{ backgroundColor: selectedTheme.colors[3] }} />
-            
-            {/* Subtle Pattern Overlay */}
-            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white to-transparent mix-blend-overlay" />
-          </div>
-          <div className="flex-1 text-center sm:text-left space-y-2">
-            <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded bg-white/5 border border-white/10 text-[10px] font-bold text-slate-300 uppercase tracking-wider">
-              <CheckCircle className="w-3 h-3 text-gold" />
-              <span>Tema Terpilih</span>
-            </div>
-            <h3 className="font-heading font-extrabold text-2xl text-white">
-              {selectedTheme.name}
-            </h3>
-            <p className="text-xs text-slate-400 line-clamp-2 max-w-md mx-auto sm:mx-0">
-              {selectedTheme.description}
-            </p>
-            <button
-              onClick={() => router.push('/undangan')}
-              className="text-xs text-gold hover:text-yellow-400 underline underline-offset-2 pt-2 transition-colors"
-            >
-              Ganti Tema
-            </button>
-          </div>
-        </div>
-
-        {/* Form Container */}
-        <div className="bg-navy-dark border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl">
-          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-10">
-            {/* Section 1 */}
-            <div className="space-y-4">
-              <h4 className="font-heading font-bold text-sm sm:text-base text-white border-b border-white/5 pb-2">
-                1. Data Pemesan (Klien)
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center space-x-1.5">
-                    <User className="w-4 h-4 text-gold" />
-                    <span>Nama Lengkap Anda *</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="clientName"
-                    value={formData.clientName}
-                    onChange={handleInputChange}
-                    placeholder="Nama Lengkap Anda"
-                    className={cn(
-                      "w-full px-4 py-3 rounded-xl bg-white/5 border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold transition-colors",
-                      errors.clientName ? "border-red-500/50" : "border-white/10"
-                    )}
-                  />
-                  {errors.clientName && <p className="text-xs text-red-400 pl-1">{errors.clientName}</p>}
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center space-x-1.5">
-                    <Phone className="w-4 h-4 text-gold" />
-                    <span>Nomor WhatsApp Aktif *</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="clientWhatsapp"
-                    value={formData.clientWhatsapp}
-                    onChange={handleInputChange}
-                    placeholder="Contoh: 081234567890"
-                    className={cn(
-                      "w-full px-4 py-3 rounded-xl bg-white/5 border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold transition-colors",
-                      errors.clientWhatsapp ? "border-red-500/50" : "border-white/10"
-                    )}
-                  />
-                  {errors.clientWhatsapp && <p className="text-xs text-red-400 pl-1">{errors.clientWhatsapp}</p>}
-                </div>
-              </div>
-            </div>
-
-            {/* Section 2 */}
-            <div className="space-y-4">
-              <h4 className="font-heading font-bold text-sm sm:text-base text-white border-b border-white/5 pb-2">
-                2. Nama Mempelai Pengantin
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {/* Groom */}
-                <div className="space-y-3 p-5 rounded-2xl bg-white/[0.01] border border-white/5">
-                  <h5 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-300 flex items-center space-x-1">
-                    <span className="w-1.5 h-1.5 bg-blue-400 rounded-full" />
-                    <span>Mempelai Pria</span>
-                  </h5>
-                  <div className="space-y-1">
-                    <label className="text-xs text-slate-400">Nama Lengkap *</label>
-                    <input
-                      type="text"
-                      name="groomName"
-                      value={formData.groomName}
-                      onChange={handleInputChange}
-                      placeholder="Contoh: B.J. Habibie"
-                      className={cn(
-                        "w-full px-4 py-2.5 rounded-lg bg-white/5 border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold transition-colors",
-                        errors.groomName ? "border-red-500/50" : "border-white/10"
-                      )}
-                    />
-                    {errors.groomName && <p className="text-xs text-red-400 pl-1">{errors.groomName}</p>}
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs text-slate-400">Nama Panggilan (Short)</label>
-                    <input
-                      type="text"
-                      name="groomNameShort"
-                      value={formData.groomNameShort}
-                      onChange={handleInputChange}
-                      placeholder="Contoh: Habibie"
-                      className="w-full px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold transition-colors"
-                    />
-                  </div>
-                </div>
-
-                {/* Bride */}
-                <div className="space-y-3 p-5 rounded-2xl bg-white/[0.01] border border-white/5">
-                  <h5 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-300 flex items-center space-x-1">
-                    <span className="w-1.5 h-1.5 bg-pink-400 rounded-full" />
-                    <span>Mempelai Wanita</span>
-                  </h5>
-                  <div className="space-y-1">
-                    <label className="text-xs text-slate-400">Nama Lengkap *</label>
-                    <input
-                      type="text"
-                      name="brideName"
-                      value={formData.brideName}
-                      onChange={handleInputChange}
-                      placeholder="Contoh: Hasri Ainun Besari"
-                      className={cn(
-                        "w-full px-4 py-2.5 rounded-lg bg-white/5 border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold transition-colors",
-                        errors.brideName ? "border-red-500/50" : "border-white/10"
-                      )}
-                    />
-                    {errors.brideName && <p className="text-xs text-red-400 pl-1">{errors.brideName}</p>}
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs text-slate-400">Nama Panggilan (Short)</label>
-                    <input
-                      type="text"
-                      name="brideNameShort"
-                      value={formData.brideNameShort}
-                      onChange={handleInputChange}
-                      placeholder="Contoh: Ainun"
-                      className="w-full px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold transition-colors"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Section 3 */}
-            <div className="space-y-4">
-              <h4 className="font-heading font-bold text-sm sm:text-base text-white border-b border-white/5 pb-2">
-                3. Detail Pelaksanaan Acara
-              </h4>
-              
-              {/* Akad nikah details */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 rounded-2xl bg-white/[0.01] border border-white/5">
-                <div className="space-y-1 sm:col-span-2">
-                  <h5 className="font-heading font-bold text-xs uppercase tracking-wider text-gold">A. Akad Nikah</h5>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-400 flex items-center space-x-1">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>Tanggal Akad *</span>
-                  </label>
-                  <input
-                    type="date"
-                    name="akadDate"
-                    value={formData.akadDate}
-                    onChange={handleInputChange}
-                    className={cn(
-                      "w-full px-4 py-2.5 rounded-lg bg-white/5 border text-xs text-white focus:outline-none focus:border-gold scheme-dark",
-                      errors.akadDate ? "border-red-500/50" : "border-white/10"
-                    )}
-                  />
-                  {errors.akadDate && <p className="text-xs text-red-400 pl-1">{errors.akadDate}</p>}
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-400 flex items-center space-x-1">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>Waktu / Jam Akad *</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="akadTime"
-                    value={formData.akadTime}
-                    onChange={handleInputChange}
-                    placeholder="Contoh: 08.00 - 10.00 WIB"
-                    className="w-full px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-gold"
-                  />
-                </div>
-              </div>
-
-              {/* Resepsi details */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 rounded-2xl bg-white/[0.01] border border-white/5">
-                <div className="space-y-1 sm:col-span-2">
-                  <h5 className="font-heading font-bold text-xs uppercase tracking-wider text-gold">B. Resepsi Pernikahan</h5>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-400 flex items-center space-x-1">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>Tanggal Resepsi *</span>
-                  </label>
-                  <input
-                    type="date"
-                    name="resepsiDate"
-                    value={formData.resepsiDate}
-                    onChange={handleInputChange}
-                    className={cn(
-                      "w-full px-4 py-2.5 rounded-lg bg-white/5 border text-xs text-white focus:outline-none focus:border-gold scheme-dark",
-                      errors.resepsiDate ? "border-red-500/50" : "border-white/10"
-                    )}
-                  />
-                  {errors.resepsiDate && <p className="text-xs text-red-400 pl-1">{errors.resepsiDate}</p>}
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-400 flex items-center space-x-1">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>Waktu / Jam Resepsi *</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="resepsiTime"
-                    value={formData.resepsiTime}
-                    onChange={handleInputChange}
-                    placeholder="Contoh: 11.00 - 14.00 WIB"
-                    className="w-full px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-gold"
-                  />
-                </div>
-              </div>
-
-              {/* Location details */}
-              <div className="grid grid-cols-1 gap-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center space-x-1.5">
-                    <MapPin className="w-4 h-4 text-gold" />
-                    <span>Nama & Alamat Lengkap Venue *</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="venue"
-                    value={formData.venue}
-                    onChange={handleInputChange}
-                    placeholder="Contoh: Sheraton Hotel, Lt. 2 Ballroom, Bandung"
-                    className={cn(
-                      "w-full px-4 py-3 rounded-xl bg-white/5 border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold transition-colors",
-                      errors.venue ? "border-red-500/50" : "border-white/10"
-                    )}
-                  />
-                  {errors.venue && <p className="text-xs text-red-400 pl-1">{errors.venue}</p>}
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-300">Link Google Maps Lokasi (Opsional)</label>
-                  <input
-                    type="text"
-                    name="mapsLink"
-                    value={formData.mapsLink}
-                    onChange={handleInputChange}
-                    placeholder="https://maps.google.com/?q=Sheraton..."
-                    className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold transition-colors"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Section 4: Aset & Media */}
-            <div className="space-y-4">
-              <h4 className="font-heading font-bold text-sm sm:text-base text-white border-b border-white/5 pb-2">
-                4. Aset & Media (Opsional)
-              </h4>
-              <div className="grid grid-cols-1 gap-6 p-5 rounded-2xl bg-white/[0.01] border border-white/5">
-                <div className="space-y-3">
-                  <h5 className="font-heading font-bold text-xs uppercase tracking-wider text-gold border-b border-white/5 pb-2">Musik Latar (BGM)</h5>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <label className="text-xs text-slate-400">Judul Lagu</label>
-                      <input type="text" name="bgmTitle" value={formData.bgmTitle} onChange={handleInputChange} placeholder="Contoh: A Thousand Years - Christina Perri" className="w-full px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-gold" />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs text-slate-400">Tautan Lagu (YouTube/Spotify)</label>
-                      <input type="text" name="bgmUrl" value={formData.bgmUrl} onChange={handleInputChange} placeholder="https://..." className="w-full px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-gold" />
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs text-slate-400">Mulai dari Menit/Detik ke-</label>
-                    <input type="text" name="bgmStart" value={formData.bgmStart} onChange={handleInputChange} placeholder="Contoh: 01:15" className="w-full px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-gold" />
-                  </div>
-                </div>
-
-                <div className="space-y-3 pt-4 border-t border-white/5">
-                  <h5 className="font-heading font-bold text-xs uppercase tracking-wider text-gold border-b border-white/5 pb-2">Foto Pre-wedding / Galeri</h5>
-                  <div className="space-y-1">
-                    <label className="text-xs text-slate-400">Tautan Folder Foto (Google Drive/Dropbox)</label>
-                    <input type="text" name="driveLink" value={formData.driveLink} onChange={handleInputChange} disabled={formData.sendViaWa} placeholder="https://drive.google.com/..." className={cn("w-full px-4 py-2.5 rounded-lg border text-xs text-white focus:outline-none focus:border-gold transition-colors", formData.sendViaWa ? "bg-white/5 border-white/5 text-slate-600 opacity-50 cursor-not-allowed" : "bg-white/5 border-white/10")} />
-                  </div>
-                  <label className="flex items-center space-x-2 mt-2 cursor-pointer group">
-                    <div className="relative flex items-center justify-center w-4 h-4 rounded border border-white/20 bg-black/20 group-hover:border-gold transition-colors">
-                      <input type="checkbox" name="sendViaWa" checked={formData.sendViaWa} onChange={handleInputChange} className="absolute opacity-0 cursor-pointer w-full h-full" />
-                      {formData.sendViaWa && <CheckCircle className="w-3 h-3 text-gold" />}
-                    </div>
-                    <span className="text-xs text-slate-400 group-hover:text-slate-300 transition-colors">Saya akan mengirimkan foto secara manual via Chat WA</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            {/* Section 5: Angpao */}
-            <div className="space-y-4">
-              <h4 className="font-heading font-bold text-sm sm:text-base text-white border-b border-white/5 pb-2">
-                5. Angpao / Gift (Opsional)
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 rounded-2xl bg-white/[0.01] border border-white/5">
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-400">Nama Bank / E-Wallet</label>
-                  <input type="text" name="bankName" value={formData.bankName} onChange={handleInputChange} placeholder="Contoh: BCA / GoPay" className="w-full px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-gold" />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-400">Nomor Rekening</label>
-                  <input type="text" name="bankAccount" value={formData.bankAccount} onChange={handleInputChange} placeholder="Contoh: 1234567890" className="w-full px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-gold" />
-                </div>
-                <div className="space-y-1 sm:col-span-2">
-                  <label className="text-xs text-slate-400">Atas Nama</label>
-                  <input type="text" name="bankAccountName" value={formData.bankAccountName} onChange={handleInputChange} placeholder="Contoh: Dilan Saputra" className="w-full px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-gold" />
-                </div>
-              </div>
-            </div>
-
-            {/* Section 6: Notes */}
-            <div className="space-y-4">
-              <h4 className="font-heading font-bold text-sm sm:text-base text-white border-b border-white/5 pb-2">
-                6. Catatan & Keterangan Tambahan
-              </h4>
-              <div className="space-y-1">
-                <textarea
-                  name="notes"
-                  value={formData.notes}
-                  onChange={handleInputChange}
-                  rows={3}
-                  placeholder="Contoh: request warna tema pastel, tambah menu RSVP checklist kehadiran, link video prewedding, dll."
-                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold transition-colors resize-none"
-                />
-              </div>
-            </div>
-
-            {/* Summary & Submit */}
-            <div className="pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6">
-              <div className="space-y-1 text-center sm:text-left">
-                <span className="text-xs text-slate-400 font-medium">Total Harga Standalone:</span>
-                <div className="flex flex-col items-center sm:items-start space-y-0.5 pt-1">
-                  {getDiscountPercentage(selectedTheme.id, getDynamicPrice(selectedTheme, settings), settings) > 0 && (
-                    <span className="text-sm font-bold text-slate-400 line-through decoration-red-500 decoration-2 mb-1">
-                      {formatIDR(getOriginalPrice(selectedTheme.id, selectedTheme.priceStandalone, settings))}
-                    </span>
-                  )}
-                  <div className="flex items-end space-x-3">
-                    <span className="font-heading font-black text-3xl text-gold drop-shadow-md leading-none">
-                      {formatIDR(getDynamicPrice(selectedTheme, settings))}
-                    </span>
-                    {getDiscountPercentage(selectedTheme.id, getDynamicPrice(selectedTheme, settings), settings) > 0 && (
-                      <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-red-500 text-white mb-0.5 shadow-sm">
-                        Diskon {getDiscountPercentage(selectedTheme.id, getDynamicPrice(selectedTheme, settings), settings)}%
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full sm:w-auto flex items-center justify-center space-x-2 px-8 py-4 rounded-xl font-bold text-navy-dark bg-gradient-to-r from-gold to-yellow-500 hover:from-yellow-600 hover:to-gold active:scale-[0.98] transition-all duration-300 shadow-lg shadow-gold/15"
-              >
-                <Send className="w-5 h-5" />
-                <span>{isSubmitting ? "Memproses..." : "Kirim Form Undangan via WhatsApp"}</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-      </div>
-
-      </div>
-
-      {/* Success Modal */}
-      {showSuccessModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-navy-dark border border-white/10 rounded-3xl p-8 text-center space-y-6 shadow-2xl scale-in-center">
-            <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-2">
-              <CheckCircle className="w-10 h-10 text-green-400" />
-            </div>
-            <div>
-              <h3 className="font-heading font-black text-2xl text-white mb-2">Pendaftaran Berhasil!</h3>
-              <p className="text-sm text-slate-400">
-                Data Anda telah masuk ke sistem kami. Klik tombol di bawah ini untuk mengirimkan detail form langsung ke WhatsApp Admin JD Music Entertainment.
-              </p>
-            </div>
-            <div className="space-y-3 pt-2">
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setShowSuccessModal(false)}
-                className="w-full flex items-center justify-center py-4 rounded-xl font-bold text-white bg-green-500 hover:bg-green-600 transition-colors shadow-lg shadow-green-500/20"
-              >
-                Buka WhatsApp Sekarang
-              </a>
-              <button
-                onClick={() => setShowSuccessModal(false)}
-                className="w-full flex items-center justify-center py-3 rounded-xl font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>
+  const input = (name, label, opts = {}) => (
+    <Field label={label} required={opts.required} error={errors[name]} hint={opts.hint} className={opts.className}>
+      {(a) => (
+        <TextInput
+          {...a}
+          name={name}
+          type={opts.type || "text"}
+          value={form[name]}
+          onChange={set}
+          placeholder={opts.placeholder}
+          inputMode={opts.inputMode}
+          error={errors[name]}
+        />
       )}
-    </>
+    </Field>
+  );
+
+  return (
+    <div className="bg-ivory text-ink">
+      <link rel="stylesheet" href={allThemeFontsHref()} precedence="default" />
+      <PageHeader eyebrow="Pesan undangan digital" title="Lengkapi data undangan Anda.">
+        Tim kami menyusun undangan dari data ini dan mengirimkan tautan pratinjau lewat WhatsApp sebelum
+        disebarkan ke tamu.
+      </PageHeader>
+
+      <Container className="grid gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:items-start">
+        <form onSubmit={submit} noValidate className="space-y-10 rounded-2xl border border-line bg-white p-6 sm:p-9 lg:col-span-8">
+          <FormSection step={1} title="Tema">
+            {!changingTheme ? (
+              <div className="flex items-center gap-4 rounded-xl border border-line p-3">
+                <ThemeThumbnail themeId={theme.id} className="aspect-[4/5] w-20 shrink-0 rounded-md" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-serif text-[19px]">{theme.name}</p>
+                  <p className="text-[13px] text-stone">
+                    {themeTier(theme)}
+                    {design.region ? ` · ${design.region}` : ""}
+                  </p>
+                  <Link href={`/demo/${theme.id}?to=Tamu+Undangan`} target="_blank" className="mt-1 inline-block text-[13px] text-brass-deep underline underline-offset-4">
+                    Lihat contoh
+                  </Link>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setChangingTheme(true)}
+                  className="shrink-0 rounded-full border border-ink/15 px-4 py-2 text-[13.5px] hover:border-ink/35"
+                >
+                  Ganti
+                </button>
+              </div>
+            ) : (
+              <>
+                <ThemePicker
+                  value={themeId}
+                  onChange={setThemeId}
+                  priceOf={(t) => standalonePrice(t, settings)}
+                  listPriceOf={(t) => listPrice(t, settings)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setChangingTheme(false)}
+                  className="rounded-full bg-navy px-5 py-2.5 text-[14px] font-medium text-white hover:bg-navy-soft"
+                >
+                  Pakai {theme.name}
+                </button>
+              </>
+            )}
+          </FormSection>
+
+          <FormSection step={2} title="Kontak pemesan">
+            <div className="grid gap-5 sm:grid-cols-2">
+              {input("clientName", "Nama Anda", { required: true })}
+              {input("clientWhatsapp", "Nomor WhatsApp", { required: true, type: "tel", inputMode: "tel", placeholder: "0812 3456 7890" })}
+            </div>
+          </FormSection>
+
+          <FormSection step={3} title="Mempelai" description="Nama ditulis persis seperti yang ingin tampil di undangan.">
+            <Field label="Agama atau tradisi" hint="Menentukan salam pembuka, kutipan, dan sebutan acara di undangan.">
+              {(a) => (
+                <SelectInput {...a} name="religion" value={form.religion} onChange={set}>
+                  <option value="">Ikuti tema ({FAITHS.find(([k]) => k === design.faith)?.[1] || "Umum"})</option>
+                  {FAITHS.map(([k, l]) => (
+                    <option key={k} value={k}>{l}</option>
+                  ))}
+                </SelectInput>
+              )}
+            </Field>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <fieldset className="space-y-4 rounded-xl bg-ivory/70 p-4">
+                <legend className="px-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-stone">Mempelai pria</legend>
+                {input("groomName", "Nama lengkap", { required: true })}
+                {input("groomNick", "Nama panggilan")}
+                {input("groomParents", "Nama orang tua", { placeholder: "Bapak … & Ibu …" })}
+              </fieldset>
+              <fieldset className="space-y-4 rounded-xl bg-ivory/70 p-4">
+                <legend className="px-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-stone">Mempelai wanita</legend>
+                {input("brideName", "Nama lengkap", { required: true })}
+                {input("brideNick", "Nama panggilan")}
+                {input("brideParents", "Nama orang tua", { placeholder: "Bapak … & Ibu …" })}
+              </fieldset>
+            </div>
+          </FormSection>
+
+          <FormSection step={4} title="Waktu dan tempat">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-stone">{ceremony}</p>
+            <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
+              {input("akadDate", "Tanggal", { required: true, type: "date" })}
+              {input("akadTime", "Waktu", { placeholder: "08.00 – 10.00 WIB" })}
+            </div>
+            {input("akadVenue", "Tempat", { hint: "Kosongkan bila sama dengan venue resepsi." })}
+
+            <p className="pt-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-stone">Resepsi</p>
+            <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
+              {input("resepsiDate", "Tanggal", { required: true, type: "date" })}
+              {input("resepsiTime", "Waktu", { placeholder: "11.00 – 14.00 WIB" })}
+            </div>
+            {input("venue", "Nama venue", { required: true, placeholder: "Nama gedung atau rumah" })}
+            {input("address", "Alamat", { placeholder: "Jalan, kota" })}
+            {input("mapsLink", "Tautan Google Maps", { type: "url", placeholder: "https://maps.app.goo.gl/…" })}
+          </FormSection>
+
+          <FormSection step={5} title="Musik dan foto">
+            <div className="grid gap-5 sm:grid-cols-2">
+              {input("bgmTitle", "Judul lagu latar")}
+              {input("bgmUrl", "Tautan lagu", { type: "url", placeholder: "YouTube atau Spotify" })}
+            </div>
+            {input("bgmStart", "Mulai diputar dari", { placeholder: "01:15", className: "sm:max-w-[200px]" })}
+            {input("driveLink", "Folder foto prewedding", { type: "url", placeholder: "Google Drive atau Dropbox" })}
+            <label className="flex items-center gap-3 text-[14px]">
+              <input type="checkbox" name="sendViaWa" checked={form.sendViaWa} onChange={set} className="h-4 w-4 accent-[#8F6F2E]" />
+              Saya akan mengirim foto lewat WhatsApp
+            </label>
+          </FormSection>
+
+          <FormSection step={6} title="Amplop digital" description="Ditampilkan di undangan untuk tamu yang ingin mengirim hadiah.">
+            <div className="grid gap-5 sm:grid-cols-3">
+              {input("bankName", "Bank / e-wallet", { placeholder: "BCA" })}
+              {input("bankAccount", "Nomor rekening", { inputMode: "numeric" })}
+              {input("bankAccountName", "Atas nama")}
+            </div>
+          </FormSection>
+
+          <FormSection step={7} title="Catatan">
+            <Field label="Permintaan tambahan">
+              {(a) => (
+                <TextArea {...a} name="notes" rows={4} value={form.notes} onChange={set} placeholder="Misalnya: kutipan pilihan, urutan foto, tautan video" />
+              )}
+            </Field>
+          </FormSection>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full rounded-full bg-navy px-6 py-3.5 text-[15px] font-medium text-white hover:bg-navy-soft disabled:opacity-60 lg:hidden"
+          >
+            {submitting ? "Memproses…" : "Kirim lewat WhatsApp"}
+          </button>
+        </form>
+
+        <aside className="lg:sticky lg:top-[84px] lg:col-span-4">
+          <div className="rounded-2xl border border-line bg-white p-6 sm:p-7">
+            <ThemeThumbnail
+              themeId={theme.id}
+              names={[form.groomNick || form.groomName.split(" ")[0] || "Arya", form.brideNick || form.brideName.split(" ")[0] || "Nadia"]}
+              date={form.akadDate ? form.akadDate.split("-").reverse().join(" . ") : "19 . 06 . 2027"}
+              className="aspect-[4/5] rounded-lg"
+            />
+            <div className="mt-5 divide-y divide-line border-y border-line">
+              <SummaryRow label="Tema" value={theme.name} />
+              <SummaryRow label="Kelas" value={themeTier(theme)} />
+              {was > price && <SummaryRow label="Harga normal" value={<span className="line-through">{formatIDR(was)}</span>} muted />}
+            </div>
+            <div className="flex items-baseline justify-between pt-5">
+              <span className="text-[14px] text-stone">Total{pct ? ` · hemat ${pct}%` : ""}</span>
+              <span className="font-serif text-[28px]">{formatIDR(price)}</span>
+            </div>
+            <button
+              type="button"
+              onClick={submit}
+              disabled={submitting}
+              className="mt-6 hidden w-full rounded-full bg-navy px-6 py-3.5 text-[15px] font-medium text-white hover:bg-navy-soft disabled:opacity-60 lg:block"
+            >
+              {submitting ? "Memproses…" : "Kirim lewat WhatsApp"}
+            </button>
+            <p className="mt-4 text-[13px] leading-relaxed text-stone">
+              Memesan band juga?{" "}
+              <Link href={`/booking?themeId=${theme.id}`} className="text-ink underline underline-offset-4">
+                Pesan bersama paket live music
+              </Link>{" "}
+              untuk harga bundling.
+            </p>
+          </div>
+        </aside>
+      </Container>
+
+      <WhatsAppDialog open={Boolean(waUrl)} url={waUrl} onClose={() => setWaUrl("")} onHome={() => router.push("/")} />
+    </div>
   );
 }
 
-export default function BookingUndanganPage() {
+export default function UndanganBookingPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-navy-darker flex items-center justify-center"><div className="text-gold">Loading...</div></div>}>
-      <BookingUndanganContent />
+    <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
+      <InvitationOrderForm />
     </Suspense>
   );
 }
