@@ -16,7 +16,7 @@ const HIDDEN_ON = ["/demo", "/admin", "/invite-wedding", "/client-portal"];
 
 export function isPublicChromeHidden(pathname) {
   if (HIDDEN_ON.some((p) => pathname.startsWith(p))) return true;
-  // Halaman undangan milik klien: /undangan/[slug], kecuali /undangan/booking
+  // Rute lama /undangan/[slug] (selain /undangan/booking) dialihkan ke /invite-wedding/[slug]
   const m = pathname.match(/^\/undangan\/([^/]+)/);
   return Boolean(m && m[1] !== "booking");
 }

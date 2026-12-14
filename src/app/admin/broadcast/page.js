@@ -35,7 +35,8 @@ export default function AdminBroadcastPage() {
 
   const clientData = clients.find(c => c.id === selectedClient);
   const dummyGuest = "Budi Santoso";
-  const dummyLink = clientData ? `https://jdmusic.com/invitation/${clientData.id}?to=Budi-Santoso` : "https://jdmusic.com/invitation/demo?to=Budi-Santoso";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://jdmusicent.com";
+  const dummyLink = clientData ? `${origin}/invite-wedding/${clientData.id}?to=Budi+Santoso` : `${origin}/invite-wedding/contoh-mempelai?to=Budi+Santoso`;
   const pengantinName = clientData ? `${clientData.bride} & ${clientData.groom}` : "Romeo & Juliet";
 
   const previewText = template

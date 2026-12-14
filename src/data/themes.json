@@ -12,8 +12,7 @@
       "#E5D0A1",
       "#2F4F4F"
     ],
-    "vibe": "Fresh, Mountain, Elegant, Melati",
-    "previewUrl": "/assets/templates/sunda-priangan-preview.jpg"
+    "vibe": "Fresh, Mountain, Elegant, Melati"
   },
   {
     "id": "lokal-sunda-cirebonan",
@@ -29,8 +28,7 @@
       "#D4AF37",
       "#F0F4F8"
     ],
-    "vibe": "Coastal, Megamendung, Royal, Bold",
-    "previewUrl": "/assets/templates/sunda-cirebonan-preview.jpg"
+    "vibe": "Coastal, Megamendung, Royal, Bold"
   },
   {
     "id": "lokal-sunda-banten",
@@ -46,8 +44,7 @@
       "#FFD700",
       "#808080"
     ],
-    "vibe": "Sacred, Contrast, Majestic, Minimal",
-    "previewUrl": "/assets/templates/sunda-banten-preview.jpg"
+    "vibe": "Sacred, Contrast, Majestic, Minimal"
   },
   {
     "id": "lokal-sunda-pasundan",
@@ -62,8 +59,7 @@
       "#FFFAF0",
       "#3E2723"
     ],
-    "vibe": "Earthy, Heritage, Calm, Natural",
-    "previewUrl": "/assets/templates/sunda-pasundan-preview.jpg"
+    "vibe": "Earthy, Heritage, Calm, Natural"
   },
   {
     "id": "lokal-javanese-heritage",
@@ -79,7 +75,6 @@
       "#FFF8E1"
     ],
     "vibe": "Traditional, Elegant, Cultural, Golden",
-    "previewUrl": "/assets/templates/javanese-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -96,7 +91,6 @@
       "#3E2723"
     ],
     "vibe": "Royal, Solo, Sidomukti, Sacred",
-    "previewUrl": "/assets/templates/jawa-keraton-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -113,7 +107,6 @@
       "#F5F5DC"
     ],
     "vibe": "Majestic, Golden, Tropical, Bali",
-    "previewUrl": "/assets/templates/balinese-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -130,7 +123,6 @@
       "#FFDAB9"
     ],
     "vibe": "Bold, Maroon, Gold, Heritage",
-    "previewUrl": "/assets/templates/minang-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -147,7 +139,6 @@
       "#F5F5F5"
     ],
     "vibe": "Bold, Aesthetic, Woven, Heritage",
-    "previewUrl": "/assets/templates/batak-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -164,7 +155,6 @@
       "#F0FFF0"
     ],
     "vibe": "Emerald, Noble, Gold, Royal",
-    "previewUrl": "/assets/templates/bugis-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -181,7 +171,6 @@
       "#333333"
     ],
     "vibe": "Carved, Bold, Geometric, Heritage",
-    "previewUrl": "/assets/templates/dayak-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -198,7 +187,6 @@
       "#FFF5EE"
     ],
     "vibe": "Royal, Luxurious, Songket, Heritage",
-    "previewUrl": "/assets/templates/palembang-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -215,7 +203,6 @@
       "#FF69B4"
     ],
     "vibe": "Cheerful, Pastel, Floral, Urban Culture",
-    "previewUrl": "/assets/templates/betawi-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -232,7 +219,6 @@
       "#4682B4"
     ],
     "vibe": "Oceanic, Pearl, Deep Blue, Eastern",
-    "previewUrl": "/assets/templates/maluku-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -249,7 +235,6 @@
       "#FFF8DC"
     ],
     "vibe": "Warm, Earthy, Woven, Sunset",
-    "previewUrl": "/assets/templates/ntt-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -266,7 +251,6 @@
       "#F5DEB3"
     ],
     "vibe": "Contemporary, Matte, Sculptural, Tribal",
-    "previewUrl": "/assets/templates/papua-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -283,8 +267,7 @@
       "#D9A933",
       "#F4EBDD"
     ],
-    "vibe": "Sacred, Royal, Bold, Pucok Rebung",
-    "previewUrl": "/assets/templates/lokal-aceh-meukeutop-preview.jpg"
+    "vibe": "Sacred, Royal, Bold, Pucok Rebung"
   },
   {
     "id": "lokal-lampung-tapis",
@@ -300,8 +283,7 @@
       "#8F6820",
       "#2A1A12"
     ],
-    "vibe": "Regal, Golden, Tapis, Siger",
-    "previewUrl": "/assets/templates/lokal-lampung-tapis-preview.jpg"
+    "vibe": "Regal, Golden, Tapis, Siger"
   },
   {
     "id": "lokal-toraja-tongkonan",
@@ -317,8 +299,7 @@
       "#D4A445",
       "#F3E7DA"
     ],
-    "vibe": "Ancestral, Earthy, Carved, Bold",
-    "previewUrl": "/assets/templates/lokal-toraja-tongkonan-preview.jpg"
+    "vibe": "Ancestral, Earthy, Carved, Bold"
   },
   {
     "id": "lokal-sasak-lombok",
@@ -333,8 +314,7 @@
       "#8A5A2B",
       "#33251A"
     ],
-    "vibe": "Earthy, Woven, Warm, Village",
-    "previewUrl": "/assets/templates/lokal-sasak-lombok-preview.jpg"
+    "vibe": "Earthy, Woven, Warm, Village"
   },
   {
     "id": "lokal-makassar-pinisi",
@@ -350,8 +330,7 @@
       "#E0B15C",
       "#EAF2F4"
     ],
-    "vibe": "Maritime, Navy, Golden, Voyage",
-    "previewUrl": "/assets/templates/lokal-makassar-pinisi-preview.jpg"
+    "vibe": "Maritime, Navy, Golden, Voyage"
   },
   {
     "id": "lokal-minahasa-kawanua",
@@ -366,8 +345,7 @@
       "#2C7454",
       "#1E3A2F"
     ],
-    "vibe": "Fresh, Green, Highland, Calm",
-    "previewUrl": "/assets/templates/lokal-minahasa-kawanua-preview.jpg"
+    "vibe": "Fresh, Green, Highland, Calm"
   },
   {
     "id": "lokal-banjar-sasirangan",
@@ -383,8 +361,7 @@
       "#7A3E8E",
       "#2B2233"
     ],
-    "vibe": "Vivid, Silk, Riverside, Gem",
-    "previewUrl": "/assets/templates/lokal-banjar-sasirangan-preview.jpg"
+    "vibe": "Vivid, Silk, Riverside, Gem"
   },
   {
     "id": "lokal-riau-melayu",
@@ -400,8 +377,7 @@
       "#8A6C12",
       "#2E2410"
     ],
-    "vibe": "Royal, Yellow, Malay, Songket",
-    "previewUrl": "/assets/templates/lokal-riau-melayu-preview.jpg"
+    "vibe": "Royal, Yellow, Malay, Songket"
   },
   {
     "id": "lokal-bengkulu-rafflesia",
@@ -416,8 +392,7 @@
       "#A23E2C",
       "#3A1F1A"
     ],
-    "vibe": "Botanical, Terracotta, Rare, Warm",
-    "previewUrl": "/assets/templates/lokal-bengkulu-rafflesia-preview.jpg"
+    "vibe": "Botanical, Terracotta, Rare, Warm"
   },
   {
     "id": "lokal-jogja-joglo",
@@ -433,8 +408,7 @@
       "#CFA85A",
       "#F2E6D3"
     ],
-    "vibe": "Keraton, Sogan, Classic, Javanese",
-    "previewUrl": "/assets/templates/lokal-jogja-joglo-preview.jpg"
+    "vibe": "Keraton, Sogan, Classic, Javanese"
   },
   {
     "id": "lokal-lasem-pesisir",
@@ -450,8 +424,7 @@
       "#A3262A",
       "#2A1515"
     ],
-    "vibe": "Peranakan, Red, Batik, Coastal",
-    "previewUrl": "/assets/templates/lokal-lasem-pesisir-preview.jpg"
+    "vibe": "Peranakan, Red, Batik, Coastal"
   },
   {
     "id": "lokal-peranakan-nyonya",
@@ -467,8 +440,7 @@
       "#B04B6E",
       "#2B1E2A"
     ],
-    "vibe": "Pastel, Tiles, Heritage, Floral",
-    "previewUrl": "/assets/templates/lokal-peranakan-nyonya-preview.jpg"
+    "vibe": "Pastel, Tiles, Heritage, Floral"
   },
   {
     "id": "lokal-ternate-rempah",
@@ -483,8 +455,7 @@
       "#8A5A1E",
       "#2D2416"
     ],
-    "vibe": "Spice, Island, Warm, Heritage",
-    "previewUrl": "/assets/templates/lokal-ternate-rempah-preview.jpg"
+    "vibe": "Spice, Island, Warm, Heritage"
   },
   {
     "id": "lokal-sumba-hinggi",
@@ -500,8 +471,7 @@
       "#D69A4A",
       "#F1E9DE"
     ],
-    "vibe": "Woven, Indigo, Rust, Savanna",
-    "previewUrl": "/assets/templates/lokal-sumba-hinggi-preview.jpg"
+    "vibe": "Woven, Indigo, Rust, Savanna"
   },
   {
     "id": "lokal-bali-ubud",
@@ -516,8 +486,7 @@
       "#3E7B53",
       "#203026"
     ],
-    "vibe": "Tropical, Serene, Lotus, Green",
-    "previewUrl": "/assets/templates/lokal-bali-ubud-preview.jpg"
+    "vibe": "Tropical, Serene, Lotus, Green"
   },
   {
     "id": "lokal-majapahit-surya",
@@ -533,8 +502,7 @@
       "#D8A24A",
       "#F1E5D0"
     ],
-    "vibe": "Ancient, Terracotta, Sun, Majestic",
-    "previewUrl": "/assets/templates/lokal-majapahit-surya-preview.jpg"
+    "vibe": "Ancient, Terracotta, Sun, Majestic"
   },
   {
     "id": "lokal-kudus-menara",
@@ -549,8 +517,7 @@
       "#8E4A2C",
       "#2B2018"
     ],
-    "vibe": "Brick, Heritage, Calm, Kawung",
-    "previewUrl": "/assets/templates/lokal-kudus-menara-preview.jpg"
+    "vibe": "Brick, Heritage, Calm, Kawung"
   },
   {
     "id": "lokal-bogor-pakuan",
@@ -566,8 +533,7 @@
       "#356B4A",
       "#1D3328"
     ],
-    "vibe": "Rain, Botanical, Sundanese, Fresh",
-    "previewUrl": "/assets/templates/lokal-bogor-pakuan-preview.jpg"
+    "vibe": "Rain, Botanical, Sundanese, Fresh"
   },
   {
     "id": "lokal-singkawang-cap-go",
@@ -582,8 +548,7 @@
       "#E3B04B",
       "#F8E9DD"
     ],
-    "vibe": "Festive, Red, Lantern, Joyful",
-    "previewUrl": "/assets/templates/lokal-singkawang-cap-go-preview.jpg"
+    "vibe": "Festive, Red, Lantern, Joyful"
   },
   {
     "id": "lokal-pontianak-khatulistiwa",
@@ -598,8 +563,7 @@
       "#2F5F7A",
       "#22303A"
     ],
-    "vibe": "Equator, Sun, River, Clean",
-    "previewUrl": "/assets/templates/lokal-pontianak-khatulistiwa-preview.jpg"
+    "vibe": "Equator, Sun, River, Clean"
   },
   {
     "id": "lokal-osing-banyuwangi",
@@ -615,8 +579,7 @@
       "#9B3B2E",
       "#2C1D1A"
     ],
-    "vibe": "Batik, Curl, Dancer, Warm",
-    "previewUrl": "/assets/templates/lokal-osing-banyuwangi-preview.jpg"
+    "vibe": "Batik, Curl, Dancer, Warm"
   },
   {
     "id": "lokal-papua-cenderawasih",
@@ -631,8 +594,7 @@
       "#E2B84E",
       "#EEF2E6"
     ],
-    "vibe": "Rainforest, Vibrant, Modern, Bold",
-    "previewUrl": "/assets/templates/lokal-papua-cenderawasih-preview.jpg"
+    "vibe": "Rainforest, Vibrant, Modern, Bold"
   },
   {
     "id": "lokal-jambi-angso-duo",
@@ -647,8 +609,7 @@
       "#8E2F2F",
       "#2A2318"
     ],
-    "vibe": "Riverside, Batik, Graceful, Warm",
-    "previewUrl": "/assets/templates/lokal-jambi-angso-duo-preview.jpg"
+    "vibe": "Riverside, Batik, Graceful, Warm"
   },
   {
     "id": "lokal-karo-siwaluh",
@@ -664,7 +625,6 @@
       "#2B1B17"
     ],
     "vibe": "Highland, Red, Carved, Proud",
-    "previewUrl": "/assets/templates/lokal-karo-siwaluh-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -681,7 +641,6 @@
       "#F4EEDB"
     ],
     "vibe": "Royal, Green, Malay, Palace",
-    "previewUrl": "/assets/templates/lokal-melayu-deli-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -697,8 +656,7 @@
       "#7A3E6A",
       "#2C2430"
     ],
-    "vibe": "Embroidered, Neat, Plum, Delicate",
-    "previewUrl": "/assets/templates/lokal-gorontalo-karawo-preview.jpg"
+    "vibe": "Embroidered, Neat, Plum, Delicate"
   },
   {
     "id": "lokal-bima-uma-lengge",
@@ -713,8 +671,7 @@
       "#8C4A22",
       "#2E2216"
     ],
-    "vibe": "Woven, Earthy, Island, Warm",
-    "previewUrl": "/assets/templates/lokal-bima-uma-lengge-preview.jpg"
+    "vibe": "Woven, Earthy, Island, Warm"
   },
   {
     "id": "lokal-madura-tanjung-bumi",
@@ -730,7 +687,6 @@
       "#2A1616"
     ],
     "vibe": "Bold, Red, Batik, Coastal",
-    "previewUrl": "/assets/templates/lokal-madura-tanjung-bumi-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -747,7 +703,6 @@
       "#EFEBE2"
     ],
     "vibe": "Misty, Highland, Woven, Warm",
-    "previewUrl": "/assets/templates/lokal-manggarai-waerebo-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -763,8 +718,7 @@
       "#86601E",
       "#2B2418"
     ],
-    "vibe": "Lontar, Woven, Sea, Calm",
-    "previewUrl": "/assets/templates/lokal-rote-tiilangga-preview.jpg"
+    "vibe": "Lontar, Woven, Sea, Calm"
   },
   {
     "id": "lokal-pekalongan-buketan",
@@ -779,8 +733,7 @@
       "#3B6B67",
       "#23302D"
     ],
-    "vibe": "Floral, Pastel, Coastal, Fresh",
-    "previewUrl": "/assets/templates/lokal-pekalongan-buketan-preview.jpg"
+    "vibe": "Floral, Pastel, Coastal, Fresh"
   },
   {
     "id": "lokal-penyengat-kepri",
@@ -796,7 +749,6 @@
       "#1F2E22"
     ],
     "vibe": "Malay, Green, Literary, Graceful",
-    "previewUrl": "/assets/templates/lokal-penyengat-kepri-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -813,7 +765,6 @@
       "#ECEDEF"
     ],
     "vibe": "Silver, Filigree, Refined, Night",
-    "previewUrl": "/assets/templates/lokal-koto-gadang-perak-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -829,8 +780,7 @@
       "#9A3D52",
       "#2E1F24"
     ],
-    "vibe": "Woven, Ruby, Golden, Soft",
-    "previewUrl": "/assets/templates/lokal-bangka-cual-preview.jpg"
+    "vibe": "Woven, Ruby, Golden, Soft"
   },
   {
     "id": "lokal-mandar-sandeq",
@@ -845,8 +795,7 @@
       "#275C7A",
       "#1D2C36"
     ],
-    "vibe": "Maritime, Silk, Breezy, Fresh",
-    "previewUrl": "/assets/templates/lokal-mandar-sandeq-preview.jpg"
+    "vibe": "Maritime, Silk, Breezy, Fresh"
   },
   {
     "id": "nasional-modern-minimalist",
@@ -861,8 +810,7 @@
       "#1F2937",
       "#9CA3AF"
     ],
-    "vibe": "Clean, Modern, Sophisticated",
-    "previewUrl": "/assets/templates/minimalist-preview.jpg"
+    "vibe": "Clean, Modern, Sophisticated"
   },
   {
     "id": "nasional-rustic-warmth",
@@ -877,8 +825,7 @@
       "#E9D8A6",
       "#606C38"
     ],
-    "vibe": "Warm, Floral, Earthy, Organic",
-    "previewUrl": "/assets/templates/rustic-preview.jpg"
+    "vibe": "Warm, Floral, Earthy, Organic"
   },
   {
     "id": "nasional-monochrome-elegance",
@@ -893,8 +840,7 @@
       "#F8F8F8",
       "#A3A3A3"
     ],
-    "vibe": "Classic, Bold, Monochromatic, High-Fashion",
-    "previewUrl": "/assets/templates/monochrome-preview.jpg"
+    "vibe": "Classic, Bold, Monochromatic, High-Fashion"
   },
   {
     "id": "nasional-blush-peony",
@@ -909,8 +855,7 @@
       "#F687B3",
       "#702459"
     ],
-    "vibe": "Feminine, Soft, Watercolor, Romantic",
-    "previewUrl": "/assets/templates/blush-preview.jpg"
+    "vibe": "Feminine, Soft, Watercolor, Romantic"
   },
   {
     "id": "nasional-royal-navy-gold",
@@ -926,7 +871,6 @@
       "#E2E8F0"
     ],
     "vibe": "Luxury, Elegant, Royal, Premium",
-    "previewUrl": "/assets/templates/navy-gold-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -943,7 +887,6 @@
       "#F9FAFB"
     ],
     "vibe": "Fresh, Exotic, Premium, Botanical",
-    "previewUrl": "/assets/templates/emerald-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -960,7 +903,6 @@
       "#8B4513"
     ],
     "vibe": "Bohemian, Sunset, Earthy, Outdoor",
-    "previewUrl": "/assets/templates/terracotta-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -977,7 +919,6 @@
       "#E2E8F0"
     ],
     "vibe": "Magical, Night, Silver, Starry",
-    "previewUrl": "/assets/templates/sapphire-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -994,7 +935,6 @@
       "#D3D3D3"
     ],
     "vibe": "Pure, Sacred, Pearl, Elegant",
-    "previewUrl": "/assets/templates/ivory-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -1011,7 +951,6 @@
       "#E0BFB8"
     ],
     "vibe": "Glamour, Metallic, Rose Gold, Modern",
-    "previewUrl": "/assets/templates/rosegold-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -1028,7 +967,6 @@
       "#102A43"
     ],
     "vibe": "Marble, Ballroom, Luxurious, Hotel",
-    "previewUrl": "/assets/templates/marble-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -1045,7 +983,6 @@
       "#C2B280"
     ],
     "vibe": "Champagne, Sparkle, Prestige, Joy",
-    "previewUrl": "/assets/templates/champagne-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -1061,8 +998,7 @@
       "#5F7356",
       "#2E352C"
     ],
-    "vibe": "Calm, Natural, Soft, Linen",
-    "previewUrl": "/assets/templates/nasional-sage-linen-preview.jpg"
+    "vibe": "Calm, Natural, Soft, Linen"
   },
   {
     "id": "nasional-dusty-blue",
@@ -1077,8 +1013,7 @@
       "#4D6A84",
       "#24323F"
     ],
-    "vibe": "Serene, Blue, Airy, Classic",
-    "previewUrl": "/assets/templates/nasional-dusty-blue-preview.jpg"
+    "vibe": "Serene, Blue, Airy, Classic"
   },
   {
     "id": "nasional-burgundy-velvet",
@@ -1094,8 +1029,7 @@
       "#D9A9A0",
       "#F6E9EA"
     ],
-    "vibe": "Rich, Velvet, Evening, Romantic",
-    "previewUrl": "/assets/templates/nasional-burgundy-velvet-preview.jpg"
+    "vibe": "Rich, Velvet, Evening, Romantic"
   },
   {
     "id": "nasional-lavender-haze",
@@ -1110,8 +1044,7 @@
       "#6E5A99",
       "#2F2840"
     ],
-    "vibe": "Dreamy, Lilac, Soft, Fresh",
-    "previewUrl": "/assets/templates/nasional-lavender-haze-preview.jpg"
+    "vibe": "Dreamy, Lilac, Soft, Fresh"
   },
   {
     "id": "nasional-terrazzo",
@@ -1126,8 +1059,7 @@
       "#A9552F",
       "#22252A"
     ],
-    "vibe": "Contemporary, Playful, Clean, Geometric",
-    "previewUrl": "/assets/templates/nasional-terrazzo-preview.jpg"
+    "vibe": "Contemporary, Playful, Clean, Geometric"
   },
   {
     "id": "nasional-olive-grove",
@@ -1143,8 +1075,7 @@
       "#5E6B2E",
       "#2D3020"
     ],
-    "vibe": "Mediterranean, Olive, Rustic, Warm",
-    "previewUrl": "/assets/templates/nasional-olive-grove-preview.jpg"
+    "vibe": "Mediterranean, Olive, Rustic, Warm"
   },
   {
     "id": "nasional-midnight-bloom",
@@ -1160,8 +1091,7 @@
       "#D8B26E",
       "#ECEEF5"
     ],
-    "vibe": "Night, Starry, Elegant, Deep",
-    "previewUrl": "/assets/templates/nasional-midnight-bloom-preview.jpg"
+    "vibe": "Night, Starry, Elegant, Deep"
   },
   {
     "id": "nasional-arch-minimal",
@@ -1176,8 +1106,7 @@
       "#7E6649",
       "#1F1F1F"
     ],
-    "vibe": "Minimal, Architectural, Neutral, Quiet",
-    "previewUrl": "/assets/templates/nasional-arch-minimal-preview.jpg"
+    "vibe": "Minimal, Architectural, Neutral, Quiet"
   },
   {
     "id": "nasional-art-nouveau",
@@ -1193,8 +1122,7 @@
       "#6F7A3E",
       "#2A2A22"
     ],
-    "vibe": "Vintage, Organic, Curved, Artistic",
-    "previewUrl": "/assets/templates/nasional-art-nouveau-preview.jpg"
+    "vibe": "Vintage, Organic, Curved, Artistic"
   },
   {
     "id": "nasional-mocha-cream",
@@ -1209,8 +1137,7 @@
       "#7A5A43",
       "#2E241D"
     ],
-    "vibe": "Warm, Coffee, Minimal, Cozy",
-    "previewUrl": "/assets/templates/nasional-mocha-cream-preview.jpg"
+    "vibe": "Warm, Coffee, Minimal, Cozy"
   },
   {
     "id": "nasional-coastal-breeze",
@@ -1225,8 +1152,7 @@
       "#2F6F86",
       "#1E3440"
     ],
-    "vibe": "Beach, Breezy, Blue, Light",
-    "previewUrl": "/assets/templates/nasional-coastal-breeze-preview.jpg"
+    "vibe": "Beach, Breezy, Blue, Light"
   },
   {
     "id": "nasional-desert-rose",
@@ -1242,8 +1168,7 @@
       "#A35F55",
       "#3A2420"
     ],
-    "vibe": "Warm, Dusty, Romantic, Boho",
-    "previewUrl": "/assets/templates/nasional-desert-rose-preview.jpg"
+    "vibe": "Warm, Dusty, Romantic, Boho"
   },
   {
     "id": "nasional-emerald-noir",
@@ -1259,8 +1184,7 @@
       "#C9A55A",
       "#EAF1EC"
     ],
-    "vibe": "Art Deco, Emerald, Luxe, Night",
-    "previewUrl": "/assets/templates/nasional-emerald-noir-preview.jpg"
+    "vibe": "Art Deco, Emerald, Luxe, Night"
   },
   {
     "id": "nasional-garden-party",
@@ -1275,8 +1199,7 @@
       "#B3566B",
       "#2E2A26"
     ],
-    "vibe": "Floral, Cheerful, Garden, Fresh",
-    "previewUrl": "/assets/templates/nasional-garden-party-preview.jpg"
+    "vibe": "Floral, Cheerful, Garden, Fresh"
   },
   {
     "id": "nasional-batik-kontemporer",
@@ -1291,8 +1214,7 @@
       "#1F3A5F",
       "#1E2430"
     ],
-    "vibe": "Contemporary, Indigo, Batik, Clean",
-    "previewUrl": "/assets/templates/nasional-batik-kontemporer-preview.jpg"
+    "vibe": "Contemporary, Indigo, Batik, Clean"
   },
   {
     "id": "nasional-kebaya-modern",
@@ -1308,7 +1230,6 @@
       "#2E2428"
     ],
     "vibe": "Lace, Mauve, Feminine, Neat",
-    "previewUrl": "/assets/templates/nasional-kebaya-modern-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -1324,8 +1245,7 @@
       "#9A5636",
       "#2E241E"
     ],
-    "vibe": "Earthy, Woven, Warm, Minimal",
-    "previewUrl": "/assets/templates/nasional-tenun-earth-preview.jpg"
+    "vibe": "Earthy, Woven, Warm, Minimal"
   },
   {
     "id": "nasional-industrial-loft",
@@ -1340,8 +1260,7 @@
       "#C8A27A",
       "#ECEAE6"
     ],
-    "vibe": "Urban, Copper, Moody, Clean",
-    "previewUrl": "/assets/templates/nasional-industrial-loft-preview.jpg"
+    "vibe": "Urban, Copper, Moody, Clean"
   },
   {
     "id": "int-victorian-classic",
@@ -1357,7 +1276,6 @@
       "#8B0000"
     ],
     "vibe": "Classic, Romantic, Retro, European",
-    "previewUrl": "/assets/templates/vintage-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -1374,7 +1292,6 @@
       "#FFFAF0"
     ],
     "vibe": "Imperial, Lucky, Golden, Red",
-    "previewUrl": "/assets/templates/oriental-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -1391,7 +1308,6 @@
       "#808000"
     ],
     "vibe": "Santorini, Oceanic, Fresh, Olive",
-    "previewUrl": "/assets/templates/mediterranean-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -1408,7 +1324,6 @@
       "#F0E68C"
     ],
     "vibe": "Art Deco, Gatsby, Gatsby, Glamour",
-    "previewUrl": "/assets/templates/hollywood-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -1425,7 +1340,6 @@
       "#A9A9A9"
     ],
     "vibe": "French, Chateau, Dusty Blue, Elegant",
-    "previewUrl": "/assets/templates/french-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -1442,7 +1356,6 @@
       "#FDF5E6"
     ],
     "vibe": "Minimalist, Sakura, Calm, Wabi-sabi",
-    "previewUrl": "/assets/templates/japanese-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -1459,7 +1372,6 @@
       "#F4A460"
     ],
     "vibe": "Bohemian, Moroccan, Desert, Warm",
-    "previewUrl": "/assets/templates/moroccan-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -1475,8 +1387,7 @@
       "#9E9E9E",
       "#D2B48C"
     ],
-    "vibe": "Nordic, Clean, Oak, Bright",
-    "previewUrl": "/assets/templates/scandinavian-preview.jpg"
+    "vibe": "Nordic, Clean, Oak, Bright"
   },
   {
     "id": "int-indian-royalty",
@@ -1492,7 +1403,6 @@
       "#FF4500"
     ],
     "vibe": "Vibrant, Royal, Festive, Mehndi",
-    "previewUrl": "/assets/templates/indian-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -1508,8 +1418,7 @@
       "#FFF0F5",
       "#D8BFD8"
     ],
-    "vibe": "Trendy, K-Drama, Peach, Studio",
-    "previewUrl": "/assets/templates/korean-preview.jpg"
+    "vibe": "Trendy, K-Drama, Peach, Studio"
   },
   {
     "id": "int-autumn-new-york",
@@ -1525,7 +1434,6 @@
       "#F5DEB3"
     ],
     "vibe": "Autumn, Romantic, Maple, Cozy",
-    "previewUrl": "/assets/templates/autumn-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -1542,7 +1450,6 @@
       "#F0E68C"
     ],
     "vibe": "Tuscany, Olive, Vineyard, European",
-    "previewUrl": "/assets/templates/tuscan-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -1559,8 +1466,7 @@
       "#4E6B3F",
       "#24301F"
     ],
-    "vibe": "Classic, Rose, Countryside, Timeless",
-    "previewUrl": "/assets/templates/int-english-garden-preview.jpg"
+    "vibe": "Classic, Rose, Countryside, Timeless"
   },
   {
     "id": "int-greek-isles",
@@ -1575,8 +1481,7 @@
       "#2B5C8F",
       "#1B2C40"
     ],
-    "vibe": "Aegean, Classical, Blue, White",
-    "previewUrl": "/assets/templates/int-greek-isles-preview.jpg"
+    "vibe": "Aegean, Classical, Blue, White"
   },
   {
     "id": "int-parisian-noir",
@@ -1592,8 +1497,7 @@
       "#D6C29A",
       "#F2EFEA"
     ],
-    "vibe": "Chic, Black, Couture, Paris",
-    "previewUrl": "/assets/templates/int-parisian-noir-preview.jpg"
+    "vibe": "Chic, Black, Couture, Paris"
   },
   {
     "id": "int-venetian-masquerade",
@@ -1609,8 +1513,7 @@
       "#D9AF62",
       "#F5E9E4"
     ],
-    "vibe": "Opulent, Carnival, Burgundy, Gold",
-    "previewUrl": "/assets/templates/int-venetian-masquerade-preview.jpg"
+    "vibe": "Opulent, Carnival, Burgundy, Gold"
   },
   {
     "id": "int-arabian-nights",
@@ -1626,8 +1529,7 @@
       "#D9B061",
       "#EEF0F5"
     ],
-    "vibe": "Elegant, Night, Lantern, Arabesque",
-    "previewUrl": "/assets/templates/int-arabian-nights-preview.jpg"
+    "vibe": "Elegant, Night, Lantern, Arabesque"
   },
   {
     "id": "int-persian-garden",
@@ -1643,8 +1545,7 @@
       "#1F6F78",
       "#1E2D33"
     ],
-    "vibe": "Turquoise, Paisley, Garden, Intricate",
-    "previewUrl": "/assets/templates/int-persian-garden-preview.jpg"
+    "vibe": "Turquoise, Paisley, Garden, Intricate"
   },
   {
     "id": "int-thai-silk",
@@ -1660,8 +1561,7 @@
       "#E0B24F",
       "#F5ECF3"
     ],
-    "vibe": "Silk, Lotus, Purple, Golden",
-    "previewUrl": "/assets/templates/int-thai-silk-preview.jpg"
+    "vibe": "Silk, Lotus, Purple, Golden"
   },
   {
     "id": "int-celtic-highlands",
@@ -1676,8 +1576,7 @@
       "#2F5A45",
       "#1F2A24"
     ],
-    "vibe": "Highland, Knot, Tartan, Heritage",
-    "previewUrl": "/assets/templates/int-celtic-highlands-preview.jpg"
+    "vibe": "Highland, Knot, Tartan, Heritage"
   },
   {
     "id": "int-swiss-alpine",
@@ -1692,8 +1591,7 @@
       "#9E2B2B",
       "#1E2A30"
     ],
-    "vibe": "Alpine, Crisp, Snowy, Minimal",
-    "previewUrl": "/assets/templates/int-swiss-alpine-preview.jpg"
+    "vibe": "Alpine, Crisp, Snowy, Minimal"
   },
   {
     "id": "int-havana-tropics",
@@ -1708,8 +1606,7 @@
       "#1F6B4F",
       "#1F2B24"
     ],
-    "vibe": "Tropical, Vibrant, Retro, Lively",
-    "previewUrl": "/assets/templates/int-havana-tropics-preview.jpg"
+    "vibe": "Tropical, Vibrant, Retro, Lively"
   },
   {
     "id": "int-provence-lavender",
@@ -1725,8 +1622,7 @@
       "#5E4B8B",
       "#2C2638"
     ],
-    "vibe": "French, Countryside, Lavender, Romantic",
-    "previewUrl": "/assets/templates/int-provence-lavender-preview.jpg"
+    "vibe": "French, Countryside, Lavender, Romantic"
   },
   {
     "id": "int-hanok-seoul",
@@ -1741,8 +1637,7 @@
       "#9C4A3C",
       "#2A2522"
     ],
-    "vibe": "Korean, Wooden, Calm, Traditional",
-    "previewUrl": "/assets/templates/int-hanok-seoul-preview.jpg"
+    "vibe": "Korean, Wooden, Calm, Traditional"
   },
   {
     "id": "int-kyoto-momiji",
@@ -1758,8 +1653,7 @@
       "#D96A3F",
       "#F3EAE2"
     ],
-    "vibe": "Autumn, Kyoto, Maple, Serene",
-    "previewUrl": "/assets/templates/int-kyoto-momiji-preview.jpg"
+    "vibe": "Autumn, Kyoto, Maple, Serene"
   },
   {
     "id": "int-cappadocia-dawn",
@@ -1774,8 +1668,7 @@
       "#A2552F",
       "#33261F"
     ],
-    "vibe": "Sunrise, Warm, Dreamy, Travel",
-    "previewUrl": "/assets/templates/int-cappadocia-dawn-preview.jpg"
+    "vibe": "Sunrise, Warm, Dreamy, Travel"
   },
   {
     "id": "int-delft-blue",
@@ -1790,8 +1683,7 @@
       "#1F4E8C",
       "#1A2740"
     ],
-    "vibe": "Blue, White, Tile, Classic",
-    "previewUrl": "/assets/templates/int-delft-blue-preview.jpg"
+    "vibe": "Blue, White, Tile, Classic"
   },
   {
     "id": "int-talavera-puebla",
@@ -1807,7 +1699,6 @@
       "#1E2A44"
     ],
     "vibe": "Ceramic, Cobalt, Cheerful, Bright",
-    "previewUrl": "/assets/templates/int-talavera-puebla-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -1824,7 +1715,6 @@
       "#16303A"
     ],
     "vibe": "Turquoise, Tulip, Ottoman, Refined",
-    "previewUrl": "/assets/templates/int-iznik-tulip-preview.jpg",
     "coverStyle": "envelope"
   },
   {
@@ -1840,8 +1730,7 @@
       "#2A5B9A",
       "#1C2A3E"
     ],
-    "vibe": "Tiles, Atlantic, Blue, Sunny",
-    "previewUrl": "/assets/templates/int-lisboa-azulejo-preview.jpg"
+    "vibe": "Tiles, Atlantic, Blue, Sunny"
   },
   {
     "id": "int-hoian-lantern",
@@ -1856,8 +1745,7 @@
       "#E6B15A",
       "#F5EAE6"
     ],
-    "vibe": "Lantern, Riverside, Warm, Night",
-    "previewUrl": "/assets/templates/int-hoian-lantern-preview.jpg"
+    "vibe": "Lantern, Riverside, Warm, Night"
   },
   {
     "id": "int-andalusia-patio",
@@ -1873,7 +1761,6 @@
       "#2E2018"
     ],
     "vibe": "Patio, Terracotta, Arches, Warm",
-    "previewUrl": "/assets/templates/int-andalusia-patio-preview.jpg",
     "coverStyle": "arch"
   },
   {
@@ -1889,8 +1776,7 @@
       "#2E4A7A",
       "#23283A"
     ],
-    "vibe": "Folk, Painted, Scroll, Cozy",
-    "previewUrl": "/assets/templates/int-rosemaling-folk-preview.jpg"
+    "vibe": "Folk, Painted, Scroll, Cozy"
   },
   {
     "id": "int-shanghai-1930",
@@ -1906,7 +1792,6 @@
       "#F1ECE4"
     ],
     "vibe": "Art Deco, Glamour, Red, Gold",
-    "previewUrl": "/assets/templates/int-shanghai-1930-preview.jpg",
     "coverStyle": "envelope"
   }
 ]

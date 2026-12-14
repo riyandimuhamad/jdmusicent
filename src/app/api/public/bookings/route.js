@@ -1,10 +1,44 @@
 import packagesData from "@/data/packages.json";
 import themesData from "@/data/themes.json";
+import { addonPrice } from "@/lib/invitation-pricing";
 import { limitOrThrow } from "@/server/guards";
 import { db } from "@/server/db";
 import { handler, json, readJson, HttpError } from "@/server/http";
 import { clientIp } from "@/server/rate-limit";
 import { isoDate, required, str, WA_REGEX } from "@/server/validate";
+
+const BONUS_PACKAGES = ["grand-band-prestige"];
+
+function computeTotalPrice(pkg, theme, settings) {
+  const liveCfg = settings?.liveMusic?.[pkg.id];
+  const pkgPrice =
+    liveCfg && typeof liveCfg.basePrice === "number"
+      ? Math.max(0, liveCfg.basePrice - (Number(liveCfg.discount) || 0))
+      : pkg.price;
+  const bonus = BONUS_PACKAGES.includes(pkg.id);
+  const invPrice = theme ? (bonus ? 0 : Math.max(0, addonPrice(theme, settings))) : 0;
+  return pkgPrice + invPrice;
+}
+
+/** Public availability map: exposes only booked/held ISO dates, never client PII. */
+export const GET = handler(async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = await db().listBookings();
+  const confirmed = new Set();
+  const pending = new Set();
+
+  for (const b of rows) {
+    if (!b?.date || b.date < today) continue;
+    if (b.status === "Dikonfirmasi") confirmed.add(b.date);
+    else if (b.status === "Menunggu Konfirmasi") pending.add(b.date);
+  }
+  for (const d of confirmed) pending.delete(d);
+
+  return json({
+    confirmedDates: [...confirmed].sort(),
+    pendingDates: [...pending].sort(),
+  });
+});
 
 export const POST = handler(async (request) => {
   const body = await readJson(request, 20_000);
@@ -17,7 +51,18 @@ export const POST = handler(async (request) => {
   if (!date) throw new HttpError(400, "Tanggal acara tidak valid.");
   const pkg = packagesData.find((p) => p.id === body.packageId);
   if (!pkg) throw new HttpError(400, "Paket tidak dikenal.");
+  if (body.themeId && !themesData.some((t) => t.id === body.themeId)) {
+    throw new HttpError(400, "Tema undangan tidak dikenal.");
+  }
   const theme = body.themeId ? themesData.find((t) => t.id === body.themeId) : null;
+
+  const [existingBookings, settings] = await Promise.all([db().listBookings(), db().getSettings()]);
+  const isConfirmedTaken = existingBookings.some((b) => b.date === date && b.status === "Dikonfirmasi");
+  if (isConfirmedTaken) {
+    throw new HttpError(409, "Tanggal tersebut sudah terisi (terkonfirmasi). Silakan pilih tanggal lain.");
+  }
+
+  const totalPrice = computeTotalPrice(pkg, theme, settings);
 
   const row = await db().insertBooking({
     name: required(body.name, 120, "Nama wajib diisi."),
@@ -28,9 +73,9 @@ export const POST = handler(async (request) => {
     packageName: pkg.name,
     themeId: theme?.id || null,
     themeName: theme?.name || null,
-    totalPrice: Math.max(0, Math.min(Number(body.totalPrice) || 0, 1_000_000_000)),
+    totalPrice,
     notes: str(body.notes, 2000),
     status: "Menunggu Konfirmasi",
   });
-  return json({ id: row.id }, { status: 201 });
+  return json({ id: row.id, totalPrice }, { status: 201 });
 });

@@ -1,74 +1,138 @@
-"use client";
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+import Link from "next/link";
+import InvitationTheme from "@/components/invitations/InvitationTheme";
+import { buildInvitation } from "@/components/invitations/invitation-data";
+import { ADMIN_COOKIE, verifyToken } from "@/lib/auth-token";
+import { publicInvitation } from "@/server/clients";
+import { db } from "@/server/db";
 
-import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import DefaultTheme from "@/components/invitations/DefaultTheme";
-import { api } from "@/lib/api";
+export const dynamic = "force-dynamic";
 
-export default function ClientInvitationRouter() {
-  const params = useParams();
-  const clientSlug = params.clientSlug;
+const ADMIN_WA = process.env.NEXT_PUBLIC_ADMIN_WA || "6285147746761";
 
-  const [clientData, setClientData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+async function loadClient(slug) {
+  if (typeof slug !== "string" || !slug || slug.length > 80) return null;
+  return db().getClient(slug);
+}
 
-  useEffect(() => {
-    async function fetchClient() {
-      const data = await api.getInvitation(clientSlug);
-      if (data) {
-        setClientData(data);
-      } else {
-        setError(true);
-      }
-      setLoading(false);
-    }
-    
-    fetchClient();
-  }, [clientSlug]);
+async function isAdminSession() {
+  const jar = await cookies();
+  const payload = await verifyToken(jar.get(ADMIN_COOKIE)?.value, "admin");
+  if (!payload?.sub) return false;
+  return Boolean(await db().findAdmin(payload.sub));
+}
 
-  if (loading) {
+export async function generateMetadata({ params }) {
+  const { clientSlug } = await params;
+  const client = await loadClient(clientSlug);
+
+  if (!client || client.status !== "Aktif") {
+    return {
+      title: "Undangan Pernikahan",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const inv = buildInvitation(publicInvitation(client), client.religion || "islam");
+  const title = `Undangan Pernikahan ${inv.groomNick} & ${inv.brideNick}`;
+  const venue = inv.resepsi?.venue || inv.akad?.venue;
+  const description = [
+    `Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i pada pernikahan ${inv.groom} & ${inv.bride}.`,
+    inv.dateLabel,
+    venue,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return {
+    title,
+    description,
+    robots: { index: false, follow: false },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      locale: "id_ID",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+  };
+}
+
+export default async function ClientInvitationPage({ params }) {
+  const { clientSlug } = await params;
+  const client = await loadClient(clientSlug);
+  const isAdmin = client && client.status !== "Aktif" ? await isAdminSession() : false;
+
+  if (!client || (client.status === "Nonaktif" && !isAdmin)) {
     return (
-      <div className="min-h-screen bg-navy-dark flex flex-col items-center justify-center text-white">
-        <div className="w-8 h-8 border-4 border-gold border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="animate-pulse text-xs tracking-widest font-bold">MENYIAPKAN UNDANGAN...</p>
+      <div className="flex min-h-screen flex-col items-center justify-center bg-ivory p-8 text-center text-ink">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-brass-deep">
+          Undangan tidak ditemukan
+        </p>
+        <h1 className="mt-4 max-w-md font-serif text-[30px] font-medium leading-tight">
+          Tautan ini belum aktif atau masa tayangnya telah berakhir.
+        </h1>
+        <p className="mt-4 max-w-md text-[15px] text-stone">
+          Periksa kembali tautan dari pengirim undangan. Alamat yang dibuka:{" "}
+          <span className="text-ink">/invite-wedding/{clientSlug}</span>
+        </p>
+        <Link
+          href="/undangan"
+          className="mt-8 rounded-full bg-navy px-6 py-3 text-[14px] font-medium text-white transition-colors hover:bg-navy-soft"
+        >
+          Lihat katalog undangan
+        </Link>
       </div>
     );
   }
 
-  if (error || !clientData || clientData.status === 'Nonaktif') {
+  if (client.status === "Diarsipkan" && !isAdmin) {
     return (
-      <div className="min-h-screen bg-navy-dark flex flex-col items-center justify-center text-white p-8 text-center">
-        <h1 className="font-heading text-4xl text-gold mb-4">404</h1>
-        <p className="text-sm opacity-80 mb-8 max-w-md">
-          Maaf, undangan untuk &ldquo;{clientSlug}&rdquo; tidak ditemukan atau masa aktifnya telah habis.
+      <div className="flex min-h-screen flex-col items-center justify-center bg-ivory p-8 text-center text-ink">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-brass-deep">
+          Akses ditangguhkan
         </p>
-        <a href="/booking" className="px-6 py-3 rounded-full bg-gold text-navy-dark font-bold text-xs uppercase tracking-widest">
-          Buat Undangan Anda
+        <h1 className="mt-4 max-w-md font-serif text-[30px] font-medium leading-tight">
+          Undangan digital ini sedang tidak dapat diakses sementara.
+        </h1>
+        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-stone">
+          Silakan hubungi tim JD Music Entertainment untuk konfirmasi pengaktifan kembali undangan Anda.
+        </p>
+        <a
+          href={`https://wa.me/${ADMIN_WA}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-8 rounded-full bg-navy px-6 py-3 text-[14px] font-medium text-white transition-colors hover:bg-navy-soft"
+        >
+          Hubungi Admin JD Music
         </a>
       </div>
     );
   }
 
-  if (clientData.status === 'Diarsipkan') {
-    return (
-      <div className="min-h-screen bg-navy-dark flex flex-col items-center justify-center text-white p-8 text-center">
-        <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mb-6">
-          <svg className="w-8 h-8 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-          </svg>
+  const safeData = publicInvitation({ ...client, status: "Aktif" });
+
+  return (
+    <>
+      {isAdmin && client.status !== "Aktif" && (
+        <div className="fixed inset-x-0 top-0 z-[60] bg-[#FDF7E7] px-4 py-2 text-center text-[12.5px] font-medium text-[#7A5917] shadow-sm">
+          Mode pratinjau admin · Status undangan saat ini: <strong>{client.status}</strong> (belum tayang untuk publik)
         </div>
-        <h1 className="font-heading text-2xl text-white mb-4">Akses Ditangguhkan</h1>
-        <p className="text-sm text-slate-400 mb-8 max-w-md leading-relaxed">
-          Mohon maaf, akses ke undangan digital ini sedang ditangguhkan. Silakan hubungi admin penyedia layanan (JD Music) untuk menyelesaikan kelengkapan administrasi Anda.
-        </p>
-        <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" className="px-6 py-3 rounded-full bg-gold text-navy-dark font-bold text-xs uppercase tracking-widest hover:bg-yellow-400 transition-colors">
-          Hubungi Admin
-        </a>
-      </div>
-    );
-  }
-
-  // Render the Smart Template with the real client data injected!
-  return <DefaultTheme injectedClientData={clientData} injectedThemeId={clientData.themeId} />;
+      )}
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-ivory text-stone">
+            <p className="text-[14px]">Menyiapkan undangan…</p>
+          </div>
+        }
+      >
+        <InvitationTheme injectedClientData={safeData} />
+      </Suspense>
+    </>
+  );
 }

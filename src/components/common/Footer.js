@@ -24,6 +24,7 @@ const COLUMNS = [
       { href: "/#tim", label: "Tim musisi" },
       { href: "/#portofolio", label: "Portofolio" },
       { href: "/booking", label: "Booking acara" },
+      { href: "/privasi", label: "Kebijakan privasi" },
     ],
   },
 ];
@@ -91,6 +92,9 @@ export default function Footer() {
         <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-[12.5px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} JD Music Entertainment</p>
           <div className="flex gap-6">
+            <Link href="/privasi" className="hover:text-white">
+              Kebijakan Privasi
+            </Link>
             <a href="https://instagram.com/jdmusic_ent" target="_blank" rel="noopener noreferrer" className="hover:text-white">
               Instagram
             </a>

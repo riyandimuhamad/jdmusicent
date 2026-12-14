@@ -35,9 +35,16 @@ Diperbarui setelah perbaikan keamanan. Semua butir di bawah sudah diuji langsung
 | K5 | **Selesai** | Next.js 16.5.1, `npm audit`: 0 celah. `package-lock.json` sinkron, `npm ci` berhasil. |
 | T1 | **Selesai** | Peran dicek di server pada setiap route admin; admin biasa mendapat 403 di pengaturan harga dan manajemen admin. Pintasan "username `admin` = superadmin" dihapus. Tidak bisa menghapus diri sendiri, mengubah peran sendiri, atau menghapus superadmin terakhir. |
 | T2 | **Selesai** | Unggahan hanya lewat server dengan sesi portal: maks 2 MB, tipe dicek dari isi file (JPG/PNG/WebP), nama file dibuat server, tanpa `upsert`. SQL migrasi juga membatasi bucket. |
-| T4 | **Sebagian** | Ucapan dibatasi 3 per 10 menit per IP per undangan, ada honeypot, dan admin bisa menghapus ucapan di Daftar Tamu. Belum ada filter kata kasar. |
-| T5 | **Sebagian** | Ada SQL migrasi keamanan, `.env.example`, dan README baru. Skema tabel lengkap belum ada karena database aslinya tidak bisa saya akses. |
-| S5 | **Sebagian** | Error lint lama dibereskan (0 error). Test otomatis dan CI belum ada. |
+| T3 | **Selesai** | Kalender ketersediaan tanggal (`Tersedia`, `Ditahan`, `Terisi penuh`) di halaman booking + endpoint publik tanpa bocor data pribadi. Tanggal berstatus `Dikonfirmasi` ditolak di server (`409`), begitu pula konfirmasi ganda oleh admin. `totalPrice` booking dihitung ulang di server. |
+| T4 | **Selesai** | Ucapan dibatasi 3 per 10 menit per IP per undangan, ada honeypot, filter kata kasar & tautan spam judi online (`server/moderation.js`), serta tombol hapus di Daftar Tamu admin. |
+| T5 | **Selesai** | Skema lengkap 5 tabel + bucket `galleries` + RLS tersedia di `supabase/migrations/20261213000000_initial_schema.sql` dan `20261214000000_lock_down.sql`, lengkap dengan `.env.example` dan README. |
+| T6 | **Selesai** | Halaman Kebijakan Privasi (`/privasi`) sesuai UU PDP No. 27/2022, ditautkan di footer dan formulir pemesanan. |
+| S2 | **Selesai** | Tiga rute undangan disatukan ke `/invite-wedding/[clientSlug]`; `/undangan/[clientSlug]`, `/invite-wedding-[clientSlug]`, dan `/invitation/[clientSlug]` diarahkan dengan redirect permanen. |
+| S3 | **Selesai** | Undangan klien mengambil data di server dengan `generateMetadata` dan gambar Open Graph dinamis per pasangan (`/invite-wedding/[clientSlug]/opengraph-image`). |
+| S4 | **Selesai** | `sitemap.js`, `robots.js`, `opengraph-image.js`, `metadataBase`, dan JSON-LD `EntertainmentBusiness` ditambahkan. |
+| S5 | **Selesai** | Lint bersih (0 error), workflow GitHub Actions (`.github/workflows/ci.yml`) menjalankan lint, build, `security-smoke.sh`, dan test Playwright (`tests/booking.spec.js`). |
+| S7 | **Selesai** | Aset tak terpakai (`public/assets/themes`, 5 SVG bawaan Next, shim `DefaultTheme.js`) dan seluruh `previewUrl` mati di `themes.json` dihapus. |
+| R6 | **Selesai** | Admin yang sedang login dapat membuka pratinjau `/invite-wedding/[clientSlug]` saat status klien masih `Nonaktif`. |
 
 Juga diperbaiki sambil jalan:
 - Ekspor CSV tamu kebal formula injection.
@@ -47,7 +54,7 @@ Juga diperbaiki sambil jalan:
 
 **Catatan sisa:**
 - Rate limit disimpan di memori server. Di hosting serverless dengan banyak instance, batasnya berlaku per instance; untuk perlindungan penuh pindahkan ke Redis/Upstash.
-- `totalPrice` pada pesanan live band masih angka kiriman browser (hanya informasi; harga final tetap dikonfirmasi lewat WhatsApp).
+- Desain halaman admin & portal klien masih memakai tema gelap lama (`S1`), dan konten contoh landing page (`S6`) masih perlu diganti data portofolio/tim asli pemilik.
 
 **Cara uji yang sudah dijalankan:**
 - Endpoint lama memberi 404.

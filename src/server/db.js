@@ -35,7 +35,11 @@ function supabaseBackend() {
       return { liveMusic: data?.liveMusic || {}, invitations: data?.invitations || {} };
     },
     async updateSettings(s) {
-      must(await sb.from("settings").update({ liveMusic: s.liveMusic, invitations: s.invitations }).eq("id", 1));
+      must(
+        await sb
+          .from("settings")
+          .upsert({ id: 1, liveMusic: s.liveMusic, invitations: s.invitations, updated_at: new Date().toISOString() })
+      );
     },
     async getClient(id) {
       return must(await sb.from("clients").select("*").eq("id", id).maybeSingle());

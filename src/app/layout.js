@@ -2,6 +2,7 @@ import { Playfair_Display, Poppins } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
+import { SITE_URL } from "@/lib/site";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -15,31 +16,70 @@ const poppins = Poppins({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+const ADMIN_WA = process.env.NEXT_PUBLIC_ADMIN_WA || "6285147746761";
+
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     template: "%s | JD Music Entertainment",
-    default: "JD Music Entertainment - Live Band & Digital Wedding Invitation",
+    default: "JD Music Entertainment — Live Band & Undangan Digital Pernikahan",
   },
-  description: "Vendor live band dan hiburan musik pernikahan premium terbaik di Bandung, Jakarta, Tasikmalaya. Dilengkapi paket bundling undangan digital eksklusif.",
+  description:
+    "Vendor live band pernikahan, gala, dan acara korporat di Bandung, Jawa Barat, dan Jabodetabek. Lengkap dengan sound system serta 115 tema undangan digital berbudaya.",
   keywords: [
     "wedding band",
-    "live music",
-    "vendor musik pernikahan",
-    "undangan digital",
+    "live music pernikahan",
+    "vendor musik pernikahan bandung",
+    "undangan digital pernikahan",
     "live band bandung",
     "live band jakarta",
-    "hiburan musik",
-    "JD Music"
+    "hiburan musik acara",
+    "JD Music Entertainment",
   ],
   authors: [{ name: "JD Music Entertainment" }],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "JD Music Entertainment - Live Band & Digital Wedding Invitation",
-    description: "Vendor hiburan musik pernikahan premium terbaik dengan layanan bundling undangan digital eksklusif.",
-    url: "https://jdmusic.ent",
+    title: "JD Music Entertainment — Live Band & Undangan Digital Pernikahan",
+    description:
+      "Live band pernikahan, gala, dan korporat dengan sound system lengkap serta 115 tema undangan digital Nusantara & internasional.",
+    url: SITE_URL,
     siteName: "JD Music Entertainment",
     locale: "id_ID",
-    type: "website"
-  }
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "JD Music Entertainment — Live Band & Undangan Digital Pernikahan",
+    description:
+      "Live band pernikahan, gala, dan korporat di Bandung & Jabodetabek, lengkap dengan 115 tema undangan digital.",
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "EntertainmentBusiness",
+  name: "JD Music Entertainment",
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo-3d.png`,
+  description:
+    "Layanan live band musik untuk pernikahan, gala, dan acara korporat beserta pembuatan undangan digital pernikahan.",
+  telephone: `+${ADMIN_WA.replace(/^\+/, "")}`,
+  email: "info@jdmusic.ent",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Bandung",
+    addressRegion: "Jawa Barat",
+    addressCountry: "ID",
+  },
+  areaServed: ["Bandung", "Jawa Barat", "Jabodetabek"],
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    opens: "09:00",
+    closes: "21:00",
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -49,11 +89,14 @@ export default function RootLayout({ children }) {
       className={`${playfair.variable} ${poppins.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body 
+      <body
         className="min-h-full flex flex-col bg-navy-dark text-slate-200 font-sans selection:bg-gold/30 selection:text-white relative"
         suppressHydrationWarning
       >
-        {/* Global Page Wrapper */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <div className="relative z-10 flex flex-col min-h-screen">
           <Navbar />
           <main className="flex-grow">{children}</main>

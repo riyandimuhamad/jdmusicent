@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import themesData from "@/data/themes.json";
 import packagesData from "@/data/packages.json";
 import { usePackages } from "@/lib/package-pricing";
@@ -17,7 +18,6 @@ import {
   ADMIN_WA,
   Field,
   FormSection,
-  SelectInput,
   SummaryRow,
   TextArea,
   TextInput,
@@ -28,10 +28,150 @@ import {
 /** Packages that include a free digital invitation. */
 const BONUS_PACKAGES = ["grand-band-prestige"];
 const MIN_DAYS = 14;
+const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+const MONTH_NAMES = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
+];
 
 function isoDate(d) {
   const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
   return z.toISOString().slice(0, 10);
+}
+
+function AvailabilityCalendar({ selectedDate, minIso, confirmedSet, pendingSet, onSelect }) {
+  const initialRef = selectedDate || minIso;
+  const [cursor, setCursor] = useState(() => {
+    const [y, m] = initialRef.split("-").map(Number);
+    return { year: y, month: m - 1 };
+  });
+
+  const cells = useMemo(() => {
+    const first = new Date(cursor.year, cursor.month, 1);
+    const startOffset = (first.getDay() + 6) % 7; // Monday = 0
+    const daysInMonth = new Date(cursor.year, cursor.month + 1, 0).getDate();
+    const out = [];
+    for (let i = 0; i < startOffset; i++) out.push(null);
+    for (let day = 1; day <= daysInMonth; day++) {
+      const mm = String(cursor.month + 1).padStart(2, "0");
+      const dd = String(day).padStart(2, "0");
+      out.push({ day, iso: `${cursor.year}-${mm}-${dd}` });
+    }
+    return out;
+  }, [cursor.year, cursor.month]);
+
+  const [minY, minM] = minIso.split("-").map(Number);
+  const canPrev = cursor.year > minY || (cursor.year === minY && cursor.month > minM - 1);
+
+  const shiftMonth = (delta) => {
+    setCursor((c) => {
+      const d = new Date(c.year, c.month + delta, 1);
+      return { year: d.getFullYear(), month: d.getMonth() };
+    });
+  };
+
+  return (
+    <div className="mt-4 rounded-xl border border-line bg-ivory/60 p-4">
+      <div className="flex items-center justify-between">
+        <p className="font-serif text-[16px] font-medium text-ink">
+          {MONTH_NAMES[cursor.month]} {cursor.year}
+        </p>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => shiftMonth(-1)}
+            disabled={!canPrev}
+            aria-label="Bulan sebelumnya"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:border-ink/30 disabled:opacity-35"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => shiftMonth(1)}
+            aria-label="Bulan berikutnya"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:border-ink/30"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase tracking-wider text-stone">
+        {WEEKDAYS.map((w) => (
+          <span key={w} className="py-1">
+            {w}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-1 grid grid-cols-7 gap-1">
+        {cells.map((cell, idx) => {
+          if (!cell) return <span key={`e-${idx}`} />;
+          const tooSoon = cell.iso < minIso;
+          const confirmed = confirmedSet.has(cell.iso);
+          const pending = !confirmed && pendingSet.has(cell.iso);
+          const active = selectedDate === cell.iso;
+          const disabled = tooSoon || confirmed;
+
+          let cls = "border-transparent bg-white text-ink hover:border-ink/30";
+          if (tooSoon) cls = "border-transparent bg-transparent text-stone/40 cursor-not-allowed";
+          else if (confirmed) cls = "border-transparent bg-[#F9EAEA] text-[#9E2A2B] line-through cursor-not-allowed";
+          else if (active) cls = "border-navy bg-navy text-white font-medium";
+          else if (pending) cls = "border-[#E3C587] bg-[#FDF7E7] text-[#7A5917] hover:border-brass";
+
+          return (
+            <button
+              key={cell.iso}
+              type="button"
+              disabled={disabled}
+              onClick={() => onSelect(cell.iso)}
+              title={
+                confirmed
+                  ? `${cell.iso}: Sudah terkonfirmasi`
+                  : pending
+                    ? `${cell.iso}: Sedang ditanyakan klien lain (belum DP)`
+                    : tooSoon
+                      ? `${cell.iso}: Minimal H-${MIN_DAYS}`
+                      : `${cell.iso}: Tersedia`
+              }
+              className={`relative flex h-9 items-center justify-center rounded-lg border text-[13px] transition-colors ${cls}`}
+            >
+              {cell.day}
+              {pending && !active && (
+                <span className="absolute bottom-1 h-1 w-1 rounded-full bg-brass-deep" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-line pt-3 text-[12px] text-stone">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm border border-line bg-white" />
+          Tersedia
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm border border-[#E3C587] bg-[#FDF7E7]" />
+          Ditahan (belum DP)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#F9EAEA]" />
+          Terisi penuh
+        </span>
+      </div>
+    </div>
+  );
 }
 
 function BookingForm() {
@@ -39,10 +179,15 @@ function BookingForm() {
   const params = useSearchParams();
   const packages = usePackages();
   const [settings, setSettings] = useState(null);
+  const [availability, setAvailability] = useState({ confirmedDates: [], pendingDates: [] });
 
   useEffect(() => {
     api.getSettings().then(setSettings).catch(() => {});
+    api.getBookingAvailability().then(setAvailability).catch(() => {});
   }, []);
+
+  const confirmedSet = useMemo(() => new Set(availability.confirmedDates || []), [availability.confirmedDates]);
+  const pendingSet = useMemo(() => new Set(availability.pendingDates || []), [availability.pendingDates]);
 
   const [form, setForm] = useState({ name: "", whatsapp: "", date: "", venue: "", notes: "" });
   const [packageId, setPackageId] = useState(() => {
@@ -69,11 +214,17 @@ function BookingForm() {
 
   const minDate = new Date();
   minDate.setDate(minDate.getDate() + MIN_DAYS);
+  const minIso = isoDate(minDate);
 
   const set = (e) => {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
     if (errors[name]) setErrors((x) => ({ ...x, [name]: null }));
+  };
+
+  const selectCalendarDate = (iso) => {
+    setForm((f) => ({ ...f, date: iso }));
+    if (errors.date) setErrors((x) => ({ ...x, date: null }));
   };
 
   const validate = () => {
@@ -82,8 +233,10 @@ function BookingForm() {
     if (!form.whatsapp.trim()) e.whatsapp = "Nomor WhatsApp wajib diisi.";
     else if (!WA_REGEX.test(form.whatsapp.replace(/[\s-]+/g, ""))) e.whatsapp = "Gunakan format 08xx atau 62xx.";
     if (!form.date) e.date = "Pilih tanggal acara.";
-    else if (new Date(form.date + "T00:00:00") < new Date(isoDate(minDate) + "T00:00:00"))
+    else if (new Date(form.date + "T00:00:00") < new Date(minIso + "T00:00:00"))
       e.date = `Pemesanan minimal ${MIN_DAYS} hari sebelum acara.`;
+    else if (confirmedSet.has(form.date))
+      e.date = "Tanggal tersebut sudah terisi (terkonfirmasi). Silakan pilih tanggal lain.";
     if (!form.venue.trim()) e.venue = "Nama dan alamat venue wajib diisi.";
     if (!pkg) e.package = "Pilih paket live music.";
     setErrors(e);
@@ -99,6 +252,34 @@ function BookingForm() {
       return;
     }
     setSubmitting(true);
+
+    let finalTotal = total;
+    try {
+      const saved = await api.addBooking({
+        name: form.name,
+        whatsapp: form.whatsapp,
+        date: form.date,
+        venue: form.venue,
+        packageId,
+        packageName: pkg.name,
+        themeId: withInvitation ? theme.id : null,
+        themeName: withInvitation ? theme.name : null,
+        totalPrice: total,
+        notes: form.notes,
+      });
+      if (typeof saved?.totalPrice === "number") finalTotal = saved.totalPrice;
+      api.getBookingAvailability().then(setAvailability).catch(() => {});
+    } catch (err) {
+      if (err?.status === 409 || err?.status === 400) {
+        setErrors((prev) => ({ ...prev, date: err.message }));
+        setSubmitting(false);
+        api.getBookingAvailability().then(setAvailability).catch(() => {});
+        document.querySelector('[data-field="date"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      // Untuk gangguan jaringan/server sementara, booking tetap diteruskan lewat WhatsApp.
+    }
+
     const [y, m, d] = form.date.split("-");
     const invitationLine = withInvitation
       ? `${theme.name} (${bonus ? "bonus paket, gratis" : formatIDR(invitationPrice)})`
@@ -115,7 +296,7 @@ Venue         : ${form.venue}
 *PESANAN*
 Paket musik   : ${titleCase(pkg.name)} (${formatIDR(pkg.price)})
 Undangan      : ${invitationLine}
-Total         : ${formatIDR(total)}
+Total         : ${formatIDR(finalTotal)}
 
 *Catatan*
 ${form.notes.trim() || "-"}
@@ -124,27 +305,13 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
 
     const url = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(message)}`;
 
-    try {
-      await api.addBooking({
-        name: form.name,
-        whatsapp: form.whatsapp,
-        date: form.date,
-        venue: form.venue,
-        packageId,
-        packageName: pkg.name,
-        themeId: withInvitation ? theme.id : null,
-        themeName: withInvitation ? theme.name : null,
-        totalPrice: total,
-        notes: form.notes,
-      });
-    } catch {
-      // Booking tetap diteruskan lewat WhatsApp meski penyimpanan gagal.
-    }
-
     setWaUrl(url);
     setSubmitting(false);
     window.open(url, "_blank", "noopener");
   };
+
+  const selectedIsConfirmed = Boolean(form.date && confirmedSet.has(form.date));
+  const selectedIsPending = Boolean(form.date && !selectedIsConfirmed && pendingSet.has(form.date));
 
   return (
     <div className="bg-ivory text-ink">
@@ -196,7 +363,7 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
                       {...a}
                       name="date"
                       type="date"
-                      min={isoDate(minDate)}
+                      min={minIso}
                       suppressHydrationWarning
                       value={form.date}
                       onChange={set}
@@ -220,6 +387,26 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
                 </Field>
               </div>
             </div>
+
+            {selectedIsPending && !errors.date && (
+              <p className="rounded-xl border border-[#E3C587] bg-[#FDF7E7] px-4 py-2.5 text-[13px] text-[#7A5917]">
+                Tanggal ini sedang ditanyakan oleh klien lain tetapi belum dikunci DP—Anda masih dapat mengirim
+                permintaan jadwal.
+              </p>
+            )}
+            {selectedIsConfirmed && !errors.date && (
+              <p className="rounded-xl border border-[#F2C6C6] bg-[#F9EAEA] px-4 py-2.5 text-[13px] text-[#9E2A2B]">
+                Tanggal ini sudah terkonfirmasi penuh. Silakan pilih tanggal lain pada kalender di bawah.
+              </p>
+            )}
+
+            <AvailabilityCalendar
+              selectedDate={form.date}
+              minIso={minIso}
+              confirmedSet={confirmedSet}
+              pendingSet={pendingSet}
+              onSelect={selectCalendarDate}
+            />
           </FormSection>
 
           <FormSection step={3} title="Paket live music">
@@ -350,7 +537,12 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
               {submitting ? "Memproses…" : "Kirim lewat WhatsApp"}
             </button>
             <p className="mt-4 text-[13px] leading-relaxed text-stone">
-              Anda akan diarahkan ke WhatsApp admin. Tanggal baru terkunci setelah DP 30% kami terima.
+              Anda akan diarahkan ke WhatsApp admin. Tanggal baru terkunci setelah DP 30% kami terima. Data Anda
+              dikelola sesuai{" "}
+              <Link href="/privasi" className="text-ink underline underline-offset-4">
+                Kebijakan Privasi
+              </Link>
+              .
             </p>
           </div>
         </aside>

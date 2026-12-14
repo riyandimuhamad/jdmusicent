@@ -183,29 +183,27 @@ Status terakhir:
 ## 7. Yang belum dikerjakan (urutan saran)
 
 **Langkah pemilik di luar kode (belum dikonfirmasi sudah dilakukan)**
-1. Jalankan `supabase/migrations/20261214000000_lock_down.sql` di Supabase.
-2. Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan `JWT_SECRET` di hosting.
+1. Jalankan `supabase/migrations/20261213000000_initial_schema.sql` dan `supabase/migrations/20261214000000_lock_down.sql` di Supabase.
+2. Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan `JWT_SECRET` (serta opsional `NEXT_PUBLIC_SITE_URL`) di hosting.
 3. Ganti semua password admin dan PIN klien, karena nilai lamanya pernah terbuka.
 
-**Fondasi**
-- T5: skema tabel lengkap di migrasi.
-- S5: CI (GitHub Actions untuk lint, build, dan `security-smoke.sh`) serta test Playwright alur booking.
-- S2: satukan tiga rute undangan; pertahankan `/invite-wedding/[slug]` dan redirect yang lain.
-- S7: hapus aset tak terpakai, yaitu `public/assets/themes` dan `previewUrl` yang menunjuk file tak ada.
+**Sudah selesai pada tahap Fondasi, Operasional & Pertumbuhan terbaru**
+- T5: skema tabel lengkap + storage bucket di `supabase/migrations/20261213000000_initial_schema.sql`.
+- S2: tiga rute undangan disatukan ke `/invite-wedding/[clientSlug]` (redirect permanen untuk rute lama).
+- S7: aset tak terpakai (`public/assets/themes`, SVG bawaan Next) dan `previewUrl` mati dihapus.
+- S5: GitHub Actions CI (`.github/workflows/ci.yml`) untuk lint, build, `security-smoke.sh`, dan Playwright (`tests/booking.spec.js`).
+- T3 + harga server: kalender ketersediaan tanggal live band + penolakan tanggal `Dikonfirmasi` (`409`) + hitung ulang `totalPrice` di server.
+- T4: filter kata kasar & tautan spam judol di `src/server/moderation.js`.
+- S3 & R6: render server + `generateMetadata` + gambar Open Graph WhatsApp per undangan + mode pratinjau admin saat status `Nonaktif`.
+- S4 & T6: `sitemap.js`, `robots.js`, `opengraph-image.js`, JSON-LD `EntertainmentBusiness`, dan halaman Kebijakan Privasi (`/privasi`, UU PDP).
 
-**Operasional**
-- T3: kalender ketersediaan tanggal live band, dicek di server.
-- T4: filter kata kasar untuk ucapan. Batas kiriman dan tombol hapus admin sudah ada.
-- S1: admin dan portal pindah ke desain baru (`components/site/ui.js`).
+**Sisa pekerjaan berikutnya**
+- S1: admin dan portal klien pindah ke sistem desain baru (`components/site/ui.js`).
+- S6: ganti konten contoh di halaman depan (testimoni, tim, angka "500+", portofolio) dengan data asli dari pemilik.
+- S8: optimasi pemuatan Google Fonts per tema yang terlihat di katalog dan optimasi gambar galeri (`next/image`).
+- S9: pustaka lagu latar berlisensi siap pilih di portal klien.
 - Pindahkan rate limit ke Redis/Upstash bila di-host serverless dengan banyak instance.
-- `totalPrice` booking masih dari browser; hitung ulang di server bila dipakai untuk tagihan.
-
-**Pertumbuhan**
-- S3: pratinjau WhatsApp per undangan (data di server + `generateMetadata` + gambar OG).
-- S4: SEO (sitemap, robots, OG).
-- S6: ganti konten contoh (testimoni, tim, angka "500+") dengan data asli.
-- T6: kebijakan privasi (UU PDP).
-- R1–R6 di `AUDIT.md`.
+- R1–R5 di `AUDIT.md` (pembayaran DP/invoice otomatis, notifikasi WA/email admin, analitik, Sentry/backup, audit aksesibilitas admin/portal).
 
 ## 8. Jebakan yang pernah terjadi
 

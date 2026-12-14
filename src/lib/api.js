@@ -34,6 +34,7 @@ const enc = encodeURIComponent;
 export const api = {
   /* Public site */
   getSettings: () => call("GET", "/api/public/settings"),
+  getBookingAvailability: () => call("GET", "/api/public/bookings"),
   addBooking: (booking) => call("POST", "/api/public/bookings", booking),
   orderInvitation: (order) => call("POST", "/api/public/invitation-orders", order),
   /** Returns null when the invitation does not exist or is not live. */

@@ -421,7 +421,11 @@ Terima kasih.`;
               <Link href={`/booking?themeId=${theme.id}`} className="text-ink underline underline-offset-4">
                 Pesan bersama paket live music
               </Link>{" "}
-              untuk harga bundling.
+              untuk harga bundling. Data Anda dikelola sesuai{" "}
+              <Link href="/privasi" className="text-ink underline underline-offset-4">
+                Kebijakan Privasi
+              </Link>
+              .
             </p>
           </div>
         </aside>

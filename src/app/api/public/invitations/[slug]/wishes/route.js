@@ -2,6 +2,7 @@ import { activeClient, publicWish } from "@/server/clients";
 import { limitOrThrow } from "@/server/guards";
 import { db } from "@/server/db";
 import { handler, json, readJson, HttpError } from "@/server/http";
+import { assertCleanWish } from "@/server/moderation";
 import { clientIp } from "@/server/rate-limit";
 import { required, str } from "@/server/validate";
 
@@ -23,11 +24,15 @@ export const POST = handler(async (request, ctx) => {
 
   const status = body.status === "tidak" ? "tidak" : body.status === "hadir" ? "hadir" : null;
   if (!status) throw new HttpError(400, "Pilih kehadiran.");
+  const name = required(body.name, 80, "Nama wajib diisi.");
+  const message = str(body.message, 500);
+  assertCleanWish(name, message);
+
   const row = await db().insertGuest({
     client_id: slug,
-    name: required(body.name, 80, "Nama wajib diisi."),
+    name,
     status,
-    message: str(body.message, 500),
+    message,
   });
   return json(publicWish(row), { status: 201 });
 });

@@ -41,8 +41,14 @@ check "admin biasa -> klien" 200 "$(code -b $TMP/ad $B/api/admin/clients)"
 check "hapus akun sendiri" 400 "$(code -b $TMP/sa -X DELETE "${O[@]}" $B/api/admin/users/$ADMIN_USER)"
 
 echo "Publik"
-check "booking live band" 201 "$(code -X POST "${O[@]}" "${J[@]}" -d "{\"name\":\"Budi\",\"whatsapp\":\"081234567890\",\"date\":\"2030-05-01\",\"venue\":\"Gedung\",\"packageId\":\"$PKG\"}" $B/api/public/bookings)"
-check "booking WA tidak valid" 400 "$(code -X POST "${O[@]}" "${J[@]}" -d "{\"name\":\"Budi\",\"whatsapp\":\"12\",\"date\":\"2030-05-01\",\"venue\":\"G\",\"packageId\":\"$PKG\"}" $B/api/public/bookings)"
+BOOK_RES=$(curl -s -X POST "${O[@]}" "${J[@]}" -d "{\"name\":\"Budi\",\"whatsapp\":\"081234567890\",\"date\":\"2030-05-01\",\"venue\":\"Gedung\",\"packageId\":\"$PKG\",\"totalPrice\":1}" $B/api/public/bookings)
+BOOK_ID=$(echo "$BOOK_RES" | jsonget .id)
+PKG_PRICE=$(node -p "require('$ROOT/src/data/packages.json')[0].price")
+check "booking live band (harga dihitung server)" "$PKG_PRICE" "$(echo "$BOOK_RES" | jsonget .totalPrice)"
+check "kalender publik tanpa data pribadi" 0 "$(curl -s $B/api/public/bookings | grep -c '081234567890')"
+check "konfirmasi booking oleh admin" 200 "$(code -b $TMP/ad -X PATCH "${O[@]}" "${J[@]}" -d '{"status":"Dikonfirmasi"}' $B/api/admin/bookings/$BOOK_ID)"
+check "booking tanggal terkonfirmasi ditolak" 409 "$(code -H 'X-Forwarded-For: 10.0.0.77' -X POST "${O[@]}" "${J[@]}" -d "{\"name\":\"Andi\",\"whatsapp\":\"081234567899\",\"date\":\"2030-05-01\",\"venue\":\"Aula\",\"packageId\":\"$PKG\"}" $B/api/public/bookings)"
+check "booking WA tidak valid" 400 "$(code -X POST "${O[@]}" "${J[@]}" -d "{\"name\":\"Budi\",\"whatsapp\":\"12\",\"date\":\"2030-05-02\",\"venue\":\"G\",\"packageId\":\"$PKG\"}" $B/api/public/bookings)"
 SLUG=$(curl -s -X POST "${O[@]}" "${J[@]}" -d "{\"groom\":\"Uji Pratama\",\"bride\":\"Sari Dewi\",\"themeId\":\"$THEME\",\"eventDateISO\":\"2030-06-01\",\"status\":\"Aktif\",\"pin\":\"111111\"}" $B/api/public/invitation-orders | jsonget .id)
 check "pesanan undangan belum tayang" 404 "$(code $B/api/public/invitations/$SLUG)"
 CL=$(curl -s -b $TMP/sa $B/api/admin/clients)
@@ -50,7 +56,9 @@ check "status/PIN dari browser diabaikan" "Nonaktif false" "$(echo "$CL" | jsong
 PIN=$(echo "$CL" | jsonget ".find(c=>c.id==='$SLUG').pin")
 check "aktifkan undangan" 200 "$(code -b $TMP/ad -X PATCH "${O[@]}" "${J[@]}" -d '{"status":"Aktif"}' $B/api/admin/clients/$SLUG)"
 check "undangan publik tanpa pin" 0 "$(curl -s $B/api/public/invitations/$SLUG | grep -c '"pin"')"
-check "ucapan pertama" 201 "$(code -X POST "${O[@]}" "${J[@]}" -d '{"name":"Tamu","status":"hadir","message":"Selamat"}' $B/api/public/invitations/$SLUG/wishes)"
+check "ucapan kata kasar ditolak" 400 "$(code -H 'X-Forwarded-For: 10.0.0.78' -X POST "${O[@]}" "${J[@]}" -d '{"name":"Tamu","status":"hadir","message":"Dasar goblok slot gacor"}' $B/api/public/invitations/$SLUG/wishes)"
+check "ucapan tautan spam ditolak" 400 "$(code -H 'X-Forwarded-For: 10.0.0.78' -X POST "${O[@]}" "${J[@]}" -d '{"name":"Tamu","status":"hadir","message":"Kunjungi https://spam.example"}' $B/api/public/invitations/$SLUG/wishes)"
+check "ucapan pertama" 201 "$(code -X POST "${O[@]}" "${J[@]}" -d '{"name":"Tamu","status":"hadir","message":"Selamat menempuh hidup baru"}' $B/api/public/invitations/$SLUG/wishes)"
 for i in 2 3 4; do r=$(code -X POST "${O[@]}" "${J[@]}" -d "{\"name\":\"Tamu$i\",\"status\":\"hadir\",\"message\":\"x\"}" $B/api/public/invitations/$SLUG/wishes); done
 check "ucapan ke-4 dalam 10 menit" 429 "$r"
 
