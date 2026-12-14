@@ -5,7 +5,7 @@ import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import DefaultTheme from "@/components/invitations/DefaultTheme";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 
 export default function ClientInvitationRouter() {
   const params = useParams();
@@ -17,7 +17,7 @@ export default function ClientInvitationRouter() {
 
   useEffect(() => {
     async function fetchClient() {
-      const data = await mockDb.getClient(clientSlug);
+      const data = await api.getInvitation(clientSlug);
       if (data) {
         setClientData(data);
       } else {

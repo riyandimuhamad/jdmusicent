@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { formatIDR, cn } from "@/lib/utils";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { CalendarDays, Search, CheckCircle, XCircle, Clock, Eye, X, MapPin, Music, Phone, RefreshCw, Trash2 } from "lucide-react";
 
 export default function AdminBookingsPage() {
@@ -15,14 +15,19 @@ export default function AdminBookingsPage() {
     loadBookings();
   }, []);
 
-  const loadBookings = async () => {
+  async function loadBookings() {
     setLoading(true);
-    const data = await mockDb.getBookings();
+    let data = [];
+    try {
+      data = await api.admin.getBookings();
+    } catch (e) {
+      alert(e.message);
+    }
     // Sort by created_at descending
     const sorted = data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     setBookings(sorted);
     setLoading(false);
-  };
+  }
 
   const handleStatusChange = async (id, newStatus) => {
     const isConfirmed = window.confirm(`Apakah Anda yakin ingin mengubah status pesanan menjadi "${newStatus}"?`);
@@ -31,14 +36,22 @@ export default function AdminBookingsPage() {
       await loadBookings();
       return;
     }
-    await mockDb.updateBookingStatus(id, newStatus);
+    try {
+      await api.admin.updateBookingStatus(id, newStatus);
+    } catch (e) {
+      alert(e.message);
+    }
     await loadBookings();
   };
 
   const handleDeleteBooking = async (id) => {
     const isConfirmed = window.confirm(`PERINGATAN: Apakah Anda yakin ingin menghapus data pesanan ini secara permanen?`);
     if (isConfirmed) {
-      await mockDb.deleteBooking(id);
+      try {
+        await api.admin.deleteBooking(id);
+      } catch (e) {
+        alert(e.message);
+      }
       await loadBookings();
     }
   };

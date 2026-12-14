@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Copy, Smartphone, Link as LinkIcon, CheckCircle } from "lucide-react";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 
 export default function AdminBroadcastPage() {
   const [clients, setClients] = useState([]);
@@ -15,7 +15,7 @@ export default function AdminBroadcastPage() {
 
   useEffect(() => {
     const loadClients = async () => {
-      const data = await mockDb.getClients();
+      const data = await api.admin.getClients().catch(() => []);
       setClients(data);
       if (data.length > 0) {
         setSelectedClient(data[0].id);

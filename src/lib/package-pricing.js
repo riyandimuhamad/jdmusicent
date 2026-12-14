@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import packagesData from "@/data/packages.json";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 
 /** Merge harga dinamis (settings.liveMusic) ke data paket statis. */
 export function applyPackagePrices(settings) {
@@ -17,7 +17,7 @@ export function usePackages() {
   const [settings, setSettings] = useState(null);
   useEffect(() => {
     let alive = true;
-    mockDb
+    api
       .getSettings()
       .then((d) => alive && setSettings(d))
       .catch(() => {});

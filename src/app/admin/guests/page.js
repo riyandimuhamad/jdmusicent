@@ -1,29 +1,52 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { mockDb } from "@/lib/supabase";
-import { CheckCircle, XCircle, Download } from "lucide-react";
+import { api } from "@/lib/api";
+import { CheckCircle, XCircle, Download, Trash2 } from "lucide-react";
 
 export default function AdminGuestsPage() {
   const [guests, setGuests] = useState([]);
   const [clients, setClients] = useState([]);
   const [selectedClient, setSelectedClient] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      const [guestsData, clientsData] = await Promise.all([
-        mockDb.getGuests(selectedClient === "all" ? null : selectedClient),
-        mockDb.getClients()
-      ]);
-      setGuests(guestsData);
-      setClients(clientsData);
+      try {
+        const [guestsData, clientsData] = await Promise.all([
+          api.admin.getGuests(selectedClient === "all" ? null : selectedClient),
+          api.admin.getClients()
+        ]);
+        setGuests(guestsData);
+        setClients(clientsData);
+        setError("");
+      } catch (e) {
+        setError(e.message);
+      }
       setLoading(false);
     };
     
     fetchData();
   }, [selectedClient]);
+
+  const handleDelete = async (guest) => {
+    if (!window.confirm(`Hapus ucapan dari "${guest.name}"? Ucapan ini tidak akan tampil lagi di undangan.`)) return;
+    try {
+      await api.admin.deleteGuest(guest.id);
+      setGuests((list) => list.filter((g) => g.id !== guest.id));
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+
+  // Guests type these values themselves: a leading = + - @ would run as a formula in Excel.
+  const csvCell = (value) => {
+    let s = String(value ?? "");
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
 
   const handleExportCSV = () => {
     if (guests.length === 0) {
@@ -36,11 +59,11 @@ export default function AdminGuestsPage() {
     
     // Konversi baris data
     const rows = guests.map(g => [
-      `"${g.name.replace(/"/g, '""')}"`,
-      `"${g.client_id}"`,
-      `"${g.status === 'hadir' ? 'Hadir' : 'Tidak Hadir'}"`,
-      `"${(g.message || '-').replace(/"/g, '""')}"`,
-      `"${new Date(g.created_at).toLocaleString("id-ID")}"`
+      csvCell(g.name),
+      csvCell(g.client_id),
+      csvCell(g.status === 'hadir' ? 'Hadir' : 'Tidak Hadir'),
+      csvCell(g.message || '-'),
+      csvCell(new Date(g.created_at).toLocaleString("id-ID"))
     ]);
 
     // Gabungkan dengan newline
@@ -60,6 +83,7 @@ export default function AdminGuestsPage() {
   };
 
   if (loading) return <div className="text-center py-20 font-bold text-slate-400">Memuat data tamu...</div>;
+  if (error) return <div className="text-center py-20 font-bold text-red-400">{error}</div>;
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -104,6 +128,7 @@ export default function AdminGuestsPage() {
                 <th className="px-6 py-4">Status Kehadiran</th>
                 <th className="px-6 py-4">Pesan / Ucapan</th>
                 <th className="px-6 py-4">Waktu Konfirmasi</th>
+                <th className="px-6 py-4"><span className="sr-only">Aksi</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10">
@@ -130,12 +155,23 @@ export default function AdminGuestsPage() {
                   <td className="px-6 py-4 text-slate-400 text-xs">
                     {new Date(guest.created_at).toLocaleString("id-ID")}
                   </td>
+                  <td className="px-6 py-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(guest)}
+                      className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                      aria-label={`Hapus ucapan dari ${guest.name}`}
+                      title="Hapus ucapan"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </td>
                 </tr>
               ))}
               
               {guests.length === 0 && (
                 <tr>
-                  <td colSpan="5" className="px-6 py-8 text-center text-slate-400">Belum ada tamu yang mengisi RSVP.</td>
+                  <td colSpan="6" className="px-6 py-8 text-center text-slate-400">Belum ada tamu yang mengisi RSVP.</td>
                 </tr>
               )}
             </tbody>

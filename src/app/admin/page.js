@@ -1,23 +1,25 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { Users, UserCheck, UserX, Activity, CalendarDays, Globe, Clock } from "lucide-react";
 
 export default function AdminOverviewPage() {
   const [stats, setStats] = useState(null);
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      const [statsData, activitiesData] = await Promise.all([
-        mockDb.getDashboardStats(),
-        mockDb.getRecentActivities()
-      ]);
-      setStats(statsData);
-      setActivities(activitiesData);
+      try {
+        const data = await api.admin.dashboard();
+        setStats(data.stats);
+        setActivities(data.activities);
+      } catch (e) {
+        setError(e.message);
+      }
       setLoading(false);
     };
     
@@ -25,6 +27,7 @@ export default function AdminOverviewPage() {
   }, []);
 
   if (loading) return <div className="text-center py-20 font-bold text-slate-400">Memuat data...</div>;
+  if (error || !stats) return <div className="text-center py-20 font-bold text-red-400">{error || "Data belum bisa dimuat."}</div>;
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">

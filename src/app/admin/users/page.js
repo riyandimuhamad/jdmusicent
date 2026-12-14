@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/lib/AuthContext";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { Users, Plus, ShieldAlert, Edit2, Trash2, CheckCircle, X } from "lucide-react";
 
 export default function AdminUsersPage() {
@@ -21,12 +21,15 @@ export default function AdminUsersPage() {
     loadUsers();
   }, []);
 
-  const loadUsers = async () => {
+  async function loadUsers() {
     setLoading(true);
-    const data = await mockDb.getUsers();
-    setUsers(data);
+    try {
+      setUsers(await api.admin.getUsers());
+    } catch (e) {
+      setError(e.message);
+    }
     setLoading(false);
-  };
+  }
 
   const handleChange = (e) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -58,37 +61,31 @@ export default function AdminUsersPage() {
     setError("");
     setSuccess("");
 
-    if (!editingUsername && formData.password.length < 6) {
-      setError("Password harus minimal 6 karakter.");
-      return;
-    }
-    
-    if (editingUsername && formData.password && formData.password.length < 6) {
-      setError("Password baru harus minimal 6 karakter.");
+    if (!editingUsername && formData.password.length < 8) {
+      setError("Password harus minimal 8 karakter.");
       return;
     }
 
-    if (editingUsername) {
-      const res = await mockDb.updateUser(editingUsername, formData);
-      if (res.success) {
-        setSuccess(`Admin ${formData.username} berhasil diperbarui!`);
-        setIsFormOpen(false);
-        loadUsers();
-        setTimeout(() => setSuccess(""), 3000);
-      } else {
-        setError(res.error);
-      }
-    } else {
-      const res = await mockDb.addUser(formData);
-      if (res.success) {
-        setSuccess(`Admin ${formData.username} berhasil ditambahkan!`);
-        setIsFormOpen(false);
-        loadUsers();
-        setTimeout(() => setSuccess(""), 3000);
-      } else {
-        setError(res.error);
-      }
+    if (editingUsername && formData.password && formData.password.length < 8) {
+      setError("Password baru harus minimal 8 karakter.");
+      return;
     }
+
+    try {
+      if (editingUsername) {
+        await api.admin.updateUser(editingUsername, formData);
+        setSuccess(`Admin ${formData.username} berhasil diperbarui!`);
+      } else {
+        await api.admin.addUser(formData);
+        setSuccess(`Admin ${formData.username} berhasil ditambahkan!`);
+      }
+    } catch (err) {
+      setError(err.message);
+      return;
+    }
+    setIsFormOpen(false);
+    loadUsers();
+    setTimeout(() => setSuccess(""), 3000);
   };
 
   const handleDelete = async (username) => {
@@ -97,7 +94,12 @@ export default function AdminUsersPage() {
       return;
     }
     if (confirm(`Apakah Anda yakin ingin menghapus admin '${username}'?`)) {
-      await mockDb.deleteUser(username);
+      try {
+        await api.admin.deleteUser(username);
+      } catch (e) {
+        alert(e.message);
+        return;
+      }
       loadUsers();
     }
   };
@@ -156,7 +158,7 @@ export default function AdminUsersPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-400 mb-1">{editingUsername ? "Password Baru (Kosongkan jika tidak diubah)" : "Password Sementara"}</label>
-                <input required={!editingUsername} type="password" name="password" value={formData.password} onChange={handleChange} className="w-full px-4 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:ring-1 focus:ring-gold text-sm bg-navy-darker text-white placeholder-slate-500" placeholder="Minimal 6 karakter" />
+                <input required={!editingUsername} type="password" name="password" value={formData.password} onChange={handleChange} className="w-full px-4 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:ring-1 focus:ring-gold text-sm bg-navy-darker text-white placeholder-slate-500" placeholder="Minimal 8 karakter" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-400 mb-1">Role (Hak Akses)</label>

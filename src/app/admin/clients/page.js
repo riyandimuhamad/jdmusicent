@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Plus, Globe, Link as LinkIcon, Search, Copy, CheckCircle, RefreshCw } from "lucide-react";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import themesData from "@/data/themes.json";
 import { cn } from "@/lib/utils";
 
@@ -32,12 +32,15 @@ export default function AdminClientsPage() {
     loadClients();
   }, []);
 
-  const loadClients = async () => {
+  async function loadClients() {
     setLoading(true);
-    const data = await mockDb.getClients();
-    setClients(data);
+    try {
+      setClients(await api.admin.getClients());
+    } catch (e) {
+      alert(e.message);
+    }
     setLoading(false);
-  };
+  }
 
   const handleCopyLink = (slug) => {
     const link = `${window.location.origin}/invite-wedding/${slug}`;
@@ -62,7 +65,11 @@ export default function AdminClientsPage() {
   const handleStatusChange = async (slug, newStatus) => {
     const isConfirmed = window.confirm(`Apakah Anda yakin ingin mengubah status klien ini menjadi ${newStatus}?`);
     if (isConfirmed) {
-      await mockDb.updateClientStatus(slug, newStatus);
+      try {
+        await api.admin.updateClient(slug, { status: newStatus });
+      } catch (e) {
+        alert(e.message);
+      }
       await loadClients();
     }
   };
@@ -133,7 +140,11 @@ export default function AdminClientsPage() {
   const handleDeleteClient = async (slug) => {
     const isConfirmed = window.confirm(`PERINGATAN: Apakah Anda yakin ingin menghapus data klien ini secara permanen? Data yang dihapus tidak dapat dikembalikan.`);
     if (isConfirmed) {
-      await mockDb.deleteClient(slug);
+      try {
+        await api.admin.deleteClient(slug);
+      } catch (e) {
+        alert(e.message);
+      }
       await loadClients();
     }
   };
@@ -172,7 +183,12 @@ export default function AdminClientsPage() {
       }
     };
 
-    await mockDb.addClient(newClient);
+    try {
+      await api.admin.addClient(newClient);
+    } catch (e) {
+      alert(e.message);
+      return;
+    }
     await loadClients();
     setIsAdding(false);
     

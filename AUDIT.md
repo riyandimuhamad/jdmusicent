@@ -22,6 +22,44 @@ Lima masalah ini harus dibereskan sebelum fitur baru apa pun.
 | Sedang | 9 | Kualitas, SEO, dan perawatan jangka panjang |
 | Rendah | 6 | Pelengkap bisnis dan kenyamanan |
 
+## Status perbaikan
+
+Diperbarui setelah perbaikan keamanan. Semua butir di bawah sudah diuji langsung di server lokal (lihat "Cara uji" di bawah).
+
+| # | Status | Yang dikerjakan |
+|---|---|---|
+| K1 | **Selesai** | Endpoint `login-cookie` dihapus. Login sekarang dicek di server (`/api/auth/login`), cookie hanya keluar bila password benar. `middleware.js` diganti `proxy.js` yang memverifikasi tanda tangan cookie. |
+| K2 | **Selesai di kode, perlu 1 langkah di Supabase** | Browser tidak lagi memegang kunci Supabase; semua akses lewat `/api` dengan service role di server. Password admin di-hash scrypt (yang lama otomatis di-hash saat login). Jalankan `supabase/migrations/20261214000000_lock_down.sql` untuk mencabut akses anon. |
+| K3 | **Selesai** | Data undangan publik memakai daftar kolom yang diizinkan (tanpa PIN, tanpa tautan Drive). PIN portal dicek di server, sesi portal di cookie `httpOnly`; halaman terkunci tidak memuat data klien sama sekali. |
+| K4 | **Selesai** | Tidak ada nilai cadangan di production: tanpa `JWT_SECRET` ≥ 32 karakter, server menolak login. |
+| K5 | **Selesai** | Next.js 16.5.1, `npm audit`: 0 celah. `package-lock.json` sinkron, `npm ci` berhasil. |
+| T1 | **Selesai** | Peran dicek di server pada setiap route admin; admin biasa mendapat 403 di pengaturan harga dan manajemen admin. Pintasan "username `admin` = superadmin" dihapus. Tidak bisa menghapus diri sendiri, mengubah peran sendiri, atau menghapus superadmin terakhir. |
+| T2 | **Selesai** | Unggahan hanya lewat server dengan sesi portal: maks 2 MB, tipe dicek dari isi file (JPG/PNG/WebP), nama file dibuat server, tanpa `upsert`. SQL migrasi juga membatasi bucket. |
+| T4 | **Sebagian** | Ucapan dibatasi 3 per 10 menit per IP per undangan, ada honeypot, dan admin bisa menghapus ucapan di Daftar Tamu. Belum ada filter kata kasar. |
+| T5 | **Sebagian** | Ada SQL migrasi keamanan, `.env.example`, dan README baru. Skema tabel lengkap belum ada karena database aslinya tidak bisa saya akses. |
+| S5 | **Sebagian** | Error lint lama dibereskan (0 error). Test otomatis dan CI belum ada. |
+
+Juga diperbaiki sambil jalan:
+- Ekspor CSV tamu kebal formula injection.
+- Tombol unggah foto di portal tidak lagi crash (`RefreshCw` dan `uploadingIndex` belum terdefinisi).
+- Pesanan undangan dari publik selalu masuk sebagai `Nonaktif` dengan PIN dari server, apa pun yang dikirim browser.
+- Semua permintaan tulis dari domain lain ditolak.
+
+**Catatan sisa:**
+- Rate limit disimpan di memori server. Di hosting serverless dengan banyak instance, batasnya berlaku per instance; untuk perlindungan penuh pindahkan ke Redis/Upstash.
+- `totalPrice` pada pesanan live band masih angka kiriman browser (hanya informasi; harga final tetap dikonfirmasi lewat WhatsApp).
+
+**Cara uji yang sudah dijalankan:**
+- Endpoint lama memberi 404.
+- Tanpa cookie: `/admin` dialihkan ke login, dan API admin memberi 401.
+- Cookie palsu memberi 401.
+- Login dari domain lain memberi 403.
+- Password salah 9× memberi 429; PIN salah 6× memberi 429; ucapan ke-4 dalam 10 menit memberi 429.
+- JSON undangan publik dan portal tidak berisi `pin`.
+- Unggah file HTML berekstensi `.jpg` ditolak (415).
+- Portal tidak bisa mengganti tema maupun menyimpan tautan `javascript:`.
+- Seluruh halaman admin dan portal tidak menampilkan error konsol.
+
 ---
 
 ## Kritis

@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { mockDb } from "@/lib/supabase";
-import { Users, UserCheck, UserX, Copy, CheckCircle, Link as LinkIcon, Edit, Save, Plus, Trash2, Calendar, MapPin, Music, Heart } from "lucide-react";
+import { api } from "@/lib/api";
+import { RefreshCw, Users, UserCheck, UserX, Copy, CheckCircle, Link as LinkIcon, Edit, Save, Plus, Trash2, Calendar, MapPin, Music, Heart } from "lucide-react";
 
 export default function ClientPortal() {
   const params = useParams();
@@ -29,48 +29,63 @@ export default function ClientPortal() {
   const [formData, setFormData] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    async function loadData() {
-      const cData = await mockDb.getClient(clientSlug);
-      if (cData) {
-        setClientData(cData);
-        // Map nested DB schema to flat form state
-        setFormData({
-          groom: cData.groom || '', bride: cData.bride || '', short: cData.short || '',
-          parentsGroom: cData.parentsGroom || '', parentsBride: cData.parentsBride || '',
-          akadDate: cData.akad?.date || '', akadTime: cData.akad?.time || '',
-          resepsiDate: cData.resepsi?.date || '', resepsiTime: cData.resepsi?.time || '',
-          resepsiVenue: cData.resepsi?.venue || '', resepsiAddress: cData.resepsi?.address || '', mapUrl: cData.resepsi?.mapUrl || '',
-          bgmTitle: cData.assets?.bgmTitle || '', bgmUrl: cData.assets?.bgmUrl || '', bgmStart: cData.assets?.bgmStart || '',
-          bank: cData.gift?.bank || '', account: cData.gift?.account || '', accountName: cData.gift?.name || '',
-          galleryItems: cData.assets?.gallery?.length > 0 ? cData.assets.gallery.map(url => ({ type: 'url', src: url })) : []
-        });
-        const gData = await mockDb.getGuests(clientSlug);
-        setGuests(gData);
-      }
-      setLoading(false);
-    }
-    loadData();
+  const [status, setStatus] = useState("ok"); // 'ok' | 'missing' | 'archived' | 'error'
+  const [uploadingIndex, setUploadingIndex] = useState(null);
 
-    // Check existing session
-    const authData = localStorage.getItem(`portal_auth_${clientSlug}`);
-    if (authData === 'true') {
+  const applyClient = (cData) => {
+    setClientData(cData);
+    // Map nested DB schema to flat form state
+    setFormData({
+      groom: cData.groom || '', bride: cData.bride || '', short: cData.short || '',
+      parentsGroom: cData.parentsGroom || '', parentsBride: cData.parentsBride || '',
+      akadDate: cData.akad?.date || '', akadTime: cData.akad?.time || '',
+      resepsiDate: cData.resepsi?.date || '', resepsiTime: cData.resepsi?.time || '',
+      resepsiVenue: cData.resepsi?.venue || '', resepsiAddress: cData.resepsi?.address || '', mapUrl: cData.resepsi?.mapUrl || '',
+      bgmTitle: cData.assets?.bgmTitle || '', bgmUrl: cData.assets?.bgmUrl || '', bgmStart: cData.assets?.bgmStart || '',
+      bank: cData.gift?.bank || '', account: cData.gift?.account || '', accountName: cData.gift?.name || '',
+      galleryItems: cData.assets?.gallery?.length > 0 ? cData.assets.gallery.map(url => ({ type: 'url', src: url })) : []
+    });
+  };
+
+  // The PIN is checked on the server, which keeps the session in an httpOnly cookie.
+  // Nothing about the couple is sent to the browser before the PIN is accepted.
+  const showPortal = (res) => {
+    if (!res) setStatus("missing");
+    else if (res.archived) setStatus("archived");
+    else if (res.needsPin) {
+      setStatus("ok");
+      setIsAuthenticated(false);
+    } else {
+      setStatus("ok");
+      applyClient(res.client);
+      setGuests(res.guests);
       setIsAuthenticated(true);
     }
+    setLoading(false);
+  };
+  const portalFailed = () => {
+    setStatus("error");
+    setLoading(false);
+  };
+  const loadPortal = () => api.portal.load(clientSlug).then(showPortal, portalFailed);
+
+  useEffect(() => {
+    api.portal.load(clientSlug).then(showPortal, portalFailed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clientSlug]);
 
-  // Auto-refresh guests data periodically (Polling for real-time feel)
+  // Refresh the guest book while the portal is open.
   useEffect(() => {
     if (!isAuthenticated || !clientSlug) return;
 
     const fetchGuestsPeriodically = async () => {
-      const gData = await mockDb.getGuests(clientSlug);
-      // Only update state if length or content changes to avoid unnecessary re-renders
-      // (For simple mockDb, direct set is fine too, but this is safer)
-      setGuests(gData);
+      if (document.hidden) return;
+      const res = await api.portal.load(clientSlug).catch(() => null);
+      if (res?.guests) setGuests(res.guests);
+      else if (res?.needsPin) setIsAuthenticated(false);
     };
 
-    const interval = setInterval(fetchGuestsPeriodically, 3000); // Check every 3 seconds
+    const interval = setInterval(fetchGuestsPeriodically, 15000);
 
     return () => clearInterval(interval);
   }, [isAuthenticated, clientSlug]);
@@ -91,23 +106,24 @@ export default function ClientPortal() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (clientData.pin && pinInput.trim() === String(clientData.pin).trim()) {
-      setLoginSuccess(true);
-      setError("");
-      setTimeout(() => {
-        localStorage.setItem(`portal_auth_${clientSlug}`, 'true');
-        setIsAuthenticated(true);
-      }, 1500);
-    } else {
-      setError("PIN yang Anda masukkan salah.");
+    setError("");
+    try {
+      await api.portal.login(clientSlug, pinInput.trim());
+    } catch (err) {
+      setError(err.message);
+      return;
     }
+    setLoginSuccess(true);
+    await loadPortal();
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem(`portal_auth_${clientSlug}`);
+  const handleLogout = async () => {
+    await api.portal.logout(clientSlug).catch(() => {});
     setIsAuthenticated(false);
+    setClientData(null);
+    setGuests([]);
     setPinInput("");
     setLoginSuccess(false);
   };
@@ -134,9 +150,15 @@ export default function ClientPortal() {
       gift: { bank: formData.bank, account: formData.account, name: formData.accountName }
     };
 
-    await mockDb.updateClientData(clientSlug, nestedData);
-    const updatedData = await mockDb.getClient(clientSlug);
-    setClientData(updatedData);
+    try {
+      const res = await api.portal.save(clientSlug, nestedData);
+      applyClient(res.client);
+    } catch (err) {
+      setIsSaving(false);
+      if (err.status === 401) setIsAuthenticated(false);
+      alert(err.message);
+      return;
+    }
     setIsSaving(false);
     alert("Data berhasil disimpan! Undangan Anda sudah terupdate otomatis.");
   };
@@ -168,10 +190,8 @@ export default function ClientPortal() {
 
     try {
       setUploadingIndex(index);
-      const fileExt = file.name.split('.').pop();
-      // Generate a unique, web-safe filename
-      const fileName = `${clientSlug}-${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
-      const publicUrl = await mockDb.uploadFile(file, fileName);
+      // The server checks the session, size and file type, and picks the file name.
+      const { url: publicUrl } = await api.portal.upload(clientSlug, file);
       
       setFormData(prev => {
         const items = [...(prev.galleryItems || [])];
@@ -179,8 +199,7 @@ export default function ClientPortal() {
         return { ...prev, galleryItems: items };
       });
     } catch (err) {
-      console.error(err);
-      alert("Gagal mengunggah foto. Pastikan ukuran file di bawah 2MB dan formatnya berupa gambar (JPG/PNG).");
+      alert(err.message || "Gagal mengunggah foto. Pastikan ukuran file di bawah 2MB dan formatnya JPG, PNG atau WebP.");
     } finally {
       setUploadingIndex(null);
     }
@@ -196,7 +215,15 @@ export default function ClientPortal() {
 
   if (loading) return <div className="text-center py-20 animate-pulse text-slate-400">Memuat Portal Klien...</div>;
 
-  if (!clientData || clientData.status === 'Nonaktif') {
+  if (status === "error") {
+    return (
+      <div className="text-center py-20 space-y-4">
+        <div className="text-red-400 font-bold">Portal belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.</div>
+      </div>
+    );
+  }
+
+  if (status === "missing") {
     return (
       <div className="text-center py-20 space-y-4">
         <h1 className="font-heading text-3xl text-gold font-black">404</h1>
@@ -205,7 +232,7 @@ export default function ClientPortal() {
     );
   }
 
-  if (clientData.status === 'Diarsipkan') {
+  if (status === "archived") {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
         <div className="bg-red-500/10 p-8 rounded-3xl border border-red-500/20 shadow-lg max-w-lg w-full text-center">
@@ -273,7 +300,7 @@ export default function ClientPortal() {
       <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4 border-b border-white/10 pb-6">
         <div>
           <h1 className="font-heading font-black text-3xl text-white">Dashboard Pernikahan</h1>
-          <p className="text-slate-400 mt-1">Selamat datang, {clientData.short}. Kelola tamu dan lengkapi data undangan Anda.</p>
+          <p className="text-slate-400 mt-1">Selamat datang, {clientData?.short}. Kelola tamu dan lengkapi data undangan Anda.</p>
         </div>
         <button onClick={handleLogout} className="px-4 py-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-colors text-xs font-bold whitespace-nowrap">
           Keluar (Logout)
@@ -398,7 +425,7 @@ export default function ClientPortal() {
                             </span>
                           </td>
                           <td className="px-6 py-4 text-xs text-slate-300 leading-relaxed italic">
-                            "{g.message}"
+                            &ldquo;{g.message}&rdquo;
                           </td>
                         </tr>
                       ))}
@@ -539,7 +566,7 @@ export default function ClientPortal() {
                         <div className="flex-1">
                           <input 
                             type="file" 
-                            accept="image/*"
+                            accept="image/jpeg,image/png,image/webp"
                             onChange={(e) => handleFileUpload(idx, e.target.files[0])} 
                             className="block w-full text-sm text-slate-400
                               file:mr-4 file:py-2 file:px-4

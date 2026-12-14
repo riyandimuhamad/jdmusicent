@@ -7,7 +7,7 @@ import themesData from "@/data/themes.json";
 import packagesData from "@/data/packages.json";
 import { usePackages } from "@/lib/package-pricing";
 import { addonPrice, listPrice } from "@/lib/invitation-pricing";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { formatIDR } from "@/lib/utils";
 import { titleCase } from "@/components/landing/PackagesSection";
 import { Container, PageHeader } from "@/components/site/ui";
@@ -41,7 +41,7 @@ function BookingForm() {
   const [settings, setSettings] = useState(null);
 
   useEffect(() => {
-    mockDb.getSettings().then(setSettings).catch(() => {});
+    api.getSettings().then(setSettings).catch(() => {});
   }, []);
 
   const [form, setForm] = useState({ name: "", whatsapp: "", date: "", venue: "", notes: "" });
@@ -125,7 +125,7 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
     const url = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(message)}`;
 
     try {
-      await mockDb.addBooking({
+      await api.addBooking({
         name: form.name,
         whatsapp: form.whatsapp,
         date: form.date,

@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# JD Music Entertainment
 
-## Getting Started
+Situs JD Music Entertainment: profil live band, katalog & pemesanan undangan digital
+(115 tema), panel admin, dan portal klien untuk pasangan pengantin.
 
-First, run the development server:
+Dibangun dengan Next.js 16 (App Router), React 19, Tailwind CSS 4, dan Supabase.
+
+## Menjalankan di komputer sendiri
+
+Butuh Node.js 20.9 atau lebih baru.
+
+```bash
+npm ci
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Tanpa file `.env.local`, aplikasi memakai **database sementara di memori** (hilang
+setiap server dimatikan). Cocok untuk mencoba tampilan dan alur:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| | |
+|---|---|
+| Login admin | http://localhost:3000/admin/login |
+| Username | `admin` |
+| Password | `admin-lokal-123` |
 
-## Learn More
+Akun ini hanya ada di mode memori dan tidak pernah aktif di production. Ganti lewat
+`DEV_ADMIN_USERNAME` / `DEV_ADMIN_PASSWORD` bila perlu.
 
-To learn more about Next.js, take a look at the following resources:
+Untuk memakai data Supabase yang asli saat development, salin `.env.example` menjadi
+`.env.local` lalu isi nilainya.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Konfigurasi
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Lihat `.env.example`.
 
-## Deploy on Vercel
+| Variabel | Wajib | Keterangan |
+|---|---|---|
+| `SUPABASE_URL` | production | URL project Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | production | Kunci service role. **Hanya di server**, jangan pernah diberi awalan `NEXT_PUBLIC_` |
+| `JWT_SECRET` | production | Minimal 32 karakter acak, untuk menandatangani sesi admin & portal |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Tanpa `JWT_SECRET` yang valid, server production menolak semua login.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Arsitektur keamanan (ringkas)
+
+- Browser **tidak** punya akses langsung ke database. Semua baca/tulis lewat
+  route `/api/*`, yang memakai service role di server.
+- Login admin: password di-hash (scrypt), sesi di cookie `httpOnly` 12 jam.
+  Peran (`admin` / `superadmin`) dicek di server pada setiap permintaan.
+- Portal klien: PIN 6 digit dicek di server, sesi di cookie `httpOnly` 7 hari.
+  PIN tidak pernah dikirim ke tamu undangan maupun ke browser klien.
+- Batas percobaan (rate limit) untuk login, PIN, ucapan tamu, pemesanan, dan unggahan.
+- Unggahan foto: maks 2 MB, hanya JPG/PNG/WebP (dicek dari isi file, bukan nama).
+- Permintaan tulis dari situs lain ditolak (cek `Origin`).
+
+Rate limit disimpan di memori server. Di hosting serverless dengan banyak instance,
+batasnya berlaku per instance; untuk perlindungan penuh pindahkan ke Redis/Upstash.
+
+## Deploy pertama kali setelah pembaruan keamanan
+
+1. Di Supabase **SQL Editor**, jalankan
+   `supabase/migrations/20261214000000_lock_down.sql`.
+   Ini menyalakan RLS, menghapus policy lama, dan mencabut akses publik.
+2. Di hosting (mis. Vercel), set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
+   dan `JWT_SECRET`. Hapus `NEXT_PUBLIC_SUPABASE_ANON_KEY` karena tidak dipakai lagi.
+3. Deploy.
+4. **Ganti semua password admin dan PIN klien.** Sebelum pembaruan ini, keduanya
+   bisa dibaca siapa saja lewat anon key yang ikut terkirim di situs.
+   Password lama otomatis di-hash saat admin login pertama kali, tapi tetap harus
+   diganti karena nilai lamanya sudah pernah terbuka.
+
+## Perintah
+
+| Perintah | Fungsi |
+|---|---|
+| `npm run dev` | server development |
+| `npm run build` | build production |
+| `npm start` | menjalankan hasil build |
+| `npm run lint` | ESLint |
+
+## Dokumen lain
+
+- `AUDIT.md`: hasil audit dan status perbaikannya
+- `TEMA-UNDANGAN.md`: daftar tema undangan dan sumber budayanya
+- `PRD_JD_Music_Entertainment.md`: kebutuhan produk

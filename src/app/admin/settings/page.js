@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Settings, Save, AlertTriangle, Music, Globe, CheckCircle } from "lucide-react";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { formatIDR, cn } from "@/lib/utils";
 import { useAuth } from "@/lib/AuthContext";
 import { useRouter } from "next/navigation";
@@ -19,21 +19,25 @@ export default function AdminSettingsPage() {
   const [isEditingLiveMusic, setIsEditingLiveMusic] = useState(false);
   const [isEditingInvitations, setIsEditingInvitations] = useState(false);
 
+
   useEffect(() => {
     if (user && user.role !== 'superadmin') {
       router.push('/admin');
       return;
     }
-    loadSettings();
+    api.admin.getSettings().then(
+      // Deep clone to avoid direct mutation
+      (data) => {
+        setSettings(JSON.parse(JSON.stringify(data)));
+        setLoading(false);
+      },
+      (e) => {
+        alert(e.message);
+        setLoading(false);
+      }
+    );
   }, [user, router]);
 
-  const loadSettings = async () => {
-    setLoading(true);
-    const data = await mockDb.getSettings();
-    // Deep clone to avoid direct mutation
-    setSettings(JSON.parse(JSON.stringify(data)));
-    setLoading(false);
-  };
 
   const handleLiveMusicChange = (key, field, value) => {
     const numValue = parseInt(value) || 0;
@@ -69,19 +73,21 @@ export default function AdminSettingsPage() {
     if (section === 'invitations') setMessageInvitations("");
     
     // Ensure discounts aren't larger than base prices
-    for (const key in settings.liveMusic) {
-      if (settings.liveMusic[key].discount > settings.liveMusic[key].basePrice) {
-        settings.liveMusic[key].discount = settings.liveMusic[key].basePrice;
-      }
-    }
-    for (const key in settings.invitations) {
-      if (settings.invitations[key].discount > settings.invitations[key].basePrice) {
-        settings.invitations[key].discount = settings.invitations[key].basePrice;
-      }
+    const clamp = (group = {}) =>
+      Object.fromEntries(
+        Object.entries(group).map(([key, p]) => [key, { ...p, discount: Math.min(p.discount || 0, p.basePrice || 0) }])
+      );
+    const next = { ...settings, liveMusic: clamp(settings.liveMusic), invitations: clamp(settings.invitations) };
+    setSettings(next);
+
+    try {
+      await api.admin.updateSettings(next);
+    } catch (e) {
+      setSaving(false);
+      alert(e.message);
+      return;
     }
 
-    await mockDb.updateSettings(settings);
-    
     setSaving(false);
     
     if (section === 'liveMusic') {

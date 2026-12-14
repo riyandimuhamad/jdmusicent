@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import themesData from "@/data/themes.json";
 import { getThemeDesign, themeTier } from "@/data/theme-designs";
 import { standalonePrice, listPrice, discountPercent } from "@/lib/invitation-pricing";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { formatIDR } from "@/lib/utils";
 import ThemeThumbnail from "@/components/invitations/ThemeThumbnail";
 import ThemePicker from "@/components/site/ThemePicker";
@@ -92,15 +92,6 @@ function isoToday() {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
-function slugify(s) {
-  return s
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9\s]/g, "")
-    .trim()
-    .split(/\s+/)[0];
-}
-
 function InvitationOrderForm() {
   const router = useRouter();
   const params = useSearchParams();
@@ -115,7 +106,7 @@ function InvitationOrderForm() {
   const [settings, setSettings] = useState(null);
 
   useEffect(() => {
-    mockDb.getSettings().then(setSettings).catch(() => {});
+    api.getSettings().then(setSettings).catch(() => {});
   }, []);
 
   const theme = themesData.find((t) => t.id === themeId) || themesData[0];
@@ -201,11 +192,7 @@ Terima kasih.`;
     const resepsiLabel = longDate(form.resepsiDate);
 
     try {
-      const base = `${slugify(form.groomNick || form.groomName) || "mempelai"}-${slugify(form.brideNick || form.brideName) || "mempelai"}`;
-      let id = base;
-      for (let n = 2; n < 20 && (await mockDb.getClient(id).catch(() => null)); n++) id = `${base}-${n}`;
-      await mockDb.addClient({
-        id,
+      await api.orderInvitation({
         groom: form.groomName.trim(),
         bride: form.brideName.trim(),
         groomNick: form.groomNick.trim() || undefined,
@@ -217,7 +204,6 @@ Terima kasih.`;
         themeId: theme.id,
         eventDateISO: form.akadDate || form.resepsiDate,
         dateStr: akadLabel || resepsiLabel,
-        status: "Nonaktif",
         akad: { date: akadLabel, time: form.akadTime, venue: form.akadVenue },
         resepsi: {
           date: resepsiLabel,

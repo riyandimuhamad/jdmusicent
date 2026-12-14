@@ -7,7 +7,7 @@ import { X, ExternalLink } from "lucide-react";
 import themesData from "@/data/themes.json";
 import { getThemeDesign, themeTier } from "@/data/theme-designs";
 import ThemeThumbnail, { allThemeFontsHref } from "@/components/invitations/ThemeThumbnail";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { formatIDR, cn } from "@/lib/utils";
 import { PageHeader } from "@/components/site/ui";
 import { standalonePrice, listPrice, discountPercent } from "@/lib/invitation-pricing";
@@ -65,7 +65,7 @@ function Catalog() {
   const [settings, setSettings] = useState(null);
 
   useEffect(() => {
-    mockDb.getSettings().then(setSettings).catch(() => setSettings(null));
+    api.getSettings().then(setSettings).catch(() => setSettings(null));
   }, []);
 
   const list = useMemo(

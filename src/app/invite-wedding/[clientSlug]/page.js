@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import DefaultTheme from "@/components/invitations/DefaultTheme";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 
 export default function ClientInvitationRouter() {
   const params = useParams();
@@ -15,7 +15,7 @@ export default function ClientInvitationRouter() {
 
   useEffect(() => {
     async function fetchClient() {
-      const data = await mockDb.getClient(clientSlug);
+      const data = await api.getInvitation(clientSlug);
       if (data) {
         setClientData(data);
       } else {
@@ -41,7 +41,7 @@ export default function ClientInvitationRouter() {
       <div className="min-h-screen bg-navy-dark flex flex-col items-center justify-center text-white p-8 text-center">
         <h1 className="font-heading text-4xl text-gold mb-4">404</h1>
         <p className="text-sm opacity-80 mb-8 max-w-md">
-          Maaf, undangan untuk "{clientSlug}" tidak ditemukan atau masa aktifnya telah habis.
+          Maaf, undangan untuk &ldquo;{clientSlug}&rdquo; tidak ditemukan atau masa aktifnya telah habis.
         </p>
         <a href="/booking" className="px-6 py-3 rounded-full bg-gold text-navy-dark font-bold text-xs uppercase tracking-widest">
           Buat Undangan Anda

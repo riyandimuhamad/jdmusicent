@@ -34,7 +34,7 @@ import {
   FAITH_COPY,
   REGIONAL_FAREWELL,
 } from "@/data/theme-designs";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { Emblem, Corner, Divider, patternImage } from "./motifs";
 import InvitationCover from "./InvitationCover";
 import {
@@ -951,8 +951,8 @@ function Wishes({ design, clientId, demo, guest }) {
 
   useEffect(() => {
     if (!clientId) return;
-    mockDb
-      .getGuests(clientId)
+    api
+      .getWishes(clientId)
       .then((rows) => setWishes(rows || []))
       .catch(() => setWishes([]));
   }, [clientId]);
@@ -972,8 +972,8 @@ function Wishes({ design, clientId, demo, guest }) {
     };
     try {
       if (clientId) {
-        await mockDb.addGuest(clientId, entry);
-        setWishes(await mockDb.getGuests(clientId));
+        await api.addWish(clientId, entry);
+        setWishes(await api.getWishes(clientId));
       } else {
         setWishes((w) => [
           {
@@ -987,8 +987,8 @@ function Wishes({ design, clientId, demo, guest }) {
       setForm((f) => ({ ...f, message: "" }));
       setSent(true);
       setTimeout(() => setSent(false), 3000);
-    } catch {
-      setError("Ucapan belum terkirim. Periksa koneksi lalu coba lagi.");
+    } catch (err) {
+      setError(err?.status === 429 ? err.message : "Ucapan belum terkirim. Periksa koneksi lalu coba lagi.");
     } finally {
       setSending(false);
     }

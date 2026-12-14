@@ -25,8 +25,8 @@ export default function AdminSidebar() {
     { href: "/admin/broadcast", icon: Send, label: "WA Broadcast" },
   ];
 
-  // Superadmin or the primary 'admin' account always gets access
-  if (user?.role === 'superadmin' || user?.username === 'admin') {
+  // Shown to superadmins only; the server enforces the same rule on every call.
+  if (user?.role === 'superadmin') {
     navLinks.push(
       { href: "/admin/settings", icon: Settings, label: "Pengaturan Harga" },
       { href: "/admin/users", icon: Users, label: "Manajemen Admin" }

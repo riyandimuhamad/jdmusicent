@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Bell, Menu } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useSidebar } from "@/lib/SidebarContext";
-import { mockDb } from "@/lib/supabase";
+import { api } from "@/lib/api";
 
 export default function AdminContentWrapper({ children }) {
   const pathname = usePathname();
@@ -19,8 +19,12 @@ export default function AdminContentWrapper({ children }) {
 
   useEffect(() => {
     const fetchNotifs = async () => {
-      const activities = await mockDb.getRecentActivities();
-      const clients = await mockDb.getClients();
+      let activities, clients;
+      try {
+        [{ activities }, clients] = await Promise.all([api.admin.dashboard(), api.admin.getClients()]);
+      } catch {
+        return;
+      }
       
       const now = new Date();
       now.setHours(0, 0, 0, 0);
@@ -98,7 +102,12 @@ export default function AdminContentWrapper({ children }) {
                               onClick={async () => {
                                 const isConfirmed = window.confirm(`Apakah Anda yakin ingin mengarsipkan klien ini?`);
                                 if (isConfirmed) {
-                                  await mockDb.updateClientStatus(notif.clientId, 'Diarsipkan');
+                                  try {
+                                    await api.admin.updateClient(notif.clientId, { status: 'Diarsipkan' });
+                                  } catch (e) {
+                                    alert(e.message);
+                                    return;
+                                  }
                                   alert('Berhasil diarsipkan.');
                                   window.location.reload();
                                 }
