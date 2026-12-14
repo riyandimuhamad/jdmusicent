@@ -1,4 +1,5 @@
 import Link from "next/link";
+import themesData from "@/data/themes.json";
 import ThemeThumbnail, { allThemeFontsHref } from "@/components/invitations/ThemeThumbnail";
 import { Container, Eyebrow } from "@/components/site/ui";
 
@@ -23,11 +24,11 @@ export default function InvitationSection() {
         <div className="lg:col-span-5">
           <Eyebrow tone="light">Undangan digital</Eyebrow>
           <h2 className="mt-4 font-serif text-[32px] font-medium leading-[1.15] sm:text-[42px]">
-            40 desain undangan, dari Priangan sampai Kyoto.
+            {themesData.length} desain undangan, dari Aceh sampai Kyoto.
           </h2>
           <p className="mt-6 text-[16px] leading-relaxed text-slate-300">
             Setiap desain memakai ornamen, warna, dan tipografi dari budayanya masing-masing: siger Sunda,
-            gunungan Jawa, rumah gadang Minang, ulos Batak, hingga gaya modern dan mancanegara.
+            gunungan Jawa, rumah gadang Minang, tongkonan Toraja, kapal pinisi, hingga gaya modern dan mancanegara.
           </p>
           <ul className="mt-8 space-y-3 border-t border-white/10 pt-6">
             {POINTS.map((p) => (

@@ -311,7 +311,7 @@ function Opening({ design, copy, quote, faith }) {
     <section className="relative bg-surface px-8 py-20 text-center">
       <motion.div {...reveal}>
         <p className="font-heading text-xl t-ink">{design.salam && faith === design.faith && faith !== "islam" ? design.salam : copy.greeting}</p>
-        {design.salam && faith === "islam" && <p className="mt-1 text-xs uppercase tracking-[0.3em] t-muted">{design.salam}</p>}
+        {design.salam && faith === "islam" && !copy.greeting.startsWith(design.salam) && <p className="mt-1 text-xs uppercase tracking-[0.3em] t-muted">{design.salam}</p>}
         <p className="mx-auto mt-6 max-w-[340px] text-[15px] leading-relaxed t-muted">{copy.opening}</p>
       </motion.div>
       <motion.figure {...reveal} className="mx-auto mt-12 max-w-[360px] rounded-[24px] border border-accent-faint bg-accent-faint px-6 py-8">

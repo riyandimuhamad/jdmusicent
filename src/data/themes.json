@@ -270,6 +270,371 @@
     "coverStyle": "envelope"
   },
   {
+    "id": "lokal-aceh-meukeutop",
+    "category": "Lokal",
+    "name": "Aceh Meukeutop",
+    "description": "Terinspirasi kopiah Meukeutop dan kubah Baiturrahman. Hitam pekat, emas, dan merah Aceh berpadu dengan deret pucok rebung yang tegas dan sakral.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#15110E",
+      "#C0453A",
+      "#D9A933",
+      "#F4EBDD"
+    ],
+    "vibe": "Sacred, Royal, Bold, Pucok Rebung",
+    "previewUrl": "/assets/templates/lokal-aceh-meukeutop-preview.jpg"
+  },
+  {
+    "id": "lokal-lampung-tapis",
+    "category": "Lokal",
+    "name": "Lampung Tapis Agung",
+    "description": "Siger Lampung bertingkat sembilan dengan latar kain tapis bersulam benang emas. Krem gading, emas, dan merah marun yang agung.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#FAF3E6",
+      "#8E2A2A",
+      "#8F6820",
+      "#2A1A12"
+    ],
+    "vibe": "Regal, Golden, Tapis, Siger",
+    "previewUrl": "/assets/templates/lokal-lampung-tapis-preview.jpg"
+  },
+  {
+    "id": "lokal-toraja-tongkonan",
+    "category": "Lokal",
+    "name": "Toraja Tongkonan",
+    "description": "Atap perahu Tongkonan dan ukiran pa'ssura. Hitam, merah tanah, dan kuning emas, warna sakral dalam ukiran Toraja.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#1A1210",
+      "#C2483A",
+      "#D4A445",
+      "#F3E7DA"
+    ],
+    "vibe": "Ancestral, Earthy, Carved, Bold",
+    "previewUrl": "/assets/templates/lokal-toraja-tongkonan-preview.jpg"
+  },
+  {
+    "id": "lokal-sasak-lombok",
+    "category": "Lokal",
+    "name": "Sasak Lombok",
+    "description": "Lumbung padi Sasak beratap tinggi di atas tenun songket Lombok. Cokelat tanah, krem, dan hijau tua yang hangat dan bersahaja.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F6EFE3",
+      "#2F5D50",
+      "#8A5A2B",
+      "#33251A"
+    ],
+    "vibe": "Earthy, Woven, Warm, Village",
+    "previewUrl": "/assets/templates/lokal-sasak-lombok-preview.jpg"
+  },
+  {
+    "id": "lokal-makassar-pinisi",
+    "category": "Lokal",
+    "name": "Makassar Pinisi",
+    "description": "Kapal Pinisi berlayar di atas ombak biru malam. Navy laut, emas, dan biru toska untuk pasangan yang memulai pelayaran bersama.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#0E2A3B",
+      "#7FC1C6",
+      "#E0B15C",
+      "#EAF2F4"
+    ],
+    "vibe": "Maritime, Navy, Golden, Voyage",
+    "previewUrl": "/assets/templates/lokal-makassar-pinisi-preview.jpg"
+  },
+  {
+    "id": "lokal-minahasa-kawanua",
+    "category": "Lokal",
+    "name": "Minahasa Kawanua",
+    "description": "Kesejukan dataran tinggi Tomohon dengan dedaunan pakis. Hijau hutan dan emas lembut yang bersih dan menenangkan.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F1F6F2",
+      "#B88D3E",
+      "#2C7454",
+      "#1E3A2F"
+    ],
+    "vibe": "Fresh, Green, Highland, Calm",
+    "previewUrl": "/assets/templates/lokal-minahasa-kawanua-preview.jpg"
+  },
+  {
+    "id": "lokal-banjar-sasirangan",
+    "category": "Lokal",
+    "name": "Banjar Sasirangan",
+    "description": "Motif jelujur kain sasirangan dan kilau intan Martapura. Ungu terong dan jingga kunyit di atas krem yang lembut.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#FBF5EC",
+      "#C27A1E",
+      "#7A3E8E",
+      "#2B2233"
+    ],
+    "vibe": "Vivid, Silk, Riverside, Gem",
+    "previewUrl": "/assets/templates/lokal-banjar-sasirangan-preview.jpg"
+  },
+  {
+    "id": "lokal-riau-melayu",
+    "category": "Lokal",
+    "name": "Melayu Riau",
+    "description": "Selembayung di puncak rumah Melayu dan pucuk rebung songket Siak. Kuning diraja, hijau, dan emas yang anggun.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#FFF8E6",
+      "#1F5E3A",
+      "#8A6C12",
+      "#2E2410"
+    ],
+    "vibe": "Royal, Yellow, Malay, Songket",
+    "previewUrl": "/assets/templates/lokal-riau-melayu-preview.jpg"
+  },
+  {
+    "id": "lokal-bengkulu-rafflesia",
+    "category": "Lokal",
+    "name": "Bengkulu Rafflesia",
+    "description": "Bunga Rafflesia yang langka dan megah. Merah bata, emas, dan krem merah muda untuk nuansa hangat yang tak biasa.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#FBF1EC",
+      "#B88A3E",
+      "#A23E2C",
+      "#3A1F1A"
+    ],
+    "vibe": "Botanical, Terracotta, Rare, Warm",
+    "previewUrl": "/assets/templates/lokal-bengkulu-rafflesia-preview.jpg"
+  },
+  {
+    "id": "lokal-jogja-joglo",
+    "category": "Lokal",
+    "name": "Ngayogyakarta Hadiningrat",
+    "description": "Pendopo joglo dan batik parang dari Keraton Yogyakarta. Cokelat sogan, emas, dan krem dalam tata krama Jawa yang luhur.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#2A1C12",
+      "#C7884B",
+      "#CFA85A",
+      "#F2E6D3"
+    ],
+    "vibe": "Keraton, Sogan, Classic, Javanese",
+    "previewUrl": "/assets/templates/lokal-jogja-joglo-preview.jpg"
+  },
+  {
+    "id": "lokal-lasem-pesisir",
+    "category": "Lokal",
+    "name": "Lasem Pesisir",
+    "description": "Batik tiga negeri Lasem yang memadukan Jawa dan Tionghoa. Merah getih pitik, biru, dan krem di atas kisi jendela peranakan.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#FAF0E8",
+      "#1F4E5F",
+      "#A3262A",
+      "#2A1515"
+    ],
+    "vibe": "Peranakan, Red, Batik, Coastal",
+    "previewUrl": "/assets/templates/lokal-lasem-pesisir-preview.jpg"
+  },
+  {
+    "id": "lokal-peranakan-nyonya",
+    "category": "Lokal",
+    "name": "Peranakan Nyonya",
+    "description": "Ubin peranakan berwarna dan bunga peony kebaya encim. Merah muda tua, hijau toska, dan krem yang ceria namun berkelas.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#F7F1EA",
+      "#2E7D74",
+      "#B04B6E",
+      "#2B1E2A"
+    ],
+    "vibe": "Pastel, Tiles, Heritage, Floral",
+    "previewUrl": "/assets/templates/lokal-peranakan-nyonya-preview.jpg"
+  },
+  {
+    "id": "lokal-ternate-rempah",
+    "category": "Lokal",
+    "name": "Ternate Rempah",
+    "description": "Cengkeh dan pala dari pulau rempah Kesultanan Ternate. Cokelat kayu manis dan hijau daun di atas krem hangat.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F8F3EA",
+      "#2F6B4F",
+      "#8A5A1E",
+      "#2D2416"
+    ],
+    "vibe": "Spice, Island, Warm, Heritage",
+    "previewUrl": "/assets/templates/lokal-ternate-rempah-preview.jpg"
+  },
+  {
+    "id": "lokal-sumba-hinggi",
+    "category": "Lokal",
+    "name": "Sumba Hinggi",
+    "description": "Kain hinggi Sumba yang ditenun berbulan-bulan. Nila gelap, jingga karat, dan biru tenun dalam komposisi yang kuat.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#1B1A24",
+      "#5E7FB5",
+      "#D69A4A",
+      "#F1E9DE"
+    ],
+    "vibe": "Woven, Indigo, Rust, Savanna",
+    "previewUrl": "/assets/templates/lokal-sumba-hinggi-preview.jpg"
+  },
+  {
+    "id": "lokal-bali-ubud",
+    "category": "Lokal",
+    "name": "Bali Ubud",
+    "description": "Teratai dan sawah berundak Ubud. Hijau padi, emas, dan putih bersih untuk pernikahan Bali yang tenang dan modern.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F2F5EE",
+      "#C6913A",
+      "#3E7B53",
+      "#203026"
+    ],
+    "vibe": "Tropical, Serene, Lotus, Green",
+    "previewUrl": "/assets/templates/lokal-bali-ubud-preview.jpg"
+  },
+  {
+    "id": "lokal-majapahit-surya",
+    "category": "Lokal",
+    "name": "Surya Majapahit",
+    "description": "Surya Majapahit dan bata merah Trowulan. Cokelat gelap, emas, dan terakota yang mengingatkan kejayaan Nusantara.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#1C1611",
+      "#A65A3A",
+      "#D8A24A",
+      "#F1E5D0"
+    ],
+    "vibe": "Ancient, Terracotta, Sun, Majestic",
+    "previewUrl": "/assets/templates/lokal-majapahit-surya-preview.jpg"
+  },
+  {
+    "id": "lokal-kudus-menara",
+    "category": "Lokal",
+    "name": "Kudus Menara",
+    "description": "Menara bata Kudus dan batik kawung. Merah bata, emas, dan krem yang teduh untuk walimah yang bersahaja.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F6F1E7",
+      "#B48A3E",
+      "#8E4A2C",
+      "#2B2018"
+    ],
+    "vibe": "Brick, Heritage, Calm, Kawung",
+    "previewUrl": "/assets/templates/lokal-kudus-menara-preview.jpg"
+  },
+  {
+    "id": "lokal-bogor-pakuan",
+    "category": "Lokal",
+    "name": "Pakuan Bogor",
+    "description": "Kujang Pajajaran dan anyaman bilik bambu di kota hujan. Hijau kebun raya dan emas yang segar.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#EEF3EF",
+      "#A88A4C",
+      "#356B4A",
+      "#1D3328"
+    ],
+    "vibe": "Rain, Botanical, Sundanese, Fresh",
+    "previewUrl": "/assets/templates/lokal-bogor-pakuan-preview.jpg"
+  },
+  {
+    "id": "lokal-singkawang-cap-go",
+    "category": "Lokal",
+    "name": "Singkawang Lampion",
+    "description": "Cahaya lampion kota Singkawang. Merah tua, emas, dan merah terang untuk perayaan penuh berkah.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#2A0F12",
+      "#D9443C",
+      "#E3B04B",
+      "#F8E9DD"
+    ],
+    "vibe": "Festive, Red, Lantern, Joyful",
+    "previewUrl": "/assets/templates/lokal-singkawang-cap-go-preview.jpg"
+  },
+  {
+    "id": "lokal-pontianak-khatulistiwa",
+    "category": "Lokal",
+    "name": "Pontianak Khatulistiwa",
+    "description": "Tugu khatulistiwa dan matahari tepat di atas kepala. Biru sungai Kapuas dan emas di atas krem yang bersih.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F5F2EA",
+      "#C09440",
+      "#2F5F7A",
+      "#22303A"
+    ],
+    "vibe": "Equator, Sun, River, Clean",
+    "previewUrl": "/assets/templates/lokal-pontianak-khatulistiwa-preview.jpg"
+  },
+  {
+    "id": "lokal-osing-banyuwangi",
+    "category": "Lokal",
+    "name": "Osing Banyuwangi",
+    "description": "Lekuk batik gajah oling dan gemulai penari gandrung. Merah bata dan hijau tua yang hangat dan berkarakter.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#FAF4EC",
+      "#2E5E58",
+      "#9B3B2E",
+      "#2C1D1A"
+    ],
+    "vibe": "Batik, Curl, Dancer, Warm",
+    "previewUrl": "/assets/templates/lokal-osing-banyuwangi-preview.jpg"
+  },
+  {
+    "id": "lokal-papua-cenderawasih",
+    "category": "Lokal",
+    "name": "Papua Cenderawasih",
+    "description": "Hutan hujan Papua dan warna bulu cenderawasih. Hijau rimba pekat dengan kuning emas dan jingga yang hidup.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#10231C",
+      "#E07A3C",
+      "#E2B84E",
+      "#EEF2E6"
+    ],
+    "vibe": "Rainforest, Vibrant, Modern, Bold",
+    "previewUrl": "/assets/templates/lokal-papua-cenderawasih-preview.jpg"
+  },
+  {
     "id": "nasional-modern-minimalist",
     "category": "Nasional",
     "name": "Modern Minimalist",
@@ -468,6 +833,236 @@
     "vibe": "Champagne, Sparkle, Prestige, Joy",
     "previewUrl": "/assets/templates/champagne-preview.jpg",
     "coverStyle": "envelope"
+  },
+  {
+    "id": "nasional-sage-linen",
+    "category": "Nasional",
+    "name": "Sage & Linen",
+    "description": "Hijau sage dan linen alami dengan ranting eukaliptus. Lembut, tenang, dan tak lekang waktu.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F3F4EE",
+      "#B9A27A",
+      "#5F7356",
+      "#2E352C"
+    ],
+    "vibe": "Calm, Natural, Soft, Linen",
+    "previewUrl": "/assets/templates/nasional-sage-linen-preview.jpg"
+  },
+  {
+    "id": "nasional-dusty-blue",
+    "category": "Nasional",
+    "name": "Dusty Blue",
+    "description": "Biru berdebu yang teduh dan dedaunan pakis halus. Pilihan klasik untuk pernikahan pagi yang sejuk.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#EFF3F6",
+      "#B7A07A",
+      "#4D6A84",
+      "#24323F"
+    ],
+    "vibe": "Serene, Blue, Airy, Classic",
+    "previewUrl": "/assets/templates/nasional-dusty-blue-preview.jpg"
+  },
+  {
+    "id": "nasional-burgundy-velvet",
+    "category": "Nasional",
+    "name": "Burgundy Velvet",
+    "description": "Merah anggur pekat bertekstur damask dan peony merah muda. Mewah, hangat, untuk resepsi malam.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#2A0E16",
+      "#C9A15A",
+      "#D9A9A0",
+      "#F6E9EA"
+    ],
+    "vibe": "Rich, Velvet, Evening, Romantic",
+    "previewUrl": "/assets/templates/nasional-burgundy-velvet-preview.jpg"
+  },
+  {
+    "id": "nasional-lavender-haze",
+    "category": "Nasional",
+    "name": "Lavender Haze",
+    "description": "Ikatan bunga lavender dalam rona ungu pucat. Manis tanpa berlebihan.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F5F2F8",
+      "#B79BC9",
+      "#6E5A99",
+      "#2F2840"
+    ],
+    "vibe": "Dreamy, Lilac, Soft, Fresh",
+    "previewUrl": "/assets/templates/nasional-lavender-haze-preview.jpg"
+  },
+  {
+    "id": "nasional-terrazzo",
+    "category": "Nasional",
+    "name": "Terrazzo Modern",
+    "description": "Bintik terrazzo dan tipografi geometris. Untuk pasangan yang menyukai desain kontemporer.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F7F4F0",
+      "#5B8A84",
+      "#A9552F",
+      "#22252A"
+    ],
+    "vibe": "Contemporary, Playful, Clean, Geometric",
+    "previewUrl": "/assets/templates/nasional-terrazzo-preview.jpg"
+  },
+  {
+    "id": "nasional-olive-grove",
+    "category": "Nasional",
+    "name": "Olive Grove",
+    "description": "Rimbun kebun zaitun dalam hijau zaitun dan emas pudar. Hangat dan bersahaja.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#F4F2E6",
+      "#A68A4A",
+      "#5E6B2E",
+      "#2D3020"
+    ],
+    "vibe": "Mediterranean, Olive, Rustic, Warm",
+    "previewUrl": "/assets/templates/nasional-olive-grove-preview.jpg"
+  },
+  {
+    "id": "nasional-midnight-bloom",
+    "category": "Nasional",
+    "name": "Midnight Bloom",
+    "description": "Teratai mekar di bawah langit malam berbintang. Biru tengah malam dan emas yang dramatis.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#0F1424",
+      "#9AA6D6",
+      "#D8B26E",
+      "#ECEEF5"
+    ],
+    "vibe": "Night, Starry, Elegant, Deep",
+    "previewUrl": "/assets/templates/nasional-midnight-bloom-preview.jpg"
+  },
+  {
+    "id": "nasional-arch-minimal",
+    "category": "Nasional",
+    "name": "Arch Minimal",
+    "description": "Lengkung arsitektural dan warna netral. Rapi, lapang, dan sangat modern.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F6F3EE",
+      "#C9B79C",
+      "#7E6649",
+      "#1F1F1F"
+    ],
+    "vibe": "Minimal, Architectural, Neutral, Quiet",
+    "previewUrl": "/assets/templates/nasional-arch-minimal-preview.jpg"
+  },
+  {
+    "id": "nasional-art-nouveau",
+    "category": "Nasional",
+    "name": "Art Nouveau",
+    "description": "Garis lengkung organik khas Art Nouveau. Hijau lumut dan tembaga dengan nuansa vintage Eropa.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#F2EEE2",
+      "#B0814A",
+      "#6F7A3E",
+      "#2A2A22"
+    ],
+    "vibe": "Vintage, Organic, Curved, Artistic",
+    "previewUrl": "/assets/templates/nasional-art-nouveau-preview.jpg"
+  },
+  {
+    "id": "nasional-mocha-cream",
+    "category": "Nasional",
+    "name": "Mocha Cream",
+    "description": "Monogram inisial di atas krem mocha. Hangat dan elegan untuk pernikahan intimate.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F5EEE6",
+      "#C7A98A",
+      "#7A5A43",
+      "#2E241D"
+    ],
+    "vibe": "Warm, Coffee, Minimal, Cozy",
+    "previewUrl": "/assets/templates/nasional-mocha-cream-preview.jpg"
+  },
+  {
+    "id": "nasional-coastal-breeze",
+    "category": "Nasional",
+    "name": "Coastal Breeze",
+    "description": "Ombak tenang dan untaian mutiara. Biru laut dan pasir untuk pernikahan tepi pantai.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#EEF5F6",
+      "#D2B48C",
+      "#2F6F86",
+      "#1E3440"
+    ],
+    "vibe": "Beach, Breezy, Blue, Light",
+    "previewUrl": "/assets/templates/nasional-coastal-breeze-preview.jpg"
+  },
+  {
+    "id": "nasional-desert-rose",
+    "category": "Nasional",
+    "name": "Desert Rose",
+    "description": "Rona mawar gurun dan lengkung geometris. Hangat, romantis, sedikit bohemian.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#F8EFEA",
+      "#C9A27A",
+      "#A35F55",
+      "#3A2420"
+    ],
+    "vibe": "Warm, Dusty, Romantic, Boho",
+    "previewUrl": "/assets/templates/nasional-desert-rose-preview.jpg"
+  },
+  {
+    "id": "nasional-emerald-noir",
+    "category": "Nasional",
+    "name": "Emerald Noir",
+    "description": "Geometri Art Deco dalam hijau zamrud pekat dan emas. Glamor era 1920-an.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#0D1A16",
+      "#4FA383",
+      "#C9A55A",
+      "#EAF1EC"
+    ],
+    "vibe": "Art Deco, Emerald, Luxe, Night",
+    "previewUrl": "/assets/templates/nasional-emerald-noir-preview.jpg"
+  },
+  {
+    "id": "nasional-garden-party",
+    "category": "Nasional",
+    "name": "Garden Party",
+    "description": "Taman bunga yang ceria dengan peony merah muda dan daun hijau. Segar untuk resepsi siang.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#FBF6F2",
+      "#6E8F5A",
+      "#B3566B",
+      "#2E2A26"
+    ],
+    "vibe": "Floral, Cheerful, Garden, Fresh",
+    "previewUrl": "/assets/templates/nasional-garden-party-preview.jpg"
   },
   {
     "id": "int-victorian-classic",
@@ -670,5 +1265,237 @@
     "vibe": "Tuscany, Olive, Vineyard, European",
     "previewUrl": "/assets/templates/tuscan-preview.jpg",
     "coverStyle": "envelope"
+  },
+  {
+    "id": "int-english-garden",
+    "category": "Internasional",
+    "name": "English Garden",
+    "description": "Taman mawar Inggris dengan teralis dan lambang klasik. Hijau taman dan merah mawar yang lembut.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#F5F3EC",
+      "#B5617A",
+      "#4E6B3F",
+      "#24301F"
+    ],
+    "vibe": "Classic, Rose, Countryside, Timeless",
+    "previewUrl": "/assets/templates/int-english-garden-preview.jpg"
+  },
+  {
+    "id": "int-greek-isles",
+    "category": "Internasional",
+    "name": "Greek Isles",
+    "description": "Pilar klasik dan pola meander Yunani. Biru Aegea dan putih kapur yang jernih.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F4F7FA",
+      "#C2A15E",
+      "#2B5C8F",
+      "#1B2C40"
+    ],
+    "vibe": "Aegean, Classical, Blue, White",
+    "previewUrl": "/assets/templates/int-greek-isles-preview.jpg"
+  },
+  {
+    "id": "int-parisian-noir",
+    "category": "Internasional",
+    "name": "Parisian Noir",
+    "description": "Hitam pekat bergaris halus ala butik Paris. Chic, tegas, dan berkelas.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#121212",
+      "#B4A7A0",
+      "#D6C29A",
+      "#F2EFEA"
+    ],
+    "vibe": "Chic, Black, Couture, Paris",
+    "previewUrl": "/assets/templates/int-parisian-noir-preview.jpg"
+  },
+  {
+    "id": "int-venetian-masquerade",
+    "category": "Internasional",
+    "name": "Venetian Masquerade",
+    "description": "Kemegahan karnaval Venesia: damask, filigri emas, dan merah anggur.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#220F14",
+      "#8E3B4E",
+      "#D9AF62",
+      "#F5E9E4"
+    ],
+    "vibe": "Opulent, Carnival, Burgundy, Gold",
+    "previewUrl": "/assets/templates/int-venetian-masquerade-preview.jpg"
+  },
+  {
+    "id": "int-arabian-nights",
+    "category": "Internasional",
+    "name": "Arabian Nights",
+    "description": "Gerbang arabesk dan ubin zellige di bawah langit gurun. Biru malam dan emas.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#0E1A2B",
+      "#4E8FA6",
+      "#D9B061",
+      "#EEF0F5"
+    ],
+    "vibe": "Mystic, Night, Lantern, Arabesque",
+    "previewUrl": "/assets/templates/int-arabian-nights-preview.jpg"
+  },
+  {
+    "id": "int-persian-garden",
+    "category": "Internasional",
+    "name": "Persian Garden",
+    "description": "Taman Persia dengan ornamen boteh dan biru pirus. Rumit, sejuk, dan agung.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#F3F1EA",
+      "#B7853A",
+      "#1F6F78",
+      "#1E2D33"
+    ],
+    "vibe": "Turquoise, Paisley, Garden, Intricate",
+    "previewUrl": "/assets/templates/int-persian-garden-preview.jpg"
+  },
+  {
+    "id": "int-thai-silk",
+    "category": "Internasional",
+    "name": "Thai Silk",
+    "description": "Kilau sutra Thailand dan teratai emas. Ungu tua, emas, dan merah muda anggrek.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#2A1630",
+      "#D477A6",
+      "#E0B24F",
+      "#F5ECF3"
+    ],
+    "vibe": "Silk, Lotus, Purple, Golden",
+    "previewUrl": "/assets/templates/int-thai-silk-preview.jpg"
+  },
+  {
+    "id": "int-celtic-highlands",
+    "category": "Internasional",
+    "name": "Celtic Highlands",
+    "description": "Simpul Celtic dan nuansa dataran tinggi Skotlandia. Hijau lumut dan merah tartan.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F2F2EC",
+      "#8C3B3B",
+      "#2F5A45",
+      "#1F2A24"
+    ],
+    "vibe": "Highland, Knot, Tartan, Heritage",
+    "previewUrl": "/assets/templates/int-celtic-highlands-preview.jpg"
+  },
+  {
+    "id": "int-swiss-alpine",
+    "category": "Internasional",
+    "name": "Swiss Alpine",
+    "description": "Udara pegunungan Alpen yang jernih. Putih salju, abu biru, dan merah Swiss.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F3F6F7",
+      "#5C7C8A",
+      "#9E2B2B",
+      "#1E2A30"
+    ],
+    "vibe": "Alpine, Crisp, Snowy, Minimal",
+    "previewUrl": "/assets/templates/int-swiss-alpine-preview.jpg"
+  },
+  {
+    "id": "int-havana-tropics",
+    "category": "Internasional",
+    "name": "Havana Tropics",
+    "description": "Daun monstera dan warna Havana yang hidup. Hijau tropis dan jingga koral.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#FBF5EC",
+      "#D9714A",
+      "#1F6B4F",
+      "#1F2B24"
+    ],
+    "vibe": "Tropical, Vibrant, Retro, Lively",
+    "previewUrl": "/assets/templates/int-havana-tropics-preview.jpg"
+  },
+  {
+    "id": "int-provence-lavender",
+    "category": "Internasional",
+    "name": "Provence Lavender",
+    "description": "Ladang lavender Provence dan teralis taman Prancis. Ungu lembut dan hijau zaitun.",
+    "priceAddon": 120000,
+    "priceStandalone": 140000,
+    "coverStyle": "arch",
+    "colors": [
+      "#F6F3F8",
+      "#9BAE7A",
+      "#5E4B8B",
+      "#2C2638"
+    ],
+    "vibe": "French, Countryside, Lavender, Romantic",
+    "previewUrl": "/assets/templates/int-provence-lavender-preview.jpg"
+  },
+  {
+    "id": "int-hanok-seoul",
+    "category": "Internasional",
+    "name": "Hanok Seoul",
+    "description": "Kisi jendela rumah Hanok dan warna obangsaek yang lembut. Tenang dan bersahaja.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#F7F3EC",
+      "#3F6E78",
+      "#9C4A3C",
+      "#2A2522"
+    ],
+    "vibe": "Korean, Wooden, Calm, Traditional",
+    "previewUrl": "/assets/templates/int-hanok-seoul-preview.jpg"
+  },
+  {
+    "id": "int-kyoto-momiji",
+    "category": "Internasional",
+    "name": "Kyoto Momiji",
+    "description": "Daun momiji musim gugur di Kyoto dan ombak seigaiha. Merah jingga di atas cokelat gelap.",
+    "priceAddon": 160000,
+    "priceStandalone": 180000,
+    "coverStyle": "envelope",
+    "colors": [
+      "#1D1513",
+      "#D9B26A",
+      "#D96A3F",
+      "#F3EAE2"
+    ],
+    "vibe": "Autumn, Kyoto, Maple, Serene",
+    "previewUrl": "/assets/templates/int-kyoto-momiji-preview.jpg"
+  },
+  {
+    "id": "int-cappadocia-dawn",
+    "category": "Internasional",
+    "name": "Cappadocia Dawn",
+    "description": "Fajar Kapadokia dengan langit jingga dan biru pagi. Hangat, romantis, penuh petualangan.",
+    "priceAddon": 105000,
+    "priceStandalone": 115000,
+    "colors": [
+      "#FAF2EA",
+      "#6C8FB0",
+      "#A2552F",
+      "#33261F"
+    ],
+    "vibe": "Sunrise, Warm, Dreamy, Travel",
+    "previewUrl": "/assets/templates/int-cappadocia-dawn-preview.jpg"
   }
 ]

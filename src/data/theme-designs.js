@@ -113,6 +113,138 @@ export const THEME_DESIGNS = {
     motif: "asmat", pattern: "asmat", corner: "tribal", frame: "rect", faith: "kristen", style: "modern",
     region: "Papua · Asmat", salam: "Salam sejahtera",
   },
+  "lokal-aceh-meukeutop": {
+    palette: { bg: "#15110E", surface: "#211A15", ink: "#F4EBDD", accent: "#D9A933", accent2: "#C0453A", onAccent: "#15110E", dark: true },
+    fonts: f("Amiri", "Pinyon Script", "EB Garamond"),
+    motif: "kubah", pattern: "tumpal", corner: "bracket", frame: "pointed", faith: "islam", style: "ornate",
+    region: "Aceh · Serambi Mekkah", salam: "Assalamu'alaikum",
+  },
+  "lokal-lampung-tapis": {
+    palette: { bg: "#FAF3E6", surface: "#FFFFFF", ink: "#2A1A12", accent: "#8F6820", accent2: "#8E2A2A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cinzel", "Great Vibes", "Lora"),
+    motif: "siger", pattern: "tapis", corner: "bracket", frame: "arch", faith: "islam", style: "ornate",
+    region: "Lampung · Sai Bumi Ruwa Jurai", salam: "Tabik Pun",
+  },
+  "lokal-toraja-tongkonan": {
+    palette: { bg: "#1A1210", surface: "#261A16", ink: "#F3E7DA", accent: "#D4A445", accent2: "#C2483A", onAccent: "#1A1210", dark: true },
+    fonts: f("Cinzel Decorative", "Alex Brush", "EB Garamond"),
+    motif: "tongkonan", pattern: "pasura", corner: "tribal", frame: "gonjong", faith: "kristen", style: "ornate",
+    region: "Toraja · Sulawesi Selatan", salam: "Salam sejahtera",
+  },
+  "lokal-sasak-lombok": {
+    palette: { bg: "#F6EFE3", surface: "#FFFDF8", ink: "#33251A", accent: "#8A5A2B", accent2: "#2F5D50", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Marcellus", "Allura", "Lora"),
+    motif: "lumbung", pattern: "ikat", corner: "tribal", frame: "arch", faith: "islam", style: "ornate",
+    region: "Sasak · Lombok", salam: "Tabe'",
+  },
+  "lokal-makassar-pinisi": {
+    palette: { bg: "#0E2A3B", surface: "#13364B", ink: "#EAF2F4", accent: "#E0B15C", accent2: "#7FC1C6", onAccent: "#0E2A3B", dark: true },
+    fonts: f("Cinzel", "Parisienne", "Lora"),
+    motif: "pinisi", pattern: "waves", corner: "none", frame: "oval", faith: "islam", style: "ornate",
+    region: "Makassar · Sulawesi Selatan", salam: "Tabe'",
+  },
+  "lokal-minahasa-kawanua": {
+    palette: { bg: "#F1F6F2", surface: "#FFFFFF", ink: "#1E3A2F", accent: "#2C7454", accent2: "#B88D3E", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Playfair Display", "Great Vibes", "Quicksand"),
+    motif: "fern", pattern: "leaves", corner: "vine", frame: "rounded", faith: "kristen", style: "modern",
+    region: "Minahasa · Sulawesi Utara", salam: "Tabea",
+  },
+  "lokal-banjar-sasirangan": {
+    palette: { bg: "#FBF5EC", surface: "#FFFFFF", ink: "#2B2233", accent: "#7A3E8E", accent2: "#C27A1E", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cormorant Garamond", "Dancing Script", "Lora"),
+    motif: "mutiara", pattern: "sasirangan", corner: "vine", frame: "arch", faith: "islam", style: "ornate",
+    region: "Banjar · Kalimantan Selatan", salam: "Assalamu'alaikum",
+  },
+  "lokal-riau-melayu": {
+    palette: { bg: "#FFF8E6", surface: "#FFFFFF", ink: "#2E2410", accent: "#8A6C12", accent2: "#1F5E3A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cinzel", "Pinyon Script", "EB Garamond"),
+    motif: "selembayung", pattern: "songket", corner: "bracket", frame: "pointed", faith: "islam", style: "ornate",
+    region: "Melayu · Riau", salam: "Assalamu'alaikum",
+  },
+  "lokal-bengkulu-rafflesia": {
+    palette: { bg: "#FBF1EC", surface: "#FFFFFF", ink: "#3A1F1A", accent: "#A23E2C", accent2: "#B88A3E", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Playfair Display", "Alex Brush", "Lora"),
+    motif: "rafflesia", pattern: "petals", corner: "vine", frame: "circle", faith: "islam", style: "ornate",
+    region: "Bengkulu · Bumi Rafflesia", salam: "Assalamu'alaikum",
+  },
+  "lokal-jogja-joglo": {
+    palette: { bg: "#2A1C12", surface: "#362516", ink: "#F2E6D3", accent: "#CFA85A", accent2: "#C7884B", onAccent: "#2A1C12", dark: true },
+    fonts: f("Cinzel", "Tangerine", "Cormorant Garamond"),
+    motif: "joglo", pattern: "parang", corner: "bracket", frame: "gunungan", faith: "islam", style: "ornate",
+    region: "Jawa · Keraton Yogyakarta", salam: "Sugeng Rawuh",
+  },
+  "lokal-lasem-pesisir": {
+    palette: { bg: "#FAF0E8", surface: "#FFFFFF", ink: "#2A1515", accent: "#A3262A", accent2: "#1F4E5F", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Playfair Display", "Parisienne", "Lora"),
+    motif: "oriental", pattern: "lattice", corner: "cloud", frame: "rounded", faith: "tionghoa", style: "ornate",
+    region: "Lasem · Pesisir Utara Jawa", salam: "Salam bahagia",
+  },
+  "lokal-peranakan-nyonya": {
+    palette: { bg: "#F7F1EA", surface: "#FFFFFF", ink: "#2B1E2A", accent: "#B04B6E", accent2: "#2E7D74", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cormorant Garamond", "Great Vibes", "Lora"),
+    motif: "peony", pattern: "azulejo", corner: "cloud", frame: "rounded", faith: "tionghoa", style: "ornate",
+    region: "Peranakan · Semarang", salam: "Salam bahagia",
+  },
+  "lokal-ternate-rempah": {
+    palette: { bg: "#F8F3EA", surface: "#FFFFFF", ink: "#2D2416", accent: "#8A5A1E", accent2: "#2F6B4F", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Marcellus", "Dancing Script", "Lora"),
+    motif: "cengkeh", pattern: "dots", corner: "vine", frame: "arch", faith: "islam", style: "ornate",
+    region: "Maluku Utara · Kesultanan Ternate", salam: "Assalamu'alaikum",
+  },
+  "lokal-sumba-hinggi": {
+    palette: { bg: "#1B1A24", surface: "#25232F", ink: "#F1E9DE", accent: "#D69A4A", accent2: "#5E7FB5", onAccent: "#1B1A24", dark: true },
+    fonts: f("Cinzel", "Alex Brush", "EB Garamond"),
+    motif: "ikat", pattern: "tumpal", corner: "tribal", frame: "hex", faith: "kristen", style: "ornate",
+    region: "Sumba · Nusa Tenggara Timur", salam: "Salam sejahtera",
+  },
+  "lokal-bali-ubud": {
+    palette: { bg: "#F2F5EE", surface: "#FFFFFF", ink: "#203026", accent: "#3E7B53", accent2: "#C6913A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cormorant Garamond", "Allura", "Lora"),
+    motif: "lotus", pattern: "leaves", corner: "vine", frame: "arch", faith: "hindu", style: "modern",
+    region: "Bali · Ubud", salam: "Om Swastiastu",
+  },
+  "lokal-majapahit-surya": {
+    palette: { bg: "#1C1611", surface: "#28201A", ink: "#F1E5D0", accent: "#D8A24A", accent2: "#A65A3A", onAccent: "#1C1611", dark: true },
+    fonts: f("Cinzel Decorative", "Pinyon Script", "Cormorant Garamond"),
+    motif: "mandala", pattern: "sidomukti", corner: "bracket", frame: "gunungan", faith: "umum", style: "ornate",
+    region: "Jawa Timur · Trowulan", salam: "Rahayu",
+  },
+  "lokal-kudus-menara": {
+    palette: { bg: "#F6F1E7", surface: "#FFFFFF", ink: "#2B2018", accent: "#8E4A2C", accent2: "#B48A3E", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Marcellus", "Great Vibes", "EB Garamond"),
+    motif: "menara", pattern: "kawung", corner: "bracket", frame: "pointed", faith: "islam", style: "ornate",
+    region: "Kudus · Jawa Tengah", salam: "Assalamu'alaikum",
+  },
+  "lokal-bogor-pakuan": {
+    palette: { bg: "#EEF3EF", surface: "#FFFFFF", ink: "#1D3328", accent: "#356B4A", accent2: "#A88A4C", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cinzel", "Tangerine", "Lora"),
+    motif: "kujang", pattern: "bilik", corner: "vine", frame: "arch", faith: "islam", style: "ornate",
+    region: "Sunda · Pakuan Pajajaran", salam: "Sampurasun",
+  },
+  "lokal-singkawang-cap-go": {
+    palette: { bg: "#2A0F12", surface: "#3A1519", ink: "#F8E9DD", accent: "#E3B04B", accent2: "#D9443C", onAccent: "#2A0F12", dark: true },
+    fonts: f("Playfair Display", "Great Vibes", "Lora"),
+    motif: "lampion", pattern: "lattice", corner: "cloud", frame: "circle", faith: "tionghoa", style: "ornate",
+    region: "Singkawang · Kalimantan Barat", salam: "Salam bahagia",
+  },
+  "lokal-pontianak-khatulistiwa": {
+    palette: { bg: "#F5F2EA", surface: "#FFFFFF", ink: "#22303A", accent: "#2F5F7A", accent2: "#C09440", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Marcellus", "Parisienne", "Quicksand"),
+    motif: "sunarch", pattern: "tumpal", corner: "none", frame: "arch", faith: "islam", style: "modern",
+    region: "Pontianak · Kalimantan Barat", salam: "Assalamu'alaikum",
+  },
+  "lokal-osing-banyuwangi": {
+    palette: { bg: "#FAF4EC", surface: "#FFFFFF", ink: "#2C1D1A", accent: "#9B3B2E", accent2: "#2E5E58", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cormorant Garamond", "Alex Brush", "Lora"),
+    motif: "filigree", pattern: "paisley", corner: "vine", frame: "oval", faith: "islam", style: "ornate",
+    region: "Osing · Banyuwangi", salam: "Assalamu'alaikum",
+  },
+  "lokal-papua-cenderawasih": {
+    palette: { bg: "#10231C", surface: "#163026", ink: "#EEF2E6", accent: "#E2B84E", accent2: "#E07A3C", onAccent: "#10231C", dark: true },
+    fonts: f("Josefin Sans", "Sacramento", "Josefin Sans"),
+    motif: "monstera", pattern: "leaves", corner: "none", frame: "rounded", faith: "kristen", style: "modern",
+    region: "Papua · Tanah Cenderawasih", salam: "Salam sejahtera",
+  },
 
   /* ------------------------------------------------------------- Nasional */
   "nasional-modern-minimalist": {
@@ -174,6 +306,76 @@ export const THEME_DESIGNS = {
     palette: { bg: "#FBF4E6", surface: "#FFFFFF", ink: "#4E4227", accent: "#97814A", accent2: "#E5D0A1", onAccent: "#FFFFFF", dark: false },
     fonts: f("Playfair Display", "Alex Brush", "Josefin Sans"),
     motif: "champagne", pattern: "sparkle", corner: "bracket", frame: "arch", faith: "islam", style: "ornate",
+  },
+  "nasional-sage-linen": {
+    palette: { bg: "#F3F4EE", surface: "#FFFFFF", ink: "#2E352C", accent: "#5F7356", accent2: "#B9A27A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cormorant Garamond", "Allura", "Quicksand"),
+    motif: "eucalyptus", pattern: "leaves", corner: "vine", frame: "arch", faith: "umum", style: "modern",
+  },
+  "nasional-dusty-blue": {
+    palette: { bg: "#EFF3F6", surface: "#FFFFFF", ink: "#24323F", accent: "#4D6A84", accent2: "#B7A07A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Playfair Display", "Great Vibes", "Quicksand"),
+    motif: "fern", pattern: "dots", corner: "vine", frame: "oval", faith: "umum", style: "modern",
+  },
+  "nasional-burgundy-velvet": {
+    palette: { bg: "#2A0E16", surface: "#38131D", ink: "#F6E9EA", accent: "#D9A9A0", accent2: "#C9A15A", onAccent: "#2A0E16", dark: true },
+    fonts: f("Bodoni Moda", "Pinyon Script", "Lora"),
+    motif: "peony", pattern: "damask", corner: "deco", frame: "arch", faith: "umum", style: "ornate",
+  },
+  "nasional-lavender-haze": {
+    palette: { bg: "#F5F2F8", surface: "#FFFFFF", ink: "#2F2840", accent: "#6E5A99", accent2: "#B79BC9", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cormorant Garamond", "Sacramento", "Quicksand"),
+    motif: "lavender", pattern: "petals", corner: "vine", frame: "rounded", faith: "umum", style: "modern",
+  },
+  "nasional-terrazzo": {
+    palette: { bg: "#F7F4F0", surface: "#FFFFFF", ink: "#22252A", accent: "#A9552F", accent2: "#5B8A84", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Josefin Sans", "Sacramento", "Josefin Sans"),
+    motif: "line", pattern: "sparkle", corner: "none", frame: "rect", faith: "umum", style: "modern",
+  },
+  "nasional-olive-grove": {
+    palette: { bg: "#F4F2E6", surface: "#FFFDF5", ink: "#2D3020", accent: "#5E6B2E", accent2: "#A68A4A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Italiana", "Pinyon Script", "Cormorant Garamond"),
+    motif: "fern", pattern: "vine", corner: "vine", frame: "arch", faith: "umum", style: "ornate",
+  },
+  "nasional-midnight-bloom": {
+    palette: { bg: "#0F1424", surface: "#161D32", ink: "#ECEEF5", accent: "#D8B26E", accent2: "#9AA6D6", onAccent: "#0F1424", dark: true },
+    fonts: f("Playfair Display", "Great Vibes", "Lora"),
+    motif: "lotus", pattern: "stars", corner: "deco", frame: "oval", faith: "umum", style: "ornate",
+  },
+  "nasional-arch-minimal": {
+    palette: { bg: "#F6F3EE", surface: "#FFFFFF", ink: "#1F1F1F", accent: "#7E6649", accent2: "#C9B79C", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Italiana", "Allura", "Montserrat"),
+    motif: "sunarch", pattern: "arches", corner: "none", frame: "arch", faith: "umum", style: "modern",
+  },
+  "nasional-art-nouveau": {
+    palette: { bg: "#F2EEE2", surface: "#FFFDF6", ink: "#2A2A22", accent: "#6F7A3E", accent2: "#B0814A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cinzel", "Parisienne", "EB Garamond"),
+    motif: "filigree", pattern: "trellis", corner: "deco", frame: "deco", faith: "umum", style: "ornate",
+  },
+  "nasional-mocha-cream": {
+    palette: { bg: "#F5EEE6", surface: "#FFFFFF", ink: "#2E241D", accent: "#7A5A43", accent2: "#C7A98A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Playfair Display", "Sacramento", "Montserrat"),
+    motif: "monogram", pattern: "pinstripe", corner: "none", frame: "rect", faith: "umum", style: "modern",
+  },
+  "nasional-coastal-breeze": {
+    palette: { bg: "#EEF5F6", surface: "#FFFFFF", ink: "#1E3440", accent: "#2F6F86", accent2: "#D2B48C", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Marcellus", "Dancing Script", "Quicksand"),
+    motif: "pearls", pattern: "waves", corner: "none", frame: "oval", faith: "umum", style: "modern",
+  },
+  "nasional-desert-rose": {
+    palette: { bg: "#F8EFEA", surface: "#FFFFFF", ink: "#3A2420", accent: "#A35F55", accent2: "#C9A27A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cormorant Garamond", "Alex Brush", "Lora"),
+    motif: "geo", pattern: "arches", corner: "none", frame: "arch", faith: "umum", style: "modern",
+  },
+  "nasional-emerald-noir": {
+    palette: { bg: "#0D1A16", surface: "#13241F", ink: "#EAF1EC", accent: "#C9A55A", accent2: "#4FA383", onAccent: "#0D1A16", dark: true },
+    fonts: f("Bodoni Moda", "Pinyon Script", "Montserrat"),
+    motif: "deco", pattern: "deco", corner: "deco", frame: "deco", faith: "umum", style: "ornate",
+  },
+  "nasional-garden-party": {
+    palette: { bg: "#FBF6F2", surface: "#FFFFFF", ink: "#2E2A26", accent: "#B3566B", accent2: "#6E8F5A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Playfair Display", "Dancing Script", "Quicksand"),
+    motif: "peony", pattern: "petals", corner: "vine", frame: "circle", faith: "umum", style: "modern",
   },
 
   /* -------------------------------------------------------- Internasional */
@@ -237,6 +439,76 @@ export const THEME_DESIGNS = {
     fonts: f("Cormorant Garamond", "Tangerine", "EB Garamond"),
     motif: "vineyard", pattern: "vine", corner: "vine", frame: "arch", faith: "umum", style: "ornate",
   },
+  "int-english-garden": {
+    palette: { bg: "#F5F3EC", surface: "#FFFFFF", ink: "#24301F", accent: "#4E6B3F", accent2: "#B5617A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cormorant Garamond", "Pinyon Script", "EB Garamond"),
+    motif: "crest", pattern: "trellis", corner: "vine", frame: "arch", faith: "umum", style: "ornate",
+  },
+  "int-greek-isles": {
+    palette: { bg: "#F4F7FA", surface: "#FFFFFF", ink: "#1B2C40", accent: "#2B5C8F", accent2: "#C2A15E", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cinzel", "Parisienne", "Lora"),
+    motif: "pillars", pattern: "lattice", corner: "bracket", frame: "arch", faith: "umum", style: "ornate",
+  },
+  "int-parisian-noir": {
+    palette: { bg: "#121212", surface: "#1C1C1C", ink: "#F2EFEA", accent: "#D6C29A", accent2: "#B4A7A0", onAccent: "#121212", dark: true },
+    fonts: f("Bodoni Moda", "Monsieur La Doulaise", "Montserrat"),
+    motif: "fleur", pattern: "pinstripe", corner: "deco", frame: "rect", faith: "umum", style: "ornate",
+  },
+  "int-venetian-masquerade": {
+    palette: { bg: "#220F14", surface: "#2F151C", ink: "#F5E9E4", accent: "#D9AF62", accent2: "#8E3B4E", onAccent: "#220F14", dark: true },
+    fonts: f("Cinzel Decorative", "Great Vibes", "Cormorant Garamond"),
+    motif: "filigree", pattern: "damask", corner: "deco", frame: "oval", faith: "umum", style: "ornate",
+  },
+  "int-arabian-nights": {
+    palette: { bg: "#0E1A2B", surface: "#14243A", ink: "#EEF0F5", accent: "#D9B061", accent2: "#4E8FA6", onAccent: "#0E1A2B", dark: true },
+    fonts: f("Amiri", "Pinyon Script", "EB Garamond"),
+    motif: "moroccan", pattern: "zellige", corner: "bracket", frame: "moroccan", faith: "islam", style: "ornate",
+  },
+  "int-persian-garden": {
+    palette: { bg: "#F3F1EA", surface: "#FFFFFF", ink: "#1E2D33", accent: "#1F6F78", accent2: "#B7853A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cormorant Garamond", "Great Vibes", "Lora"),
+    motif: "moroccan", pattern: "paisley", corner: "vine", frame: "moroccan", faith: "umum", style: "ornate",
+  },
+  "int-thai-silk": {
+    palette: { bg: "#2A1630", surface: "#361D3D", ink: "#F5ECF3", accent: "#E0B24F", accent2: "#D477A6", onAccent: "#2A1630", dark: true },
+    fonts: f("Cinzel", "Allura", "Lora"),
+    motif: "lotus", pattern: "tumpal", corner: "bracket", frame: "pointed", faith: "umum", style: "ornate",
+  },
+  "int-celtic-highlands": {
+    palette: { bg: "#F2F2EC", surface: "#FFFFFF", ink: "#1F2A24", accent: "#2F5A45", accent2: "#8C3B3B", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cinzel", "Tangerine", "EB Garamond"),
+    motif: "celtic", pattern: "pinstripe", corner: "none", frame: "circle", faith: "umum", style: "ornate",
+  },
+  "int-swiss-alpine": {
+    palette: { bg: "#F3F6F7", surface: "#FFFFFF", ink: "#1E2A30", accent: "#9E2B2B", accent2: "#5C7C8A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Josefin Sans", "Allura", "Josefin Sans"),
+    motif: "nordic", pattern: "dots", corner: "none", frame: "rounded", faith: "umum", style: "modern",
+  },
+  "int-havana-tropics": {
+    palette: { bg: "#FBF5EC", surface: "#FFFFFF", ink: "#1F2B24", accent: "#1F6B4F", accent2: "#D9714A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Playfair Display", "Sacramento", "Montserrat"),
+    motif: "monstera", pattern: "leaves", corner: "none", frame: "arch", faith: "umum", style: "modern",
+  },
+  "int-provence-lavender": {
+    palette: { bg: "#F6F3F8", surface: "#FFFFFF", ink: "#2C2638", accent: "#5E4B8B", accent2: "#9BAE7A", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Italiana", "Parisienne", "Cormorant Garamond"),
+    motif: "lavender", pattern: "trellis", corner: "vine", frame: "arch", faith: "umum", style: "ornate",
+  },
+  "int-hanok-seoul": {
+    palette: { bg: "#F7F3EC", surface: "#FFFFFF", ink: "#2A2522", accent: "#9C4A3C", accent2: "#3F6E78", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Noto Serif KR", "Sacramento", "Quicksand"),
+    motif: "korean", pattern: "lattice", corner: "none", frame: "rect", faith: "umum", style: "modern",
+  },
+  "int-kyoto-momiji": {
+    palette: { bg: "#1D1513", surface: "#29201C", ink: "#F3EAE2", accent: "#D96A3F", accent2: "#D9B26A", onAccent: "#1D1513", dark: true },
+    fonts: f("Noto Serif JP", "Alex Brush", "Lora"),
+    motif: "maple", pattern: "seigaiha", corner: "cloud", frame: "circle", faith: "umum", style: "ornate",
+  },
+  "int-cappadocia-dawn": {
+    palette: { bg: "#FAF2EA", surface: "#FFFFFF", ink: "#33261F", accent: "#A2552F", accent2: "#6C8FB0", onAccent: "#FFFFFF", dark: false },
+    fonts: f("Cormorant Garamond", "Great Vibes", "Montserrat"),
+    motif: "sunarch", pattern: "dots", corner: "none", frame: "arch", faith: "umum", style: "modern",
+  },
 };
 
 const FALLBACK = THEME_DESIGNS["nasional-modern-minimalist"];
@@ -266,6 +538,8 @@ export function fontHref(design) {
     "Cinzel Decorative": "wght@400;700",
     "Bodoni Moda": "ital,wght@0,400;0,600;1,400",
     "Noto Serif JP": "wght@400;600",
+    "Noto Serif KR": "wght@400;600",
+    Amiri: "ital,wght@0,400;0,700;1,400",
     Marcellus: "",
     Italiana: "",
     "Poiret One": "",

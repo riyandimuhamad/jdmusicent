@@ -702,6 +702,222 @@ const EMBLEMS = {
       </Mirror>
     </>
   ),
+
+  /* Tongkonan Toraja: boat-shaped roof on a raised house, buffalo horns */
+  tongkonan: () => (
+    <>
+      <path d="M26 30 Q60 58 100 52 Q140 58 174 30 L160 52 Q100 70 40 52Z" {...fill(0.9)} />
+      <path d="M26 30 Q60 58 100 52 Q140 58 174 30" {...stroke(1.2, 0.6)} />
+      <rect x="58" y="62" width="84" height="26" {...stroke(1.4)} />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <path key={i} d={`M${66 + i * 14} 66 l5 9 l5 -9`} stroke={B} strokeWidth="1.2" fill="none" />
+      ))}
+      <circle cx="100" cy="80" r="3.5" fill={B} />
+      {[64, 82, 118, 136].map((x) => (
+        <path key={x} d={`M${x} 88 V110`} {...stroke(1.6)} />
+      ))}
+      <path d="M52 110 H148" {...stroke(1, 0.5)} />
+      <path d="M100 62 V40" {...stroke(1.6)} />
+      <Mirror>
+        <path d="M100 42 C92 42 84 38 80 28 C88 32 94 34 100 36Z" {...fill(0.95, B)} />
+      </Mirror>
+    </>
+  ),
+
+  /* Pinisi: Bugis-Makassar schooner on the waves */
+  pinisi: () => (
+    <>
+      <path d="M40 84 H164 L150 100 H58Z" {...fill(0.9)} />
+      <path d="M40 84 L30 74" {...stroke(1.4)} />
+      <path d="M84 84 V22 M126 84 V28" {...stroke(1.4)} />
+      <path d="M86 26 Q108 46 86 78Z" {...fill(0.55, B)} />
+      <path d="M82 28 Q60 50 82 78Z" {...fill(0.35)} />
+      <path d="M128 32 Q148 50 128 78Z" {...fill(0.55, B)} />
+      <path d="M124 32 Q106 52 124 78Z" {...fill(0.35)} />
+      <path d="M84 22 L30 74 M126 28 L172 80" {...stroke(0.8, 0.6)} />
+      <path d="M24 108 q12 -8 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" {...stroke(1.1, 0.7)} />
+    </>
+  ),
+
+  /* Lumbung Sasak: rice barn with a tall curved thatch roof */
+  lumbung: () => (
+    <>
+      <path d="M100 12 C70 30 58 62 62 80 H138 C142 62 130 30 100 12Z" {...fill(0.9)} />
+      <path d="M100 18 C78 34 70 58 72 76 M100 18 C122 34 130 58 128 76" {...stroke(0.9, 0.5)} />
+      <path d="M54 80 H146" {...stroke(1.6)} />
+      <rect x="84" y="56" width="32" height="20" rx="2" fill="var(--bg)" stroke={B} strokeWidth="1.2" />
+      {[70, 90, 110, 130].map((x) => (
+        <g key={x}>
+          <path d={`M${x} 80 V110`} {...stroke(1.6)} />
+          <circle cx={x} cy="92" r="4" fill={B} opacity="0.85" />
+        </g>
+      ))}
+    </>
+  ),
+
+  /* Rafflesia arnoldii, the flower of Bengkulu */
+  rafflesia: () => (
+    <>
+      {[0, 72, 144, 216, 288].map((r) => (
+        <g key={r} transform={`rotate(${r} 100 64)`}>
+          <path d="M100 62 C80 50 82 18 100 14 C118 18 120 50 100 62Z" {...fill(0.9)} />
+          {[[96, 28], [104, 34], [98, 42], [92, 36], [106, 24]].map(([x, y], i) => (
+            <circle key={i} cx={x} cy={y} r="2" fill="var(--bg)" opacity="0.85" />
+          ))}
+        </g>
+      ))}
+      <circle cx="100" cy="64" r="15" fill={B} />
+      <circle cx="100" cy="64" r="9" fill="var(--bg)" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((r) => (
+        <circle key={r} cx="100" cy="58" r="1.3" fill={B} transform={`rotate(${r} 100 64)`} />
+      ))}
+    </>
+  ),
+
+  /* Joglo: tiered Javanese roof over four soko guru pillars */
+  joglo: () => (
+    <>
+      <path d="M86 16 H114 L132 46 H68Z" {...fill(0.9)} />
+      <path d="M68 46 H132 L170 70 H30Z" {...fill(0.6)} />
+      <path d="M30 70 H170" {...stroke(1.6)} />
+      <path d="M96 16 L100 8 L104 16" {...stroke(1.2)} />
+      {[56, 84, 116, 144].map((x) => (
+        <path key={x} d={`M${x} 70 V104`} {...stroke(2)} />
+      ))}
+      <path d="M40 104 H160 M34 110 H166" {...stroke(1.2, 0.7)} />
+      <Diamond x={100} y={86} r={6} fill={B} />
+    </>
+  ),
+
+  /* Selembayung: crossed gable ornaments of a Malay house, pucuk rebung */
+  selembayung: () => (
+    <>
+      <path d="M32 74 L100 26 L168 74" {...stroke(2)} />
+      <path d="M100 26 C92 14 80 10 72 14 M100 26 C108 14 120 10 128 14" {...stroke(1.4)} />
+      <Leaf x={72} y={14} len={10} w={4} rot={-70} color={B} />
+      <Leaf x={128} y={14} len={10} w={4} rot={70} color={B} />
+      <path d="M32 74 C24 70 18 62 20 54 M168 74 C176 70 182 62 180 54" {...stroke(1.4)} />
+      <path d="M48 74 H152 V82 H48Z" {...fill(0.9)} />
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+        <path key={i} d={`M${54 + i * 12.5} 108 L${60 + i * 12.5} 88 L${66 + i * 12.5} 108Z`} fill={i % 2 ? B : A} opacity="0.85" />
+      ))}
+    </>
+  ),
+
+  /* Kubah: mosque dome with crescent between two minarets */
+  kubah: () => (
+    <>
+      <path d="M70 78 C70 44 130 44 130 78Z" {...fill(0.9)} />
+      <path d="M100 46 V34" {...stroke(1.4)} />
+      <path d="M104 26 A6 6 0 1 1 104 36 A4.5 4.5 0 1 0 104 26Z" fill={B} />
+      <rect x="64" y="78" width="72" height="26" {...stroke(1.4)} />
+      {[78, 100, 122].map((x) => (
+        <path key={x} d={`M${x - 6} 104 V92 A6 6 0 0 1 ${x + 6} 92 V104`} {...stroke(1.1)} />
+      ))}
+      {[40, 160].map((x) => (
+        <g key={x}>
+          <rect x={x - 5} y="44" width="10" height="60" {...stroke(1.3)} />
+          <path d={`M${x - 7} 44 L${x} 28 L${x + 7} 44Z`} {...fill(0.9)} />
+          <path d={`M${x - 7} 64 H${x + 7}`} stroke={B} strokeWidth="2" />
+        </g>
+      ))}
+      <path d="M30 104 H170" {...stroke(1.2, 0.6)} />
+    </>
+  ),
+
+  /* Lotus: open lotus on still water */
+  lotus: () => (
+    <>
+      <path d="M100 86 C88 66 90 40 100 22 C110 40 112 66 100 86Z" {...fill(0.9)} />
+      <Mirror>
+        <path d="M100 88 C80 80 68 58 72 36 C86 46 96 64 100 88Z" {...fill(0.7)} />
+        <path d="M100 90 C74 90 52 76 46 56 C66 58 88 72 100 90Z" {...fill(0.45, B)} />
+      </Mirror>
+      <path d="M40 96 Q100 88 160 96" {...stroke(1.2, 0.7)} />
+      <path d="M58 104 Q100 98 142 104" {...stroke(1, 0.45)} />
+    </>
+  ),
+
+  /* Celtic: triquetra knot inside a ring */
+  celtic: () => (
+    <>
+      <circle cx="100" cy="62" r="40" {...stroke(1.2, 0.6)} />
+      <circle cx="100" cy="62" r="34" {...stroke(0.8, 0.4)} />
+      {[0, 120, 240].map((r) => (
+        <path key={r} d="M100 30 C124 46 118 74 100 80 C82 74 76 46 100 30Z" {...stroke(2.2)} transform={`rotate(${r} 100 64)`} />
+      ))}
+      <circle cx="100" cy="64" r="7" fill={B} />
+    </>
+  ),
+
+  /* Monstera: split tropical leaf with a small fern */
+  monstera: () => (
+    <>
+      <path d="M100 108 C60 100 50 56 78 30 C96 14 132 18 142 44 C152 72 132 104 100 108Z" {...fill(0.9)} />
+      <path d="M100 108 C104 80 106 52 110 26" {...stroke(1.2)} style={{ stroke: "var(--bg)" }} />
+      {[[60, 52, 92, 58], [64, 78, 96, 80], [140, 50, 110, 54], [138, 76, 106, 78]].map(([x1, y1, x2, y2], i) => (
+        <path key={i} d={`M${x1} ${y1} L${x2} ${y2}`} stroke="var(--bg)" strokeWidth="5" strokeLinecap="round" />
+      ))}
+      <circle cx="84" cy="40" r="3.5" fill="var(--bg)" />
+      <circle cx="124" cy="92" r="3" fill="var(--bg)" />
+      <path d="M150 108 Q162 80 176 66" {...stroke(1.2)} style={{ stroke: B }} />
+      {[0, 1, 2, 3].map((i) => (
+        <Leaf key={i} x={156 + i * 5} y={98 - i * 9} len={10} w={3} rot={40} color={B} />
+      ))}
+    </>
+  ),
+
+  /* Lavender: tied bundle of sprigs */
+  lavender: () => (
+    <>
+      {[-24, -12, 0, 12, 24].map((r, i) => (
+        <g key={r} transform={`rotate(${r} 100 108)`}>
+          <path d="M100 108 V30" {...stroke(1.1)} />
+          {Array.from({ length: 7 }).map((_, j) => (
+            <ellipse key={j} cx={j % 2 ? 103 : 97} cy={30 + j * 5} rx="3" ry="4.5" fill={B} opacity={0.9 - i * 0.05} />
+          ))}
+        </g>
+      ))}
+      <path d="M90 90 Q100 96 110 90 M100 93 L90 104 M100 93 L112 102" {...stroke(1.6)} />
+    </>
+  ),
+
+  /* Lampion: pair of lanterns with tassels */
+  lampion: () => (
+    <>
+      <path d="M40 12 Q100 30 160 12" {...stroke(1.2, 0.7)} />
+      {[[70, 22, 1], [130, 22, 1], [100, 30, 1.25]].map(([x, y, k], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${k})`}>
+          <path d="M0 0 V6" {...stroke(1)} />
+          <rect x="-9" y="6" width="18" height="4" rx="1" {...fill()} />
+          <ellipse cx="0" cy="28" rx="20" ry="18" fill={B} />
+          <path d="M0 10 V46 M-12 14 Q-18 28 -12 42 M12 14 Q18 28 12 42" stroke="var(--bg)" strokeWidth="0.8" fill="none" opacity="0.6" />
+          <rect x="-9" y="44" width="18" height="4" rx="1" {...fill()} />
+          <path d="M-3 48 V62 M0 48 V64 M3 48 V62" {...stroke(1)} />
+        </g>
+      ))}
+    </>
+  ),
+
+  /* Cengkeh: clove branch of the spice islands */
+  cengkeh: () => (
+    <>
+      <path d="M40 96 Q100 70 160 40" {...stroke(1.4)} />
+      {[[62, 86, -60], [90, 74, -70], [118, 60, -60], [144, 48, -70]].map(([x, y, r], i) => (
+        <Leaf key={i} x={x} y={y} len={22} w={7} rot={r + (i % 2 ? 180 : 0)} color={A} o={0.85} />
+      ))}
+      {[[76, 80], [104, 66], [132, 54], [158, 40]].map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          {[-30, 0, 30].map((r) => (
+            <g key={r} transform={`rotate(${r})`}>
+              <path d="M0 0 V-14" stroke={B} strokeWidth="1.6" />
+              <circle cx="0" cy="-16" r="2.6" fill={B} />
+            </g>
+          ))}
+        </g>
+      ))}
+    </>
+  ),
 };
 
 export function Emblem({ motif, initials, className, style }) {
@@ -833,6 +1049,11 @@ const TILES = {
   paisley: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><path d='M18 34 C6 34 6 16 20 12 C30 9 34 22 26 26 C22 28 18 24 22 22' fill='none' stroke='${a}' stroke-width='1.2'/><circle cx='38' cy='38' r='2' fill='${b}'/></svg>`,
   maple: (a) => `<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><path d='M20 8 L22 14 L27 12 L25 17 L30 19 L25 21 L26 26 L21 24 L20 30 L19 24 L14 26 L15 21 L10 19 L15 17 L13 12 L18 14Z' fill='${a}'/></svg>`,
   vine: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><path d='M0 28 Q14 18 28 28 T56 28' fill='none' stroke='${a}' stroke-width='1'/><circle cx='28' cy='34' r='2.4' fill='${b}'/><circle cx='25' cy='38' r='2.4' fill='${b}'/><circle cx='31' cy='38' r='2.4' fill='${b}'/></svg>`,
+  pasura: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44'><rect x='2' y='2' width='40' height='40' fill='none' stroke='${a}' stroke-width='1'/><circle cx='22' cy='22' r='9' fill='none' stroke='${a}' stroke-width='1.2'/><path d='M22 13 V31 M13 22 H31' stroke='${a}' stroke-width='1.2'/><circle cx='22' cy='22' r='2.6' fill='${b}'/><path d='M2 2 L8 8 M42 2 L36 8 M2 42 L8 36 M42 42 L36 36' stroke='${b}' stroke-width='1.2'/></svg>`,
+  tapis: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='40'><rect y='0' width='48' height='2' fill='${a}'/><rect y='18' width='48' height='4' fill='${b}'/><path d='M6 14 H30 L26 9 H10Z M18 9 V3 L26 9' fill='none' stroke='${a}' stroke-width='1'/><path d='M0 32 L6 26 L12 32 L18 26 L24 32 L30 26 L36 32 L42 26 L48 32' fill='none' stroke='${a}' stroke-width='1'/></svg>`,
+  sasirangan: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><path d='M6 0 L12 9 L6 18 L12 27 L6 36' fill='none' stroke='${a}' stroke-width='1.4'/><path d='M24 0 L30 9 L24 18 L30 27 L24 36' fill='none' stroke='${b}' stroke-width='1.4'/><circle cx='18' cy='9' r='1.2' fill='${a}'/><circle cx='18' cy='27' r='1.2' fill='${b}'/></svg>`,
+  parang: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path d='M-10 30 L30 -10 M10 50 L50 10' stroke='${a}' stroke-width='1.2'/><path d='M4 24 C8 16 16 16 14 22 C12 28 20 28 24 20' fill='none' stroke='${b}' stroke-width='1.1'/><circle cx='30' cy='30' r='1.6' fill='${a}'/></svg>`,
+  tumpal: (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='28' height='36'><path d='M2 34 L14 6 L26 34Z' fill='none' stroke='${a}' stroke-width='1'/><path d='M14 16 L20 32 H8Z' fill='${b}'/></svg>`,
 };
 
 /** Returns a CSS background-image value for the pattern, or "none". */
