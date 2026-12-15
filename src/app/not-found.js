@@ -4,7 +4,7 @@ export const metadata = { title: "Halaman tidak ditemukan" };
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen items-center bg-navy pt-[60px] text-white">
+    <div className="flex min-h-screen items-center bg-navy pt-[60px] text-white">
       <Container className="py-24">
         <Eyebrow tone="light">404</Eyebrow>
         <h1 className="mt-4 max-w-xl font-serif text-[34px] font-medium leading-[1.15] sm:text-[44px]">
@@ -21,6 +21,6 @@ export default function NotFound() {
           </ButtonLink>
         </div>
       </Container>
-    </main>
+    </div>
   );
 }

@@ -58,6 +58,7 @@ const TOAST_STYLE = {
 function Dialog({ dialog }) {
   const [value, setValue] = useState(dialog.defaultValue ?? "");
   const firstRef = useRef(null);
+  const formRef = useRef(null);
   const isPrompt = dialog.kind === "prompt";
   const danger = dialog.tone === "danger";
 
@@ -73,6 +74,20 @@ function Dialog({ dialog }) {
     firstRef.current?.focus();
     const onKey = (e) => {
       if (e.key === "Escape") cancel();
+      // Keep Tab inside the dialog while it is open.
+      if (e.key === "Tab" && formRef.current) {
+        const items = [...formRef.current.querySelectorAll("button, input, select, textarea, a[href]")].filter((el) => !el.disabled);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => {
@@ -85,6 +100,7 @@ function Dialog({ dialog }) {
   return (
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/40 p-4 backdrop-blur-[2px] sm:items-center" onMouseDown={cancel}>
       <form
+        ref={formRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="jd-dialog-title"

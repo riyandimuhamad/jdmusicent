@@ -16,7 +16,7 @@
   --color-sand: #ECE5D8;
   --color-line: #E2DACB;
   --color-brass: #B8924A;
-  --color-brass-deep: #8F6F2E;
+  --color-brass-deep: #7D6127; /* 4.5:1+ on ivory, sand and brass/10 (WCAG AA) */
   --color-stone: #5E6573;
 
   --font-sans: var(--font-poppins), sans-serif;
@@ -138,4 +138,27 @@ input:-webkit-autofill:active {
 @keyframes jd-eq {
   0%, 100% { transform: scaleY(0.35); }
   50% { transform: scaleY(1); }
+}
+
+/* Keyboard focus: a visible brass ring on anything focused by keyboard. :where() keeps
+   specificity at zero, so components that draw their own ring (inputs) still win. */
+:where(a, button, [role="button"], summary, select, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 2px;
+}
+
+.jd-skip {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 200;
+  border-radius: 9999px;
+  background: var(--color-navy);
+  color: #fff;
+  padding: 0.6rem 1.1rem;
+  font-size: 14px;
+  transition: top 0.15s;
+}
+.jd-skip:focus {
+  top: 1rem;
 }

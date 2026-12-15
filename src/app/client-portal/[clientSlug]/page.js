@@ -413,7 +413,7 @@ export default function ClientPortal() {
               </div>
             </div>
             <div className="bg-white p-6 rounded-3xl border border-line shadow-sm flex items-center space-x-4">
-              <div className="w-14 h-14 bg-green-500/10 text-green-700 rounded-2xl flex items-center justify-center">
+              <div className="w-14 h-14 bg-green-500/10 text-green-800 rounded-2xl flex items-center justify-center">
                 <UserCheck className="w-7 h-7" />
               </div>
               <div>
@@ -490,7 +490,7 @@ export default function ClientPortal() {
               <div className="p-6 border-b border-line flex justify-between items-center bg-ivory/50">
                 <h2 className="font-bold text-ink">Daftar Kehadiran (RSVP)</h2>
                 {pkg.features.guestExport && guests.length > 0 && (
-                  <button type="button" onClick={exportGuests} className="flex items-center gap-1.5 rounded-lg border border-green-500/30 bg-green-600/20 px-3 py-1.5 text-xs font-bold text-green-700 hover:bg-green-600/40">
+                  <button type="button" onClick={exportGuests} className="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink hover:border-brass">
                     <Download className="w-3.5 h-3.5" /> Unduh Excel
                   </button>
                 )}
@@ -510,7 +510,7 @@ export default function ClientPortal() {
                         <tr key={g.id} className="hover:bg-ivory transition-colors">
                           <td className="px-6 py-4 font-semibold text-ink text-sm">{g.name}</td>
                           <td className="px-6 py-4">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${g.status === 'hadir' ? 'bg-green-500/10 text-green-700 border border-green-500/20' : 'bg-red-500/10 text-red-700 border border-red-500/20'}`}>
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${g.status === 'hadir' ? 'bg-green-500/10 text-green-800 border border-green-500/20' : 'bg-red-500/10 text-red-700 border border-red-500/20'}`}>
                               {g.status}
                             </span>
                           </td>
@@ -522,7 +522,7 @@ export default function ClientPortal() {
                     </tbody>
                   </table>
                 ) : (
-                  <div className="p-12 text-center text-stone/80">
+                  <div className="p-12 text-center text-stone">
                     <Users className="w-12 h-12 mx-auto opacity-20 mb-4" />
                     <p>Belum ada tamu yang mengisi RSVP.</p>
                   </div>
@@ -658,7 +658,7 @@ export default function ClientPortal() {
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={item.src} alt="" className="w-full h-full object-cover" onError={(e) => e.target.style.display='none'} />
                           </div>
-                          <p className="text-xs text-green-700 font-medium truncate flex-1">
+                          <p className="text-xs text-green-800 font-medium truncate flex-1">
                             ✓ Foto berhasil diunggah
                           </p>
                         </div>
@@ -724,14 +724,14 @@ export default function ClientPortal() {
                     // eslint-disable-next-line @next/next/no-img-element -- QRIS yang diunggah pasangan (URL storage, bukan next/image)
                     <img src={formData.qris} alt="QRIS" className="h-20 w-20 rounded bg-white object-contain p-1" />
                   ) : (
-                    <div className="flex h-20 w-20 items-center justify-center rounded border border-dashed border-line text-[10px] text-stone/80">QRIS</div>
+                    <div className="flex h-20 w-20 items-center justify-center rounded border border-dashed border-line text-[11px] text-ink">QRIS</div>
                   )}
                   <div className="flex-1 space-y-2">
                     <p className="text-xs font-bold text-stone">Gambar QRIS (opsional)</p>
                     {uploadingIndex === "qris" ? (
                       <p className="text-xs text-stone">Sedang mengunggah…</p>
                     ) : (
-                      <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleQrisUpload(e.target.files[0])} className="block w-full text-xs text-stone file:mr-3 file:rounded-full file:border-0 file:bg-brass/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brass-deep" />
+                      <input type="file" aria-label="Unggah gambar QRIS" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleQrisUpload(e.target.files[0])} className="block w-full text-xs text-stone file:mr-3 file:rounded-full file:border-0 file:bg-brass/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brass-deep" />
                     )}
                     {formData.qris && (
                       <button type="button" onClick={() => setFormData((p) => ({ ...p, qris: "" }))} className="text-xs text-red-700 underline">Hapus QRIS</button>
@@ -838,7 +838,7 @@ export default function ClientPortal() {
                       <option value="">Pilihkan oleh tim</option>
                       {SONG_LIST.map((song) => <option key={song} value={song}>{song}</option>)}
                     </select>
-                    <p className="mt-1.5 text-xs text-stone/80">Paket Premium memilih dari daftar; tim kami yang memasang lagunya.</p>
+                    <p className="mt-1.5 text-xs text-stone">Paket Premium memilih dari daftar; tim kami yang memasang lagunya.</p>
                   </div>
                 )}
               </div>

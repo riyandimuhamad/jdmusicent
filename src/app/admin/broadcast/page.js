@@ -76,7 +76,7 @@ export default function AdminBroadcastPage() {
           <div className="flex-1 flex flex-col min-h-[300px] mb-6">
             <div className="space-y-2 mb-4">
               <label htmlFor="broadcast-template" className="block text-xs font-bold text-stone">Teks Template Broadcast</label>
-              <p className="text-xs text-stone/80">Gunakan tag <code>[NAMA_TAMU]</code>, <code>[LINK_UNDANGAN]</code>, dan <code>[NAMA_PENGANTIN]</code> untuk variabel otomatis.</p>
+              <p className="text-xs text-stone">Gunakan tag <code>[NAMA_TAMU]</code>, <code>[LINK_UNDANGAN]</code>, dan <code>[NAMA_PENGANTIN]</code> untuk variabel otomatis.</p>
             </div>
 
             <textarea 
@@ -108,16 +108,16 @@ export default function AdminBroadcastPage() {
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-slate-800 rounded-b-xl z-20"></div>
             
             {/* WA Header */}
-            <div className="bg-[#075E54] text-ink p-3 pt-8 flex items-center space-x-3">
+            <div className="bg-[#075E54] text-white p-3 pt-8 flex items-center space-x-3">
               <div className="w-8 h-8 bg-slate-300 rounded-full"></div>
               <div>
                 <p className="font-bold text-sm leading-tight">Budi Santoso</p>
-                <p className="text-[10px] opacity-80">online</p>
+                <p className="text-[10px] text-white/85">online</p>
               </div>
             </div>
 
             {/* WA Background */}
-            <div className="bg-[#ECE5DD] h-full p-3 pt-6 relative overflow-y-auto pb-20 custom-scrollbar">
+            <div tabIndex={0} role="region" aria-label="Pratinjau pesan WhatsApp" className="bg-[#ECE5DD] h-full p-3 pt-6 relative overflow-y-auto pb-20 custom-scrollbar focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
               {/* Message Bubble */}
               <div className="bg-[#DCF8C6] p-3 rounded-lg rounded-tr-none shadow-sm max-w-[85%] ml-auto text-sm text-slate-800 relative whitespace-pre-wrap">
                 {previewText}

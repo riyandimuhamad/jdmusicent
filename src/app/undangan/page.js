@@ -107,7 +107,7 @@ function Catalog() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
         <p className="mb-6 text-sm text-stone">{list.length} tema</p>
         <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
           {list.map((theme, i) => {
@@ -118,7 +118,9 @@ function Catalog() {
                   type="button"
                   onClick={() => setPreviewId(theme.id)}
                   className="block w-full overflow-hidden rounded-xl shadow-[0_1px_2px_rgba(14,23,38,0.06),0_16px_32px_-18px_rgba(14,23,38,0.35)] ring-1 ring-black/5 transition-transform duration-300 group-hover:-translate-y-1"
-                  aria-label={`Pratinjau tema ${theme.name}`}
+                  // Same action as the "Pratinjau" button below, which is the one keyboard and screen reader users get.
+                  tabIndex={-1}
+                  aria-hidden="true"
                 >
                   <ThemeThumbnail themeId={theme.id} className="aspect-[3/4.3] w-full" />
                 </button>
@@ -133,7 +135,7 @@ function Catalog() {
                       onClick={() => setPreviewId(theme.id)}
                       className="h-9 flex-1 rounded-full border border-line bg-white text-[13px] font-medium transition-colors hover:border-ink/30"
                     >
-                      Pratinjau
+                      Pratinjau<span className="sr-only"> tema {theme.name}</span>
                     </button>
                     <Link
                       href={`/undangan/booking?themeId=${theme.id}`}
@@ -169,7 +171,7 @@ function Catalog() {
             Masa aktif dihitung sejak undangan ditayangkan. Lebih hemat bila digabung dengan paket live music.
           </p>
         </section>
-      </main>
+      </div>
 
       {preview && <PreviewDialog theme={preview} settings={settings} onClose={() => setPreviewId(null)} />}
     </div>

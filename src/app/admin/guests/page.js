@@ -140,7 +140,7 @@ export default function AdminGuestsPage() {
                   <td className="px-6 py-4 text-xs font-mono text-stone bg-ivory/70 rounded px-2">{guest.client_id}</td>
                   <td className="px-6 py-4">
                     {guest.status === "hadir" ? (
-                      <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold uppercase">
+                      <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-green-100 text-green-800 text-xs font-bold uppercase">
                         <CheckCircle className="w-3.5 h-3.5" />
                         <span>Hadir</span>
                       </span>

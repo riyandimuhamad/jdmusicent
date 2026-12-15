@@ -99,7 +99,7 @@ const CSS = `
 .inv .bg-accent { background-color: var(--accent); }
 .inv .bg-accent-faint { background-color: rgb(var(--accent-rgb) / 0.08); }
 .inv .t-ink { color: var(--ink); }
-.inv .t-muted { color: rgb(var(--ink-rgb) / 0.68); }
+.inv .t-muted { color: rgb(var(--ink-rgb) / 0.8); } /* 0.8 keeps every theme at WCAG AA on its cards */
 .inv .t-accent { color: var(--accent); }
 .inv .t-on-accent { color: var(--on-accent); }
 .inv .border-accent-soft { border-color: rgb(var(--accent-rgb) / 0.45); }
@@ -388,7 +388,7 @@ export default function InvitationTheme({ injectedClientData }) {
             />
           )}
           <DesktopPanel design={design} data={data} theme={theme} />
-          <main className="relative lg:ml-auto lg:w-[460px] lg:shadow-[0_0_60px_rgba(0,0,0,0.18)] bg-page">
+          <div className="relative lg:ml-auto lg:w-[460px] lg:shadow-[0_0_60px_rgba(0,0,0,0.18)] bg-page">
             <Hero
               design={design}
               data={data}
@@ -421,7 +421,7 @@ export default function InvitationTheme({ injectedClientData }) {
               farewell={farewell}
               theme={theme}
             />
-          </main>
+          </div>
           {opened && (
             <BottomNav
               hasGallery={data.gallery.length > 0}
@@ -1173,7 +1173,7 @@ function Wishes({ design, clientId, demo, guest }) {
               <p className="text-sm font-semibold t-ink">
                 {w.name}
                 <span
-                  className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${w.status === "hadir" ? "bg-accent-faint t-accent" : "t-muted border border-ink-faint"}`}
+                  className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${w.status === "hadir" ? "bg-accent-faint t-ink" : "t-muted border border-ink-faint"}`}
                 >
                   {w.status === "hadir" ? "Hadir" : "Tidak hadir"}
                 </span>
@@ -1182,7 +1182,7 @@ function Wishes({ design, clientId, demo, guest }) {
                 {w.message}
               </p>
               {mounted && (
-                <p className="mt-1 text-[11px] t-muted opacity-80">
+                <p className="mt-1 text-[11px] t-muted">
                   {timeAgo(w.created_at)}
                 </p>
               )}

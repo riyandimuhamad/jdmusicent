@@ -439,7 +439,7 @@ export default function AdminClientsPage() {
                               onChange={(e) => handleGalleryFileChange(index, e.target.files[0])} 
                               className="block w-full text-xs text-stone file:mr-4 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[10px] file:font-semibold file:bg-sand/60 file:text-ink hover:file:bg-sand" 
                             />
-                            {item.src && <div className="text-[10px] text-green-700 flex items-center space-x-1"><CheckCircle className="w-3 h-3" /><span>Gambar tersimpan (dikompresi)</span></div>}
+                            {item.src && <div className="text-[10px] text-green-800 flex items-center space-x-1"><CheckCircle className="w-3 h-3" /><span>Gambar tersimpan (dikompresi)</span></div>}
                           </div>
                         )}
                       </div>
@@ -523,7 +523,7 @@ export default function AdminClientsPage() {
         </div>
         
         {loading ? (
-          <div className="p-12 text-center text-stone/80 animate-pulse">Memuat data...</div>
+          <div className="p-12 text-center text-stone animate-pulse">Memuat data...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -606,7 +606,7 @@ export default function AdminClientsPage() {
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                         client.status === 'Diarsipkan' ? 'bg-slate-500/10 text-stone border border-slate-500/20' : 
                         client.status === 'Nonaktif' ? 'bg-yellow-500/10 text-amber-700 border border-yellow-500/20' :
-                        'bg-green-500/10 text-green-700 border border-green-500/20'}`}>
+                        'bg-green-500/10 text-green-800 border border-green-500/20'}`}>
                         {client.status || 'Aktif'}
                       </span>
                     </td>
@@ -615,7 +615,7 @@ export default function AdminClientsPage() {
                         <button 
                           onClick={() => handleCopyLink(client.id)}
                           disabled={client.status === 'Diarsipkan' || client.status === 'Nonaktif'}
-                          className={`inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border text-xs font-semibold ${client.status === 'Diarsipkan' || client.status === 'Nonaktif' ? 'border-line text-stone/80 cursor-not-allowed' : 'border-line text-ink/80 hover:bg-sand/40 transition-colors'}`}
+                          className={`inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border text-xs font-semibold ${client.status === 'Diarsipkan' || client.status === 'Nonaktif' ? 'border-line text-stone cursor-not-allowed' : 'border-line text-ink/80 hover:bg-sand/40 transition-colors'}`}
                           title={client.status === 'Diarsipkan' || client.status === 'Nonaktif' ? 'Undangan dinonaktifkan/diarsipkan' : 'Salin Link Undangan Publik'}
                         >
                           {copiedId === client.id ? <CheckCircle className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}

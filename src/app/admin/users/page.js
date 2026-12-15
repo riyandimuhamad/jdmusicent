@@ -132,7 +132,7 @@ export default function AdminUsersPage() {
       </div>
 
       {success && (
-        <div className="bg-green-500/10 border border-green-500/20 text-green-700 px-4 py-3 rounded-xl flex items-center space-x-3 text-sm animate-in fade-in slide-in-from-top-4">
+        <div className="bg-green-500/10 border border-green-500/20 text-green-800 px-4 py-3 rounded-xl flex items-center space-x-3 text-sm animate-in fade-in slide-in-from-top-4">
           <CheckCircle className="w-5 h-5 flex-shrink-0" />
           <p>{success}</p>
         </div>
@@ -190,7 +190,7 @@ export default function AdminUsersPage() {
         </div>
         
         {loading ? (
-          <div className="p-12 text-center text-stone/80 animate-pulse">Memuat data...</div>
+          <div className="p-12 text-center text-stone animate-pulse">Memuat data...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">

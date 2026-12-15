@@ -56,7 +56,7 @@ export default function AdminContentWrapper({ children }) {
   }, [user, isAuthPage]);
 
   return (
-    <main className={cn("flex min-h-screen min-w-0 flex-1 flex-col bg-ivory text-ink", !isAuthPage ? "p-4 sm:p-8 md:ml-64" : "")}>
+    <div className={cn("flex min-h-screen min-w-0 flex-1 flex-col bg-ivory text-ink", !isAuthPage ? "p-4 sm:p-8 md:ml-64" : "")}>
       <div className={cn("relative mx-auto flex w-full min-w-0 flex-1 flex-col", !isAuthPage ? "max-w-7xl" : "")}>
         {!isAuthPage && (
           <div className="relative z-40 mb-5 flex items-center justify-between gap-3">
@@ -99,7 +99,7 @@ export default function AdminContentWrapper({ children }) {
                           </p>
                           <p className="text-[12.5px] leading-relaxed text-stone">{notif.description}</p>
                           <div className="mt-3 flex items-center justify-between">
-                            <p className="font-mono text-[10px] text-stone/80">{new Date(notif.created_at).toLocaleString("id-ID")}</p>
+                            <p className="font-mono text-[10px] text-stone">{new Date(notif.created_at).toLocaleString("id-ID")}</p>
                             {notif.type === "expiry" && (
                               <button
                                 onClick={async () => {
@@ -132,6 +132,6 @@ export default function AdminContentWrapper({ children }) {
         )}
         {children}
       </div>
-    </main>
+    </div>
   );
 }

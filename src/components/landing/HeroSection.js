@@ -51,8 +51,9 @@ export default function HeroSection() {
             </Link>
           </div>
 
-          <dl className="jd-rise relative mt-14 grid max-w-xl grid-cols-3 border-t border-white/10 pt-6" style={{ "--rise-i": 4 }}>
-            <SampleBadge show={FACTS.sample} className="-top-3" />
+          <div className="jd-rise relative mt-14 max-w-xl" style={{ "--rise-i": 4 }}>
+          <SampleBadge show={FACTS.sample} className="-top-3" />
+          <dl className="grid grid-cols-3 border-t border-white/10 pt-6">
             {FACTS.items.map((f) => (
               <div key={f.label} className="pr-4">
                 <dt className="sr-only">{f.label}</dt>
@@ -61,6 +62,7 @@ export default function HeroSection() {
               </div>
             ))}
           </dl>
+          </div>
         </div>
 
         <div className="jd-rise lg:col-span-5 lg:pl-6" style={{ "--rise-i": 3 }}>

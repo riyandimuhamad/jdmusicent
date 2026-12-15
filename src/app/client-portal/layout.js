@@ -24,7 +24,7 @@ export default function ClientPortalLayout({ children }) {
           </Link>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-8">{children}</main>
+      <div className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-8">{children}</div>
       <FeedbackHost />
     </div>
   );

@@ -85,10 +85,10 @@ export default function AdminOverviewPage() {
           <div className="flex items-center space-x-2">
             <div className="flex-1 text-xs font-medium text-stone bg-ivory/70 py-2.5 px-3 rounded-xl flex items-center justify-between">
               <div className="flex items-center space-x-1.5">
-                <UserCheck className="w-3.5 h-3.5 text-green-700" />
+                <UserCheck className="w-3.5 h-3.5 text-green-800" />
                 <span>Hadir</span>
               </div>
-              <span className="font-bold text-green-700 text-sm bg-green-400/10 px-2 py-0.5 rounded-md">{stats.rsvps.attending}</span>
+              <span className="font-bold text-green-800 text-sm bg-green-400/10 px-2 py-0.5 rounded-md">{stats.rsvps.attending}</span>
             </div>
             <div className="flex-1 text-xs font-medium text-stone bg-ivory/70 py-2.5 px-3 rounded-xl flex items-center justify-between">
               <div className="flex items-center space-x-1.5">
@@ -117,14 +117,14 @@ export default function AdminOverviewPage() {
                   <h4 className="text-sm font-bold text-ink truncate">{activity.title}</h4>
                   <p className="text-xs text-stone truncate mt-0.5">{activity.description}</p>
                 </div>
-                <div className="flex items-center space-x-1.5 text-stone/80 text-xs font-medium bg-ivory/70 px-3 py-1.5 rounded-lg flex-shrink-0">
+                <div className="flex items-center space-x-1.5 text-stone text-xs font-medium bg-ivory/70 px-3 py-1.5 rounded-lg flex-shrink-0">
                   <Clock className="w-3.5 h-3.5" />
                   <span>{new Date(activity.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
                 </div>
               </div>
             ))
           ) : (
-            <p className="text-sm text-stone/80 text-center py-6">Belum ada aktivitas yang tercatat.</p>
+            <p className="text-sm text-stone text-center py-6">Belum ada aktivitas yang tercatat.</p>
           )}
         </div>
       </div>

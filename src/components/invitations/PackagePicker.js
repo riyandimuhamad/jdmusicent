@@ -27,7 +27,7 @@ export default function PackagePicker({ value, onChange, priceOf, listPriceOf, p
             }`}
           >
             {p.popular && (
-              <span className="absolute -top-2.5 left-4 rounded-full bg-brass px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-white">
+              <span className="absolute -top-2.5 left-4 rounded-full bg-brass px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-navy">
                 Paling dipilih
               </span>
             )}
