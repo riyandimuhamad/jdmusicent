@@ -54,6 +54,8 @@ export function handler(fn) {
       }
       if (e instanceof DbUnavailableError) return fail(503, "Layanan sedang tidak tersedia.");
       console.error("[jd] api error:", e);
+      const { captureError } = await import("./errors");
+      await captureError({ source: "server", message: e?.message || String(e), stack: e?.stack, path: new URL(request.url).pathname });
       return fail(500, "Terjadi kesalahan di server.");
     }
   };

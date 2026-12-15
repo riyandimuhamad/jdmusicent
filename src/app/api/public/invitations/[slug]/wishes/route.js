@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { activeClient, publicWish } from "@/server/clients";
+import { trackServer } from "@/server/analytics";
 import { limitOrThrow } from "@/server/guards";
 import { db } from "@/server/db";
 import { handler, json, readJson, HttpError } from "@/server/http";
@@ -34,5 +36,6 @@ export const POST = handler(async (request, ctx) => {
     status,
     message,
   });
+  after(() => trackServer("rsvp", `/invite-wedding/${slug}`, { clientId: slug }));
   return json(publicWish(row), { status: 201 });
 });

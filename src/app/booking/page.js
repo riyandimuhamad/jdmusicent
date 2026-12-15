@@ -547,7 +547,7 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
               {submitting ? "Memproses…" : "Kirim lewat WhatsApp"}
             </button>
             <p className="mt-4 text-[13px] leading-relaxed text-stone">
-              Anda akan diarahkan ke WhatsApp admin. Tanggal baru terkunci setelah DP 30% kami terima. Data Anda
+              Anda akan diarahkan ke WhatsApp admin. Tanggal baru terkunci setelah DP {settings?.payment?.dpPercent ?? 30}% kami terima. Invoice dan cara bayar dikirim admin setelah jadwal dicek. Data Anda
               dikelola sesuai{" "}
               <Link href="/privasi" className="text-ink underline underline-offset-4">
                 Kebijakan Privasi

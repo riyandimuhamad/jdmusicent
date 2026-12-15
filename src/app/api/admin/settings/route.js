@@ -20,6 +20,24 @@ function cleanPrices(section) {
   return out;
 }
 
+/** DP percentage, due days, bank account shown on invoices, and a short invoice note. */
+function cleanPayment(p) {
+  if (!p || typeof p !== "object" || Array.isArray(p)) return {};
+  const text = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+  const num = (v, min, max, def) => {
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
+  };
+  return {
+    dpPercent: num(p.dpPercent, 10, 100, 30),
+    dueDays: num(p.dueDays, 1, 60, 7),
+    bankName: text(p.bankName, 60),
+    bankAccount: text(p.bankAccount, 40).replace(/[^0-9 -]/g, ""),
+    bankHolder: text(p.bankHolder, 80),
+    note: text(p.note, 400),
+  };
+}
+
 export const GET = handler(async (request) => {
   await requireAdmin(request);
   return json(await db().getSettings());
@@ -28,11 +46,12 @@ export const GET = handler(async (request) => {
 export const PUT = handler(async (request) => {
   await requireAdmin(request, { superadmin: true });
   const body = await readJson(request, 200_000);
-  if (!body.liveMusic && !body.invitations) throw new HttpError(400, "Tidak ada yang disimpan.");
+  if (!body.liveMusic && !body.invitations && !body.payment) throw new HttpError(400, "Tidak ada yang disimpan.");
   const current = await db().getSettings();
   await db().updateSettings({
     liveMusic: body.liveMusic ? cleanPrices(body.liveMusic) : current.liveMusic,
     invitations: body.invitations ? cleanPrices(body.invitations) : current.invitations,
+    payment: body.payment ? cleanPayment(body.payment) : current.payment,
   });
   return json({ ok: true });
 });

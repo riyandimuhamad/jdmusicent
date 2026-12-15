@@ -223,7 +223,11 @@ Status terakhir:
 - ~~R2 notifikasi admin~~ selesai: `src/server/notify.js` mengirim ringkasan booking/pesanan ke WhatsApp admin lewat Fonnte (dan webhook opsional) memakai `after()`, sehingga respons pengunjung tidak menunggu. Status dan tombol tes ada di Pengaturan (`/api/admin/notify`).
 - Poles admin/portal: `alert/confirm/prompt` bawaan browser diganti toast dan dialog bertema (`src/components/ui/feedback.js`, dipasang lewat `<FeedbackHost />` di layout admin dan portal); kotak cari booking/klien kini benar-benar menyaring; semua input admin/portal punya label untuk pembaca layar.
 - QR check-in tamu (ditunda atas keputusan pemilik; butuh tim JD di lokasi, hanya bila live band juga dipesan).
-- R1, R3, R4 di `AUDIT.md` (pembayaran DP/invoice otomatis, analitik, Sentry/backup). R5 (aksesibilitas) sudah dicicil: label input dan nama tombol beres, audit kontras dan navigasi keyboard penuh belum.
+- ~~R1 pembayaran~~ selesai: tabel `payments`, invoice publik `/invoice/[id]?t=<token HMAC>`, DP (persen di Pengaturan, default 30%), catat pembayaran manual di detail booking, dan Midtrans Snap opsional (`src/server/payments.js`). Webhook `/api/payments/midtrans` memeriksa tanda tangan lalu menanyakan status asli ke Midtrans sebelum menandai lunas; nominal selalu dihitung server.
+- ~~R3 analitik~~ selesai: tabel `events`, tanpa cookie dan tanpa layanan luar (`src/server/analytics.js`, `/api/track`, halaman admin **Analitik**). Menghormati DNT/GPC; pengunjung unik memakai hash harian IP+UA.
+- ~~R4 error & backup~~ selesai: `instrumentation.js` (`onRequestError`), `/api/errors` untuk error browser, tabel `error_logs` dikelompokkan per sidik jari, WA ke admin untuk error baru (maks 6/jam), halaman **Log Error**. Backup harian lewat `.github/workflows/backup.yml` ke `/api/cron/backup` (bucket privat `backups`), halaman **Backup**, dan `scripts/restore-backup.mjs`.
+- ~~R5 aksesibilitas~~ selesai: axe-core WCAG 2.1 AA bersih di semua halaman publik, invoice, admin, portal, dan 115 tema undangan; tautan "Lewati ke konten", cincin fokus global, Esc dan perangkap Tab di dialog. Dijaga oleh `tests/a11y.spec.js`.
+- Teks "DP 30%" di Pricelist dan `ProcessSection.js` masih statis; ubah manual bila persen DP di Pengaturan diganti.
 
 ## 8. Jebakan yang pernah terjadi
 

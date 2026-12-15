@@ -12,7 +12,7 @@ const NAV = [
   { href: "/booking", label: "Booking" },
 ];
 
-const HIDDEN_ON = ["/demo", "/admin", "/invite-wedding", "/client-portal"];
+const HIDDEN_ON = ["/demo", "/admin", "/invite-wedding", "/client-portal", "/invoice"];
 
 export function isPublicChromeHidden(pathname) {
   if (HIDDEN_ON.some((p) => pathname.startsWith(p))) return true;
@@ -63,15 +63,16 @@ export default function Navbar() {
       }`}
     >
       <div className="mx-auto flex h-[60px] max-w-7xl items-center justify-between px-5 sm:px-8">
-        <Link href="/" className="flex items-center gap-3" aria-label="JD Music Entertainment, beranda">
+        <Link href="/" className="flex items-center gap-3">
           <span className="relative h-8 w-8 overflow-hidden rounded-md">
             <Image src="/logo-3d.png" alt="" fill sizes="32px" className="object-cover" />
           </span>
           <span className="flex flex-col leading-none">
-            <span className="font-serif text-[16px] font-semibold tracking-wide text-white">JD Music</span>
+            <span className="font-serif text-[16px] font-semibold tracking-wide text-white">JD Music</span>{" "}
             <span className="mt-1 text-[9.5px] font-medium uppercase tracking-[0.22em] text-slate-400">
               Entertainment
             </span>
+            <span className="sr-only"> – beranda</span>
           </span>
         </Link>
 

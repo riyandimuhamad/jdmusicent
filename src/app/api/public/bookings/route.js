@@ -7,6 +7,7 @@ import { db } from "@/server/db";
 import { handler, json, readJson, HttpError } from "@/server/http";
 import { after } from "next/server";
 import { bookingMessage, notifyAdmin } from "@/server/notify";
+import { trackServer } from "@/server/analytics";
 import { clientIp } from "@/server/rate-limit";
 import { isoDate, required, str, WA_REGEX } from "@/server/validate";
 
@@ -83,6 +84,7 @@ export const POST = handler(async (request) => {
     status: "Menunggu Konfirmasi",
   });
   // After the response, so a slow or failing WhatsApp gateway never delays the visitor.
+  after(() => trackServer("booking", "/booking"));
   after(() => notifyAdmin("booking.created", bookingMessage(row), { id: row.id, date: row.date, packageId: row.packageId }));
   return json({ id: row.id, totalPrice }, { status: 201 });
 });

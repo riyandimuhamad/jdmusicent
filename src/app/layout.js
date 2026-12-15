@@ -3,6 +3,8 @@ import "./globals.css";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
 import RevealObserver from "@/components/site/RevealObserver";
+import Analytics from "@/components/site/Analytics";
+import ErrorReporter from "@/components/site/ErrorReporter";
 import { SITE_URL } from "@/lib/site";
 
 const playfair = Playfair_Display({
@@ -98,11 +100,16 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <a href="#konten" className="jd-skip">
+          Lewati ke konten
+        </a>
         <div className="relative z-10 flex flex-col min-h-screen">
           <Navbar />
-          <main className="flex-grow">{children}</main>
+          <main id="konten" tabIndex={-1} className="flex-grow focus:outline-none">{children}</main>
           <Footer />
           <RevealObserver />
+          <Analytics />
+          <ErrorReporter />
         </div>
       </body>
     </html>

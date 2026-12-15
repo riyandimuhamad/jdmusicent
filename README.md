@@ -91,6 +91,31 @@ Opsional: `NOTIFY_WEBHOOK_URL` (dan `NOTIFY_WEBHOOK_SECRET` untuk tanda tangan H
 pengunjung menerima jawaban, jadi gerbang WhatsApp yang lambat atau mati tidak mengganggu pemesanan;
 kegagalannya dicatat di log server.
 
+## Pembayaran DP, analitik, log error, dan backup (Desember 2026)
+
+1. Di Supabase **SQL Editor**, jalankan
+   `supabase/migrations/20261217000000_payments_analytics_ops.sql`
+   (tabel `payments`, `events`, `error_logs`, dan bucket privat `backups`).
+2. **Pembayaran.** Buka admin, **Pengaturan**, lalu isi persen DP, tenggat, dan rekening bank.
+   Di detail booking ada panel pembayaran: catat transfer/tunai, lalu **Kirim invoice** ke
+   WhatsApp klien. Invoice (`/invoice/<id>?t=...`) bisa dicetak atau disimpan sebagai PDF.
+   - Opsional, bayar online: set `MIDTRANS_SERVER_KEY` (dan `MIDTRANS_IS_PRODUCTION=true`
+     untuk transaksi sungguhan), lalu di dashboard Midtrans isi *Payment Notification URL*
+     dengan `https://<domain>/api/payments/midtrans`. Coba dulu dengan kunci sandbox.
+3. **Analitik** (menu Analitik): kunjungan, pengunjung unik per hari, halaman, sumber,
+   perangkat, booking, dan RSVP per undangan. Tanpa cookie dan tanpa layanan luar.
+4. **Log Error** (superadmin): error server dan browser dikelompokkan otomatis. Error baru
+   juga dikirim ke WhatsApp admin bila notifikasi WA sudah disetel.
+5. **Backup otomatis harian** (02.17 WIB):
+   - Di hosting, set `CRON_SECRET` (minimal 16 karakter acak) dan, bila mau, `BACKUP_KEEP`.
+   - Di GitHub, **Settings → Secrets and variables → Actions**, tambahkan `SITE_URL`
+     (mis. `https://jdmusicent.com`) dan `CRON_SECRET` (nilai yang sama).
+   - Backup manual dan unduhan ada di menu **Backup** (superadmin).
+   - Memulihkan: unduh file `.json.gz`, lalu jalankan
+     `node scripts/restore-backup.mjs jd-backup-....json.gz` (pratinjau) dan tambahkan
+     `--apply` untuk benar-benar menulis ke database (butuh `SUPABASE_URL` dan
+     `SUPABASE_SERVICE_ROLE_KEY` di environment).
+
 ## Lagu latar dan konten halaman depan (Desember 2026)
 
 1. Di Supabase **SQL Editor**, jalankan
@@ -125,6 +150,7 @@ kegagalannya dicatat di log server.
 | `npm run build` | build production |
 | `npm start` | menjalankan hasil build |
 | `npm run lint` | ESLint |
+| `npx playwright test` | tes end-to-end dan aksesibilitas (axe, WCAG 2.1 AA) |
 
 ## Dokumen lain
 

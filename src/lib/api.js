@@ -37,6 +37,7 @@ export const api = {
   getSettings: () => call("GET", "/api/public/settings"),
   getBookingAvailability: () => call("GET", "/api/public/bookings"),
   addBooking: (booking) => call("POST", "/api/public/bookings", booking),
+  payInvoice: (id, t, kind) => call("POST", `/api/public/invoice/${enc(id)}/pay`, { t, kind }),
   orderInvitation: (order) => call("POST", "/api/public/invitation-orders", order),
   /** Returns null when the invitation does not exist or is not live. */
   getInvitation: (slug) =>
@@ -66,11 +67,22 @@ export const api = {
     getBookings: () => call("GET", "/api/admin/bookings"),
     updateBookingStatus: (id, status) => call("PATCH", `/api/admin/bookings/${enc(id)}`, { status }),
     deleteBooking: (id) => call("DELETE", `/api/admin/bookings/${enc(id)}`),
+    getPayments: (bookingId) => call("GET", `/api/admin/bookings/${enc(bookingId)}/payments`),
+    addPayment: (bookingId, p) => call("POST", `/api/admin/bookings/${enc(bookingId)}/payments`, p),
+    updatePayment: (id, status) => call("PATCH", `/api/admin/payments/${enc(id)}`, { status }),
+    deletePayment: (id) => call("DELETE", `/api/admin/payments/${enc(id)}`),
     uploadMusic: (file) => {
       const form = new FormData();
       form.append("file", file);
       return call("POST", "/api/admin/music", form);
     },
+    analytics: (days) => call("GET", `/api/admin/analytics?days=${enc(days)}`),
+    getErrors: () => call("GET", "/api/admin/errors"),
+    updateError: (id, patch) => call("PATCH", `/api/admin/errors/${enc(id)}`, patch),
+    clearResolvedErrors: () => call("DELETE", "/api/admin/errors"),
+    getBackups: () => call("GET", "/api/admin/backups"),
+    createBackup: () => call("POST", "/api/admin/backups"),
+    backupLink: (name) => call("GET", `/api/admin/backups/${enc(name)}`),
     notifyStatus: () => call("GET", "/api/admin/notify"),
     notifyTest: () => call("POST", "/api/admin/notify"),
     getSettings: () => call("GET", "/api/admin/settings"),

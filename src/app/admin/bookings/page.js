@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { formatIDR, cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { toast, confirmDialog } from "@/components/ui/feedback";
+import PaymentPanel from "@/components/admin/PaymentPanel";
 import { CalendarDays, Search, CheckCircle, XCircle, Clock, Eye, X, MapPin, Music, Phone, RefreshCw, Trash2 } from "lucide-react";
 
 export default function AdminBookingsPage() {
@@ -58,11 +59,21 @@ export default function AdminBookingsPage() {
     }
   };
 
+  // Esc closes the detail dialog, unless a confirm dialog on top of it is open.
+  useEffect(() => {
+    if (!selectedBooking) return;
+    const onKey = (e) => {
+      if (e.key === "Escape" && !document.querySelector('[role="dialog"] ~ [role="dialog"], form[role="dialog"]')) setSelectedBooking(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [selectedBooking]);
+
   const renderStatusBadge = (status) => {
     switch (status) {
       case "Dikonfirmasi":
         return (
-          <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold uppercase">
+          <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-green-100 text-green-800 text-xs font-bold uppercase">
             <CheckCircle className="w-3.5 h-3.5" />
             <span>Dikonfirmasi</span>
           </span>
@@ -136,7 +147,7 @@ export default function AdminBookingsPage() {
         </div>
         
         {loading ? (
-          <div className="p-12 text-center text-stone/80 animate-pulse">Memuat data...</div>
+          <div className="p-12 text-center text-stone animate-pulse">Memuat data...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -145,7 +156,7 @@ export default function AdminBookingsPage() {
                   <th className="px-6 py-4 font-bold border-b border-line">Pemesan</th>
                   <th className="px-6 py-4 font-bold border-b border-line">Acara & Lokasi</th>
                   <th className="px-6 py-4 font-bold border-b border-line">Paket & Add-on</th>
-                  <th className="px-6 py-4 font-bold border-b border-line">Total (Est)</th>
+                  <th className="px-6 py-4 font-bold border-b border-line">Total & Bayar</th>
                   <th className="px-6 py-4 font-bold border-b border-line">Status</th>
                   <th className="px-6 py-4 font-bold border-b border-line text-left">Aksi</th>
                 </tr>
@@ -156,7 +167,7 @@ export default function AdminBookingsPage() {
                     <td className="px-6 py-4">
                       <div className="font-bold text-ink text-sm">{booking.name}</div>
                       <div className="text-xs text-stone mt-0.5">{booking.whatsapp}</div>
-                      <div className="text-[10px] text-stone/80 mt-1">{new Date(booking.created_at).toLocaleString("id-ID")}</div>
+                      <div className="text-[10px] text-stone mt-1">{new Date(booking.created_at).toLocaleString("id-ID")}</div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-sm font-semibold text-ink/80">{booking.date}</div>
@@ -170,6 +181,21 @@ export default function AdminBookingsPage() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-sm font-bold text-ink">{formatIDR(booking.totalPrice)}</div>
+                      {booking.payment && (
+                        <div
+                          className={cn(
+                            "mt-1 inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
+                            {
+                              belum: "bg-sand/60 text-ink/80",
+                              sebagian: "bg-amber-100 text-amber-900",
+                              dp: "bg-sky-100 text-sky-900",
+                              lunas: "bg-emerald-100 text-emerald-900",
+                            }[booking.payment.state]
+                          )}
+                        >
+                          {{ belum: "Belum bayar", sebagian: "Sebagian", dp: "DP masuk", lunas: "Lunas" }[booking.payment.state]}
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4">
                       {renderStatusBadge(booking.status)}
@@ -221,15 +247,16 @@ export default function AdminBookingsPage() {
       {/* Modal Detail */}
       {selectedBooking && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/70 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white border border-line rounded-3xl p-8 max-w-lg w-full shadow-2xl relative animate-in zoom-in-95 duration-300">
+          <div role="dialog" aria-modal="true" aria-labelledby="booking-detail-title" className="bg-white border border-line rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative animate-in zoom-in-95 duration-300">
             <button 
               onClick={() => setSelectedBooking(null)}
               className="absolute top-6 right-6 text-stone hover:text-ink transition-colors"
+              aria-label="Tutup detail pesanan"
             >
               <X className="w-6 h-6" />
             </button>
             
-            <h2 className="text-2xl font-serif font-medium text-ink mb-6 pr-8">Detail Pesanan</h2>
+            <h2 id="booking-detail-title" className="text-2xl font-serif font-medium text-ink mb-6 pr-8">Detail Pesanan</h2>
             
             <div className="space-y-6">
               {/* Pemesan */}
@@ -266,6 +293,8 @@ export default function AdminBookingsPage() {
                   )}
                 </div>
               </div>
+
+              <PaymentPanel booking={selectedBooking} onChanged={loadBookings} />
 
               {/* Catatan Tambahan */}
               <div className="bg-white p-4 rounded-2xl border border-line">

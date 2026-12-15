@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { INVITATION_PACKAGES } from "@/data/invitation-packages";
 import LIVE_PACKAGES from "@/data/live-music-packages.json";
 import NotifyCard from "@/components/admin/NotifyCard";
+import PaymentSettingsCard from "@/components/admin/PaymentSettingsCard";
 
 /** Always the three invitation packages, filled with the defaults when nothing is saved yet. Old keys (per theme) are dropped. */
 function withPackagePrices(data) {
@@ -106,7 +107,7 @@ export default function AdminSettingsPage() {
     setSettings(next);
 
     try {
-      await api.admin.updateSettings(next);
+      await api.admin.updateSettings({ liveMusic: next.liveMusic, invitations: next.invitations });
     } catch (e) {
       setSaving(false);
       toast.error(e.message);
@@ -127,18 +128,19 @@ export default function AdminSettingsPage() {
   };
 
   if (loading || !settings) {
-    return <div className="p-12 text-center text-stone/80 animate-pulse">Memuat pengaturan...</div>;
+    return <div className="p-12 text-center text-stone animate-pulse">Memuat pengaturan...</div>;
   }
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 w-full max-w-7xl">
       <div className="mb-8">
         <h1 className="text-3xl font-serif font-medium text-ink tracking-tight">Pengaturan</h1>
-        <p className="text-stone mt-1 text-sm">Notifikasi admin, serta harga dasar dan diskon paket live music dan undangan digital.</p>
+        <p className="text-stone mt-1 text-sm">Notifikasi admin, pembayaran, serta harga dan diskon paket live music dan undangan digital.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-8">
         <NotifyCard />
+        <PaymentSettingsCard />
 
         {/* Live Music Settings */}
         <div className="bg-white rounded-3xl border border-line shadow-sm overflow-hidden">
@@ -154,7 +156,7 @@ export default function AdminSettingsPage() {
             </div>
             <div className="flex items-center space-x-3">
               {messageLiveMusic && (
-                <div className="text-green-700 font-medium text-xs flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/20">
+                <div className="text-green-800 font-medium text-xs flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/20">
                   <CheckCircle className="w-3.5 h-3.5" />
                   <span>{messageLiveMusic}</span>
                 </div>
@@ -273,7 +275,7 @@ export default function AdminSettingsPage() {
             </div>
             <div className="flex items-center space-x-3">
               {messageInvitations && (
-                <div className="text-green-700 font-medium text-xs flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/20">
+                <div className="text-green-800 font-medium text-xs flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/20">
                   <CheckCircle className="w-3.5 h-3.5" />
                   <span>{messageInvitations}</span>
                 </div>

@@ -5,6 +5,7 @@ import { handler, json, readJson, HttpError } from "@/server/http";
 import { after } from "next/server";
 import themesData from "@/data/themes.json";
 import { notifyAdmin, orderMessage } from "@/server/notify";
+import { trackServer } from "@/server/analytics";
 import { clientIp } from "@/server/rate-limit";
 import { slugify } from "@/server/validate";
 
@@ -30,6 +31,7 @@ export const POST = handler(async (request) => {
   // New orders stay inactive until the team has checked the data.
   await db().insertClient({ ...fields, id, status: "Nonaktif", pin: newPin() });
   const themeName = themesData.find((t) => t.id === fields.themeId)?.name;
+  after(() => trackServer("order", "/undangan/booking"));
   after(() => notifyAdmin("order.created", orderMessage({ ...fields, id }, themeName), { id, themeId: fields.themeId, tier: fields.tier }));
   return json({ id }, { status: 201 });
 });

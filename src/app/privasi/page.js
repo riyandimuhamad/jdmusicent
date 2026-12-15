@@ -23,6 +23,9 @@ const SECTIONS = [
       "Pemesan paket live music: nama lengkap, nomor WhatsApp, tanggal acara, nama dan alamat venue, pilihan paket, serta catatan kebutuhan acara.",
       "Pasangan pengantin (undangan digital & portal klien): nama lengkap dan nama panggilan mempelai, nama orang tua, jadwal dan lokasi akad/pemberkatan serta resepsi, foto mempelai dan galeri acara, referensi musik latar, serta nomor rekening atau alamat pengiriman hadiah (amplop digital) apabila pasangan memilih menampilkannya.",
       "Tamu undangan: nama yang ditulis saat mengisi konfirmasi kehadiran (RSVP) dan isi ucapan/doa pada halaman undangan.",
+      "Pembayaran: nominal, tanggal, cara bayar, dan status setiap pembayaran DP atau pelunasan. Bila Anda membayar online, prosesnya ditangani Midtrans (penyedia pembayaran berizin Bank Indonesia); kami tidak menerima atau menyimpan nomor kartu maupun data rekening Anda.",
+      "Statistik kunjungan: halaman yang dibuka, situs asal, dan jenis perangkat (ponsel, tablet, atau komputer). Kami tidak memakai cookie pelacak atau layanan analitik pihak ketiga. Untuk menghitung pengunjung unik, alamat IP dan jenis browser diubah menjadi kode acak yang berganti setiap hari, lalu dibuang; alamat IP tidak disimpan. Bila browser Anda mengirim sinyal Do Not Track atau Global Privacy Control, kunjungan tidak dicatat sama sekali.",
+      "Catatan error teknis: pesan kesalahan, halaman tempat error terjadi (tanpa parameter tautan), dan waktunya, agar gangguan bisa segera diperbaiki.",
     ],
   },
   {
@@ -48,6 +51,7 @@ const SECTIONS = [
   {
     title: "5. Masa simpan dan penghapusan data",
     body: [
+      "Statistik kunjungan dihapus otomatis setelah sekitar 13 bulan. Database dicadangkan otomatis setiap hari ke penyimpanan privat dan hanya cadangan terbaru yang disimpan.",
       "Data undangan digital disimpan selama masa tayang yang disepakati dengan pasangan pengantin agar tautan, galeri, dan rekap ucapan tetap dapat diakses.",
       "Setelah acara selesai, pasangan pengantin dapat meminta pengunduhan rekap daftar tamu (CSV), penonaktifan tautan undangan, atau penghapusan permanen seluruh data mempelai, foto galeri, informasi rekening amplop digital, dan ucapan tamu dari sistem kami.",
     ],
