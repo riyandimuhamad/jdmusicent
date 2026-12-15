@@ -1,7 +1,7 @@
 # Serah terima pekerjaan
 
 Untuk agent (dan developer) yang melanjutkan proyek ini di komputer lokal.
-Baca file ini sampai habis sebelum mengubah apa pun. Setelah itu baca `AUDIT.md`
+Baca file ini sampai habis sebelum mengubah apa pun. Setelah itu baca `docs/AUDIT.md`
 (daftar masalah dan statusnya) dan `README.md` (cara menjalankan dan deploy).
 
 Terakhir diperbarui: 14 Desember 2026.
@@ -50,42 +50,59 @@ Terakhir diperbarui: 14 Desember 2026.
 ## 3. Peta kode
 
 ```
+docs/                  semua dokumen proyek (README, AGENTS.md, CLAUDE.md tetap di akar)
+  HANDOFF.md           file ini
+  AUDIT.md             audit teknis dan status perbaikannya
+  RENCANA-PAKET.md     keputusan sistem paket undangan
+  TEMA-UNDANGAN.md     daftar 115 tema dan sumber budayanya
+  PRD.md               kebutuhan produk awal
 src/
   app/
     page.js, pricelist/, booking/          situs publik (live band)
-    undangan/                              katalog tema, pemesanan undangan, undangan klien
-    demo/[themeId]/                        pratinjau tiap tema dengan data contoh
+    undangan/                              katalog tema dan pemesanan undangan
+    undangan/[clientSlug]/                 redirect permanen ke /invite-wedding/[clientSlug]
+    demo/[themeId]/                        pratinjau tiap tema dengan data contoh (?paket=)
     invite-wedding/[clientSlug]/           undangan klien (rute utama yang dibagikan)
-    invite-wedding-[clientSlug]/           folder bernama literal (bukan rute dinamis); rute duplikat, lihat AUDIT S2
-    undangan/[clientSlug]/                 rute duplikat lain untuk undangan klien
     client-portal/[clientSlug]/            portal pasangan (PIN)
+    privasi/                               kebijakan privasi
     admin/                                 panel admin (dashboard, pesanan, klien, tamu, broadcast, harga, admin)
     api/                                   SEMUA akses data (lihat bagian 4)
   components/
-    site/        ui.js, form.js, ThemePicker.js   komponen dasar situs publik (desain baru)
+    site/        Navbar, Footer, ui.js, form.js     kerangka dan komponen dasar situs publik
     landing/     bagian-bagian halaman depan
-    invitations/ InvitationTheme.js (template undangan), motifs.js (63 emblem, 47 tile SVG),
-                 InvitationCover.js, ThemeThumbnail.js
-    admin/       sidebar dan wrapper admin (masih desain lama, AUDIT S1)
+    live-music/  PackageCard, DetailsModal          kartu dan detail paket live band
+    invitations/ InvitationTheme.js (template undangan), InvitationCover.js (sampul per paket),
+                 motifs.js (emblem dan tile SVG), ThemeThumbnail.js, invitation-data.js,
+                 PackagePicker.js, ThemePicker.js (pemilih di form pesanan)
+    admin/       AdminSidebar, AdminContentWrapper, AuthContext (sesi admin), SidebarContext
   data/
-    themes.json        katalog 115 tema (nama, kategori, harga, warna)
-    theme-designs.js   cara tiap tema tampil: palet, font, motif, pola, sudut, bingkai, teks per agama
-    packages.json      paket live band
+    themes.json                 katalog 115 tema
+    theme-designs.js            cara tiap tema tampil: palet, font, motif, pola, teks per agama
+    invitation-packages.js      paket undangan Premium/Eksklusif/Luxury (SUMBER TUNGGAL)
+    live-music-packages.json    paket live band
   lib/
     api.js             klien fetch untuk browser, SATU-SATUNYA jalan browser ke data
-    AuthContext.js     sesi admin (tanya /api/auth/me; tidak pakai localStorage)
     auth-token.js      tanda tangan dan verifikasi JWT (jose), nama dan opsi cookie
+    pricing/
+      invitation.js    harga paket undangan (+ override admin, harga bundling)
+      live-music.js    harga paket live band (+ override admin), usePublicSettings
+    site.js, utils.js
   server/              HANYA dipakai di server (import "server-only")
     db.js              backend Supabase (service role) atau database memori untuk dev
     http.js            handler(): cek Origin, no-store, pemetaan error; HttpError; readJson
     guards.js          requireAdmin({superadmin}), requirePortal, hasPortalSession, limitOrThrow
     validate.js        str, isoDate, httpUrl, imageSrc, slugify, daftar status dan peran
-    clients.js         cleanClientFields, mergeClient, publicInvitation (tanpa PIN), portalClient
+    clients.js         pembersih input, applyPackageLimits, masa aktif, publicInvitation (tanpa PIN)
+    moderation.js      filter kata kasar dan spam ucapan
     password.js        hash scrypt dan verifikasi (password teks lama di-upgrade saat login)
     rate-limit.js      rate limit di memori
   proxy.js             (pengganti middleware.js di Next 16) melindungi /admin
-supabase/migrations/   SQL kunci database (RLS)
-scripts/security-smoke.sh   36 uji keamanan otomatis
+public/audio/          lagu demo orisinal
+supabase/migrations/   skema, kunci RLS, dan migrasi paket
+scripts/
+  security-smoke.sh    uji keamanan otomatis
+  music/               generator lagu demo
+tests/                 tes Playwright (booking, paket)
 ```
 
 ## 4. Arsitektur keamanan (jangan dilanggar)

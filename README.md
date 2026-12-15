@@ -98,6 +98,10 @@ batasnya berlaku per instance; untuk perlindungan penuh pindahkan ke Redis/Upsta
 
 ## Dokumen lain
 
-- `AUDIT.md`: hasil audit dan status perbaikannya
-- `TEMA-UNDANGAN.md`: daftar tema undangan dan sumber budayanya
-- `PRD_JD_Music_Entertainment.md`: kebutuhan produk
+Semua dokumen ada di folder `docs/`:
+
+- `docs/HANDOFF.md`: serah terima, peta kode, dan aturan kerja
+- `docs/AUDIT.md`: hasil audit dan status perbaikannya
+- `docs/RENCANA-PAKET.md`: keputusan sistem paket undangan
+- `docs/TEMA-UNDANGAN.md`: daftar tema undangan dan sumber budayanya
+- `docs/PRD.md`: kebutuhan produk

@@ -1,6 +1,6 @@
-import packagesData from "@/data/packages.json";
+import packagesData from "@/data/live-music-packages.json";
 import themesData from "@/data/themes.json";
-import { bundledInvitationPrice } from "@/lib/invitation-pricing";
+import { bundledInvitationPrice } from "@/lib/pricing/invitation";
 import { getPackage, isPackageId } from "@/data/invitation-packages";
 import { limitOrThrow } from "@/server/guards";
 import { db } from "@/server/db";

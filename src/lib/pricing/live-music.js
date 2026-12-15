@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import packagesData from "@/data/packages.json";
+import packagesData from "@/data/live-music-packages.json";
 import { api } from "@/lib/api";
 
 /** Merge harga dinamis (settings.liveMusic) ke data paket statis. */

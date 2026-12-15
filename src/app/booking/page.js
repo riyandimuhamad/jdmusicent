@@ -5,16 +5,16 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import themesData from "@/data/themes.json";
-import packagesData from "@/data/packages.json";
-import { usePackages } from "@/lib/package-pricing";
-import { bundledInvitationPrice, listPrice } from "@/lib/invitation-pricing";
+import packagesData from "@/data/live-music-packages.json";
+import { usePackages } from "@/lib/pricing/live-music";
+import { bundledInvitationPrice, listPrice } from "@/lib/pricing/invitation";
 import { getPackage, isPackageId } from "@/data/invitation-packages";
-import PackagePicker from "@/components/site/PackagePicker";
+import PackagePicker from "@/components/invitations/PackagePicker";
 import { api } from "@/lib/api";
 import { formatIDR } from "@/lib/utils";
 import { titleCase } from "@/components/landing/PackagesSection";
 import { Container, PageHeader } from "@/components/site/ui";
-import ThemePicker from "@/components/site/ThemePicker";
+import ThemePicker from "@/components/invitations/ThemePicker";
 import { allThemeFontsHref } from "@/components/invitations/ThemeThumbnail";
 import {
   ADMIN_WA,

@@ -31,7 +31,7 @@ Saat ini tingkat Premium, Eksklusif, dan Luxury hanya berbeda di **animasi sampu
 
 Isi undangannya sama persis. Selain itu, tingkat ikut **terkunci pada tema**: tingkat
 diturunkan dari `coverStyle` di `theme-designs.js`. Harga tiap tingkat diatur di
-`src/lib/invitation-pricing.js`. Akibatnya, pasangan yang suka tema tertentu tidak bisa
+`src/lib/invitation-pricing.js` (sekarang `src/lib/pricing/invitation.js`). Akibatnya, pasangan yang suka tema tertentu tidak bisa
 memilih paket lain.
 
 ## Keputusan yang sudah disepakati

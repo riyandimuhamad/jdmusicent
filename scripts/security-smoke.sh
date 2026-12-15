@@ -20,7 +20,7 @@ check() { # label expected actual
 code() { curl -s -o /dev/null -w "%{http_code}" "$@"; }
 jsonget() { node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const v=JSON.parse(d);console.log(eval("v"+process.argv[1]))})' "$1"; }
 THEME=$(node -p "require('$ROOT/src/data/themes.json')[0].id")
-PKG=$(node -p "require('$ROOT/src/data/packages.json')[0].id")
+PKG=$(node -p "require('$ROOT/src/data/live-music-packages.json')[0].id")
 
 echo "Admin"
 check "endpoint lama login-cookie" 404 "$(code -X POST "${O[@]}" "${J[@]}" -d '{}' $B/api/auth/login-cookie)"
@@ -43,7 +43,7 @@ check "hapus akun sendiri" 400 "$(code -b $TMP/sa -X DELETE "${O[@]}" $B/api/adm
 echo "Publik"
 BOOK_RES=$(curl -s -X POST "${O[@]}" "${J[@]}" -d "{\"name\":\"Budi\",\"whatsapp\":\"081234567890\",\"date\":\"2030-05-01\",\"venue\":\"Gedung\",\"packageId\":\"$PKG\",\"totalPrice\":1}" $B/api/public/bookings)
 BOOK_ID=$(echo "$BOOK_RES" | jsonget .id)
-PKG_PRICE=$(node -p "require('$ROOT/src/data/packages.json')[0].price")
+PKG_PRICE=$(node -p "require('$ROOT/src/data/live-music-packages.json')[0].price")
 check "booking live band (harga dihitung server)" "$PKG_PRICE" "$(echo "$BOOK_RES" | jsonget .totalPrice)"
 check "kalender publik tanpa data pribadi" 0 "$(curl -s $B/api/public/bookings | grep -c '081234567890')"
 check "konfirmasi booking oleh admin" 200 "$(code -b $TMP/ad -X PATCH "${O[@]}" "${J[@]}" -d '{"status":"Dikonfirmasi"}' $B/api/admin/bookings/$BOOK_ID)"

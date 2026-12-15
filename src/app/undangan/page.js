@@ -7,12 +7,12 @@ import { X, ExternalLink } from "lucide-react";
 import themesData from "@/data/themes.json";
 import { getThemeDesign } from "@/data/theme-designs";
 import { getPackage, INVITATION_PACKAGES } from "@/data/invitation-packages";
-import { PackageComparison } from "@/components/site/PackagePicker";
+import { PackageComparison } from "@/components/invitations/PackagePicker";
 import ThemeThumbnail, { allThemeFontsHref } from "@/components/invitations/ThemeThumbnail";
 import { api } from "@/lib/api";
 import { formatIDR, cn } from "@/lib/utils";
 import { PageHeader } from "@/components/site/ui";
-import { standalonePrice, listPrice, startingPrice } from "@/lib/invitation-pricing";
+import { standalonePrice, listPrice, startingPrice } from "@/lib/pricing/invitation";
 
 const CATEGORIES = [
   ["Semua", "Semua tema"],

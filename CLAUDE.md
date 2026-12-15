@@ -1,4 +1,4 @@
 @AGENTS.md
-@HANDOFF.md
+@docs/HANDOFF.md
 
-Rencana paket undangan sudah dieksekusi; keputusannya ada di RENCANA-PAKET.md.
+Rencana paket undangan sudah dieksekusi; keputusannya ada di docs/RENCANA-PAKET.md.

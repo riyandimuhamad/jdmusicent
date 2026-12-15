@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePackages } from "@/lib/package-pricing";
+import { usePackages } from "@/lib/pricing/live-music";
 import { formatIDR } from "@/lib/utils";
 import { Container, Eyebrow } from "@/components/site/ui";
 

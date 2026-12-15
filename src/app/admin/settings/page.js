@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Settings, Save, AlertTriangle, Music, Globe, CheckCircle } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatIDR, cn } from "@/lib/utils";
-import { useAuth } from "@/lib/AuthContext";
+import { useAuth } from "@/components/admin/AuthContext";
 import { useRouter } from "next/navigation";
 import { INVITATION_PACKAGES } from "@/data/invitation-packages";
 

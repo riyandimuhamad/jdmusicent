@@ -1,8 +1,8 @@
 import React from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminContentWrapper from "@/components/admin/AdminContentWrapper";
-import { AuthProvider } from "@/lib/AuthContext";
-import { SidebarProvider } from "@/lib/SidebarContext";
+import { AuthProvider } from "@/components/admin/AuthContext";
+import { SidebarProvider } from "@/components/admin/SidebarContext";
 
 export const metadata = {
   title: "Admin Dashboard",

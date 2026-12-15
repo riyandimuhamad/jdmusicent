@@ -1,7 +1,7 @@
 import { Playfair_Display, Poppins } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/common/Navbar";
-import Footer from "@/components/common/Footer";
+import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
 import { SITE_URL } from "@/lib/site";
 
 const playfair = Playfair_Display({

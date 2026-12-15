@@ -2,12 +2,12 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import PackageCard from "@/components/pricelist/PackageCard";
-import DetailsModal from "@/components/pricelist/DetailsModal";
+import PackageCard from "@/components/live-music/PackageCard";
+import DetailsModal from "@/components/live-music/DetailsModal";
 import Link from "next/link";
-import { applyPackagePrices, usePublicSettings } from "@/lib/package-pricing";
+import { applyPackagePrices, usePublicSettings } from "@/lib/pricing/live-music";
 import { INVITATION_PACKAGES } from "@/data/invitation-packages";
-import { addonPrice, listPrice, standalonePrice } from "@/lib/invitation-pricing";
+import { addonPrice, listPrice, standalonePrice } from "@/lib/pricing/invitation";
 import { formatIDR } from "@/lib/utils";
 import { titleCase } from "@/components/landing/PackagesSection";
 import { Container, Eyebrow, PageHeader } from "@/components/site/ui";

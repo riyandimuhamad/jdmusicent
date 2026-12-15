@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Users, Send, Globe, LogOut, CalendarDays, X, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/lib/AuthContext";
-import { useSidebar } from "@/lib/SidebarContext";
+import { useAuth } from "@/components/admin/AuthContext";
+import { useSidebar } from "@/components/admin/SidebarContext";
 
 export default function AdminSidebar() {
   const pathname = usePathname();

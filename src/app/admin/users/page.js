@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useAuth } from "@/lib/AuthContext";
+import { useAuth } from "@/components/admin/AuthContext";
 import { api } from "@/lib/api";
 import { Users, Plus, ShieldAlert, Edit2, Trash2, CheckCircle, X } from "lucide-react";
 

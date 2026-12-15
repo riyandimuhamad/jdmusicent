@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useAuth } from "@/lib/AuthContext";
+import { useAuth } from "@/components/admin/AuthContext";
 import { LogIn, User, Lock, AlertCircle } from "lucide-react";
 
 export default function AdminLoginPage() {

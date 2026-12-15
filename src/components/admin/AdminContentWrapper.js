@@ -4,8 +4,8 @@ import React, { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Bell, Menu } from "lucide-react";
-import { useAuth } from "@/lib/AuthContext";
-import { useSidebar } from "@/lib/SidebarContext";
+import { useAuth } from "@/components/admin/AuthContext";
+import { useSidebar } from "@/components/admin/SidebarContext";
 import { api } from "@/lib/api";
 
 export default function AdminContentWrapper({ children }) {
