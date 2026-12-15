@@ -19,6 +19,8 @@ import {
   Image as ImageIcon,
   MapPin,
   MessageSquare,
+  Radio,
+  Heart,
   Music2,
   Users,
   VolumeX,
@@ -29,12 +31,12 @@ import {
 import themesData from "@/data/themes.json";
 import {
   getThemeDesign,
-  themeTier,
   fontHref,
   FAITH_COPY,
   REGIONAL_FAREWELL,
 } from "@/data/theme-designs";
 import { api } from "@/lib/api";
+import { clientPackageId, getPackage, isPackageId } from "@/data/invitation-packages";
 import { Emblem, Corner, Divider, patternImage } from "./motifs";
 import InvitationCover from "./InvitationCover";
 import {
@@ -269,14 +271,24 @@ export default function InvitationTheme({ injectedClientData }) {
   const themeId = injectedClientData?.themeId || params.themeId;
   const theme = themesData.find((t) => t.id === themeId) || themesData[0];
   const design = getThemeDesign(theme.id);
-  const tier = themeTier(theme);
-  const coverVariant =
-    tier === "Luxury" ? "envelope" : tier === "Eksklusif" ? "gate" : "card";
+  // The package decides the cover and the extras. Demos take it from ?paket= (default Luxury, the full set).
+  const demoPackage = search.get("paket");
+  const pkg = getPackage(
+    injectedClientData
+      ? clientPackageId(injectedClientData, themesData)
+      : isPackageId(demoPackage)
+        ? demoPackage
+        : "luxury",
+  );
+  const coverVariant = pkg.cover;
 
   const faith = FAITH_COPY[injectedClientData?.religion]
     ? injectedClientData.religion
     : design.faith;
-  const data = buildInvitation(injectedClientData || null, faith);
+  const data = buildInvitation(injectedClientData || null, faith, pkg);
+  // Eksklusif+ can send a guest a link for one session only (?sesi=akad or ?sesi=resepsi).
+  const rawSession = search.get("sesi");
+  const session = data.sessions && (rawSession === "akad" || rawSession === "resepsi") ? rawSession : null;
   const copy = FAITH_COPY[faith];
   const quote = data.quote || copy.quote;
   const farewell = REGIONAL_FAREWELL[theme.id] || copy.farewell;
@@ -390,9 +402,11 @@ export default function InvitationTheme({ injectedClientData }) {
             <Opening design={design} copy={copy} quote={quote} faith={faith} />
             <Couple design={design} data={data} />
             <Countdown design={design} data={data} />
-            <Events design={design} data={data} copy={copy} />
+            {data.story.length > 0 && <Story design={design} data={data} />}
+            <Events design={design} data={data} copy={copy} session={session} />
+            {data.video && <Video design={design} data={data} />}
             {data.gallery.length > 0 && <Gallery design={design} data={data} />}
-            {data.gifts.length > 0 && <Gifts design={design} data={data} />}
+            {(data.gifts.length > 0 || data.qris || data.giftAddress) && <Gifts design={design} data={data} />}
             <Wishes
               design={design}
               clientId={clientId}
@@ -410,7 +424,7 @@ export default function InvitationTheme({ injectedClientData }) {
           {opened && (
             <BottomNav
               hasGallery={data.gallery.length > 0}
-              hasGift={data.gifts.length > 0}
+              hasGift={data.gifts.length > 0 || Boolean(data.qris || data.giftAddress)}
             />
           )}
           {opened && hasMusic && (
@@ -713,7 +727,7 @@ function EventCard({ title, ev, design }) {
   );
 }
 
-function Events({ design, data, copy }) {
+function Events({ design, data, copy, session }) {
   return (
     <section id="acara" className="relative overflow-hidden px-6 py-20">
       <div className="absolute inset-0 pattern-layer opacity-60" />
@@ -724,10 +738,72 @@ function Events({ design, data, copy }) {
           design={design}
         />
         <div className="space-y-6">
-          <EventCard title={copy.ceremony} ev={data.akad} design={design} />
-          <EventCard title="Resepsi" ev={data.resepsi} design={design} />
+          {session !== "resepsi" && <EventCard title={copy.ceremony} ev={data.akad} design={design} />}
+          {session !== "akad" && <EventCard title="Resepsi" ev={data.resepsi} design={design} />}
         </div>
+        {data.livestream && (
+          <motion.div {...reveal} className="mt-8 text-center">
+            <p className="mx-auto mb-4 max-w-[300px] text-sm leading-relaxed t-muted">
+              Bagi keluarga dan sahabat yang berhalangan hadir, acara dapat disaksikan secara daring.
+            </p>
+            <a
+              href={data.livestream.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-6 text-xs font-semibold uppercase tracking-[0.15em] t-on-accent"
+            >
+              <Radio className="h-4 w-4" /> {data.livestream.label}
+            </a>
+          </motion.div>
+        )}
       </div>
+    </section>
+  );
+}
+
+function Story({ design, data }) {
+  return (
+    <section id="kisah" className="relative overflow-hidden px-6 py-20">
+      <div className="relative">
+        <SectionTitle eyebrow="Perjalanan Kami" title="Kisah Cinta" design={design} />
+        <ol className="relative mx-auto max-w-[360px] border-l border-accent-soft pl-7">
+          {data.story.map((item, i) => (
+            <motion.li key={i} {...reveal} className="relative pb-9 last:pb-0">
+              <span className="absolute -left-[37px] top-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-accent-soft bg-page">
+                <Heart className="h-2.5 w-2.5 t-accent" fill="currentColor" />
+              </span>
+              {item.date && (
+                <p className="text-[11px] font-semibold uppercase tracking-[0.25em] t-accent">{item.date}</p>
+              )}
+              {item.title && <h3 className="mt-1 font-heading text-xl t-ink">{item.title}</h3>}
+              {item.text && <p className="mt-2 text-sm leading-relaxed t-muted">{item.text}</p>}
+            </motion.li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Video({ design, data }) {
+  return (
+    <section id="video" className="relative overflow-hidden px-6 py-16">
+      <SectionTitle eyebrow="Momen Kami" title="Video Prewedding" design={design} />
+      <motion.div
+        {...reveal}
+        className="overflow-hidden rounded-[22px] border border-accent-faint bg-surface shadow-[0_18px_40px_-28px_rgba(0,0,0,0.4)]"
+      >
+        <div className="relative aspect-video">
+          <iframe
+            src={data.video}
+            title={`Video prewedding ${data.groomNick} & ${data.brideNick}`}
+            loading="lazy"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="absolute inset-0 h-full w-full border-0"
+          />
+        </div>
+      </motion.div>
     </section>
   );
 }
@@ -922,6 +998,22 @@ function Gifts({ design, data }) {
               </button>
             </motion.div>
           ))}
+          {data.qris && (
+            <motion.div
+              {...reveal}
+              className="rounded-[22px] border border-accent-faint bg-surface p-6 text-center"
+            >
+              <p className="font-heading text-xl t-accent">QRIS</p>
+              <p className="mt-1 text-xs t-muted">Pindai dengan aplikasi bank atau dompet digital</p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={data.qris}
+                alt="Kode QRIS amplop digital"
+                loading="lazy"
+                className="mx-auto mt-4 w-full max-w-[220px] rounded-lg bg-white p-2"
+              />
+            </motion.div>
+          )}
           {data.giftAddress && (
             <motion.div
               {...reveal}

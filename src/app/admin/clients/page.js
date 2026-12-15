@@ -5,6 +5,7 @@ import { Plus, Globe, Link as LinkIcon, Search, Copy, CheckCircle, RefreshCw } f
 import { api } from "@/lib/api";
 import themesData from "@/data/themes.json";
 import { cn } from "@/lib/utils";
+import { clientPackageId, getPackage, INVITATION_PACKAGES } from "@/data/invitation-packages";
 
 export default function AdminClientsPage() {
   const [clients, setClients] = useState([]);
@@ -20,6 +21,7 @@ export default function AdminClientsPage() {
     groom: "", bride: "", short: "", 
     parentsGroom: "", parentsBride: "",
     themeId: themesData[0].id,
+    tier: "premium",
     eventDateISO: "", // Store the actual YYYY-MM-DD
     akadDate: "", akadTime: "",
     resepsiDate: "", resepsiTime: "", resepsiVenue: "", resepsiAddress: "",
@@ -60,6 +62,31 @@ export default function AdminClientsPage() {
     navigator.clipboard.writeText(pin);
     setCopiedPinId(slug);
     setTimeout(() => setCopiedPinId(null), 2000);
+  };
+
+  const handleTierChange = async (slug, tier) => {
+    const pkg = getPackage(tier);
+    if (!window.confirm(`Ubah paket klien ini menjadi ${pkg.name}? Foto, rekening, dan fitur di luar paket akan dipangkas.`)) return;
+    try {
+      await api.admin.updateClient(slug, { tier });
+    } catch (e) {
+      alert(e.message);
+    }
+    await loadClients();
+  };
+
+  const handleActiveUntil = async (client) => {
+    const value = window.prompt(
+      "Tayang sampai tanggal (YYYY-MM-DD). Kosongkan untuk tanpa batas.",
+      client.activeUntil || ""
+    );
+    if (value === null) return;
+    try {
+      await api.admin.updateClient(client.id, { activeUntil: value.trim() });
+    } catch (e) {
+      alert(e.message);
+    }
+    await loadClients();
   };
 
   const handleStatusChange = async (slug, newStatus) => {
@@ -163,6 +190,7 @@ export default function AdminClientsPage() {
       parentsGroom: formData.parentsGroom,
       parentsBride: formData.parentsBride,
       themeId: formData.themeId,
+      tier: formData.tier,
       eventDateISO: formData.akadDate || formData.resepsiDate || new Date().toISOString().split('T')[0],
       dateStr: formData.akadDate || formData.resepsiDate 
         ? new Date(formData.akadDate || formData.resepsiDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()
@@ -195,7 +223,7 @@ export default function AdminClientsPage() {
     // Reset
     setFormData({
       groom: "", bride: "", short: "", parentsGroom: "", parentsBride: "",
-      themeId: themesData[0].id, akadDate: "", akadTime: "",
+      themeId: themesData[0].id, tier: "premium", akadDate: "", akadTime: "",
       resepsiDate: "", resepsiTime: "", resepsiVenue: "", resepsiAddress: "",
       bgmTitle: "", bgmUrl: "", bgmStart: "", bank: "", account: "", accountName: "",
       galleryItems: [{ type: 'url', src: '' }]
@@ -251,7 +279,13 @@ export default function AdminClientsPage() {
                   <div>
                     <label className="block text-xs font-bold text-slate-400 mb-1">Tema Desain</label>
                     <select name="themeId" value={formData.themeId} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white">
-                      {themesData.map(t => <option key={t.id} value={t.id}>{t.id}</option>)}
+                      {themesData.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-400 mb-1">Paket</label>
+                    <select name="tier" value={formData.tier} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white">
+                      {INVITATION_PACKAGES.map(p => <option key={p.id} value={p.id}>{p.name} · {p.limits.photos} foto · {p.activeMonths} bln</option>)}
                     </select>
                   </div>
                 </div>
@@ -438,6 +472,7 @@ export default function AdminClientsPage() {
                 <tr className="bg-white/5 text-slate-300 text-xs uppercase tracking-wider">
                   <th className="px-6 py-4 font-bold border-b border-white/10">ID / Slug</th>
                   <th className="px-6 py-4 font-bold border-b border-white/10">Nama Mempelai</th>
+                  <th className="px-6 py-4 font-bold border-b border-white/10">Paket & Masa Aktif</th>
                   <th className="px-6 py-4 font-bold border-b border-white/10">PIN Portal</th>
                   <th className="px-6 py-4 font-bold border-b border-white/10">Status</th>
                   <th className="px-6 py-4 font-bold border-b border-white/10 text-left">Aksi</th>
@@ -452,6 +487,27 @@ export default function AdminClientsPage() {
                     <td className="px-6 py-4">
                       <div className="font-bold text-white text-sm">{client.short}</div>
                       <div className="text-xs text-slate-400">{client.dateStr}</div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <select
+                        value={clientPackageId(client, themesData)}
+                        onChange={(e) => handleTierChange(client.id, e.target.value)}
+                        className="px-2 py-1.5 border border-white/10 rounded-lg bg-navy-darker text-white text-xs font-semibold"
+                        aria-label={`Paket ${client.short}`}
+                      >
+                        {INVITATION_PACKAGES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => handleActiveUntil(client)}
+                        className={cn(
+                          "mt-1 block text-[11px] underline underline-offset-2",
+                          client.activeUntil && client.activeUntil < new Date().toISOString().slice(0, 10) ? "text-red-400" : "text-slate-400 hover:text-white"
+                        )}
+                        title="Ubah masa aktif"
+                      >
+                        {client.activeUntil ? `Tayang s/d ${client.activeUntil}` : client.status === "Aktif" ? "Tanpa batas" : "Mulai saat diaktifkan"}
+                      </button>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center space-x-2">

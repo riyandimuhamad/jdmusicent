@@ -103,13 +103,33 @@ const DEMO_CEREMONY_VENUE = {
   umum: ["The Garden Hall", "Jl. Dago No. 21, Bandung"],
 };
 
+/** Original instrumental made for the demos (public/audio), free of third-party rights. */
+const DEMO_MUSIC = "/audio/demo-wedding.mp3";
+
 /** Streaming-page links (YouTube, Spotify, ...) cannot be played by an <audio> element. */
 function playableAudio(url) {
   if (!url || /youtu\.?be|spotify|soundcloud|music\.apple|joox|deezer/i.test(url)) return "";
   return url;
 }
 
-export function buildInvitation(client, faith = "islam") {
+const DEMO_STORY = [
+  { date: "2019", title: "Pertama bertemu", text: "Berkenalan di sebuah acara kampus, berawal dari obrolan singkat tentang buku." },
+  { date: "2023", title: "Mengenal lebih dekat", text: "Saling menguatkan melewati banyak musim, dan mantap melangkah bersama." },
+  { date: "2026", title: "Lamaran", text: "Dua keluarga bertemu dan merestui niat baik kami." },
+];
+
+/** YouTube watch/short links to a privacy-friendly embed URL, or "" for anything else. */
+export function youtubeEmbed(url) {
+  if (!url) return "";
+  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+  return m ? `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0` : "";
+}
+
+/**
+ * Normalised invitation data. `pkg` (from invitation-packages.js) trims the content
+ * to what the package includes, so demos show each package honestly.
+ */
+export function buildInvitation(client, faith = "islam", pkg = null) {
   const demo = !client;
   const c = client || {};
   const groom = c.groom || "Raden Arya Wiratama";
@@ -132,6 +152,8 @@ export function buildInvitation(client, faith = "islam") {
     mapUrl: c.resepsi?.mapUrl || "",
   };
 
+  const features = pkg?.features || {};
+  const limits = pkg?.limits || { photos: 30, accounts: 5, storyItems: 10 };
   const gallery = (c.assets?.gallery || []).filter(Boolean);
   const gifts = [];
   if (c.gift?.account) gifts.push({ bank: c.gift.bank || "Bank", account: c.gift.account, name: c.gift.name || groom });
@@ -140,6 +162,9 @@ export function buildInvitation(client, faith = "islam") {
     gifts.push({ bank: "BCA", account: "1234567890", name: "Arya Wiratama" });
     gifts.push({ bank: "Mandiri", account: "1310009876543", name: "Nadia Kirana Putri" });
   }
+
+  const story = (demo ? DEMO_STORY : Array.isArray(c.story) ? c.story : []).filter((x) => x?.title || x?.text);
+  const qris = c.gift?.qris || "";
 
   const mainDate = parseIndoDate(akad.date, akad.time) || parseIndoDate(resepsi.date, resepsi.time);
 
@@ -162,11 +187,21 @@ export function buildInvitation(client, faith = "islam") {
       groom: c.assets?.photoGroom || (demo ? DEMO_PHOTOS.groom : null),
       bride: c.assets?.photoBride || (demo ? DEMO_PHOTOS.bride : null),
     },
-    gallery: gallery.length ? gallery : demo ? DEMO_PHOTOS.gallery : [],
-    gifts,
-    giftAddress: c.gift?.address || "",
+    gallery: (gallery.length ? gallery : demo ? DEMO_PHOTOS.gallery : []).slice(0, limits.photos),
+    gifts: gifts.slice(0, limits.accounts),
+    giftAddress: pkg && !features.giftAddress ? "" : c.gift?.address || (demo && features.giftAddress ? "Jl. Merdeka No. 12, Bandung 40111" : ""),
+    qris: pkg && !features.qris ? "" : qris,
+    story: pkg && !features.story ? [] : story.slice(0, limits.storyItems),
+    video: pkg && !features.video ? "" : youtubeEmbed(c.assets?.videoUrl),
+    livestream:
+      pkg && !features.livestream
+        ? null
+        : c.livestream?.url
+          ? { url: c.livestream.url, label: c.livestream.label || "Tonton siaran langsung" }
+          : null,
+    sessions: Boolean(features.sessions),
     music: {
-      url: playableAudio(c.assets?.bgmUrl) || (demo ? "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" : ""),
+      url: playableAudio(c.assets?.bgmUrl) || (demo ? DEMO_MUSIC : ""),
       title: c.assets?.bgmTitle || "",
       start: Number(c.assets?.bgmStart) || 0,
     },

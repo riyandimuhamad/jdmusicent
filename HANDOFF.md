@@ -31,6 +31,7 @@ Terakhir diperbarui: 14 Desember 2026.
 | `9d0b339` | Perbaikan UX, koreksi atribusi budaya, dan 25 tema tambahan, total **115 tema** (Lokal 51, Nasional 30, Internasional 34) |
 | `e236e9c` | `AUDIT.md`: audit teknis menyeluruh. Isinya: 5 kritis, 6 tinggi, 9 sedang, 6 rendah |
 | `0d6aaa3` | **Perbaikan keamanan** K1–K5, T1, T2 (detail di bagian 4) |
+| (cabang `claude/clever-dirac-8olqro`) | **Sistem paket undangan** dari `RENCANA-PAKET.md`: paket terpisah dari tema, batas di server, masa aktif 3/6/9 bulan, kisah, video, siaran langsung, sesi tamu, ekspor Excel, sampul Luxury baru, lagu demo orisinal |
 
 ### Rincian commit `9d0b339`
 
@@ -180,7 +181,7 @@ Status terakhir:
 ## 7. Yang belum dikerjakan (urutan saran)
 
 **Langkah pemilik di luar kode (belum dikonfirmasi sudah dilakukan)**
-1. Jalankan `supabase/migrations/20261213000000_initial_schema.sql` dan `supabase/migrations/20261214000000_lock_down.sql` di Supabase.
+1. Jalankan `supabase/migrations/20261213000000_initial_schema.sql`, `supabase/migrations/20261214000000_lock_down.sql`, dan `supabase/migrations/20261215000000_invitation_packages.sql` di Supabase.
 2. Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan `JWT_SECRET` (serta opsional `NEXT_PUBLIC_SITE_URL`) di hosting.
 3. Ganti semua password admin dan PIN klien, karena nilai lamanya pernah terbuka.
 
@@ -198,7 +199,8 @@ Status terakhir:
 - S1: admin dan portal klien pindah ke sistem desain baru (`components/site/ui.js`).
 - S6: ganti konten contoh di halaman depan (testimoni, tim, angka "500+", portofolio) dengan data asli dari pemilik.
 - S8: optimasi pemuatan Google Fonts per tema yang terlihat di katalog dan optimasi gambar galeri (`next/image`).
-- S9: pustaka lagu latar berlisensi siap pilih di portal klien.
+- S9: berkas audio berlisensi untuk `SONG_LIST` (`src/data/invitation-packages.js`). Saat ini daftar lagu hanya judul; tim JD memasang audionya.
+- QR check-in tamu (butuh tim JD di lokasi, hanya bila live band juga dipesan).
 - Pindahkan rate limit ke Redis/Upstash bila di-host serverless dengan banyak instance.
 - R1–R5 di `AUDIT.md` (pembayaran DP/invoice otomatis, notifikasi WA/email admin, analitik, Sentry/backup, audit aksesibilitas admin/portal).
 

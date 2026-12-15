@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import themesData from "@/data/themes.json";
-import { themeTier } from "@/data/theme-designs";
+import { getThemeDesign } from "@/data/theme-designs";
 import ThemeThumbnail from "@/components/invitations/ThemeThumbnail";
-import { formatIDR } from "@/lib/utils";
 
 const CATEGORIES = [
   ["Semua", "Semua"],
@@ -13,8 +12,8 @@ const CATEGORIES = [
   ["Internasional", "Mancanegara"],
 ];
 
-/** Compact, keyboard-accessible theme chooser used inside booking forms. */
-export default function ThemePicker({ value, onChange, priceOf, listPriceOf, freeLabel }) {
+/** Compact, keyboard-accessible theme chooser used inside booking forms. The price follows the package, not the theme. */
+export default function ThemePicker({ value, onChange }) {
   const [cat, setCat] = useState("Semua");
   const list = themesData.filter((t) => cat === "Semua" || t.category === cat);
 
@@ -43,8 +42,6 @@ export default function ThemePicker({ value, onChange, priceOf, listPriceOf, fre
       >
         {list.map((t) => {
           const selected = value === t.id;
-          const price = priceOf(t);
-          const was = listPriceOf?.(t);
           return (
             <button
               key={t.id}
@@ -58,14 +55,8 @@ export default function ThemePicker({ value, onChange, priceOf, listPriceOf, fre
             >
               <ThemeThumbnail themeId={t.id} className="aspect-[4/5] rounded-md" />
               <span className="mt-2 block truncate font-serif text-[14.5px] text-ink">{t.name}</span>
-              <span className="flex items-baseline justify-between gap-2 text-[12px]">
-                <span className="text-stone">{themeTier(t)}</span>
-                <span className="text-ink">
-                  {freeLabel || formatIDR(price)}
-                  {!freeLabel && was > price && (
-                    <span className="ml-1 text-stone line-through">{formatIDR(was)}</span>
-                  )}
-                </span>
+              <span className="block truncate text-[12px] text-stone">
+                {getThemeDesign(t.id).region || t.vibe.split(",")[0]}
               </span>
             </button>
           );

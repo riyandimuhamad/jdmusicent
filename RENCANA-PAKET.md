@@ -1,8 +1,23 @@
-# Rencana paket undangan (DITAHAN)
+# Rencana paket undangan (SELESAI)
 
-> **Status: DITAHAN.** Jangan dikerjakan sebelum pemilik proyek memberi instruksi
-> eksplisit ("eksekusi RENCANA-PAKET" atau sejenisnya). File ini hanya catatan
-> hasil diskusi 14 Desember 2026.
+> **Status: SELESAI, 15 Desember 2026.** Dieksekusi atas instruksi pemilik proyek.
+> Keputusan akhir yang berbeda dari catatan diskusi di bawah:
+>
+> - **Masa aktif:** Premium 3 bulan, Eksklusif 6 bulan, Luxury 9 bulan, dihitung sejak
+>   undangan pertama kali diaktifkan (`clients."activeUntil"`). Lewat masa aktif, API
+>   publik membalas `410` dan halaman menampilkan "Masa aktif berakhir". Admin tetap
+>   bisa melihat pratinjau dan memperpanjang dari Manajemen Klien.
+> - **Arsip kenangan:** dicoret.
+> - **Harga:** Premium Rp115rb (coret Rp150rb), Eksklusif Rp140rb (coret Rp200rb),
+>   Luxury **Rp229rb (coret Rp299rb)**. Bisa diubah di admin, Pengaturan Harga.
+> - **QR check-in:** tidak dibuat (pengembangan nanti, butuh tim JD di lokasi).
+> - **Alamat khusus:** tidak dibuat.
+> - **Lagu demo:** diganti komposisi piano orisinal (`public/audio/demo-wedding.mp3`,
+>   dibuat oleh `scripts/music/compose-demo.py`, bebas lisensi).
+>
+> Sumber kebenaran paket: `src/data/invitation-packages.js`. Batas paket ditegakkan di
+> server (`applyPackageLimits` di `src/server/clients.js`) pada setiap simpan dan saat
+> undangan dibaca publik. Migrasi: `supabase/migrations/20261215000000_invitation_packages.sql`.
 
 ## Latar belakang
 

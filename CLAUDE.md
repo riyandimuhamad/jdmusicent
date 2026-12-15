@@ -1,4 +1,4 @@
 @AGENTS.md
 @HANDOFF.md
 
-Rencana yang DITAHAN (jangan dikerjakan tanpa instruksi pemilik): RENCANA-PAKET.md
+Rencana paket undangan sudah dieksekusi; keputusannya ada di RENCANA-PAKET.md.

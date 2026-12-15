@@ -1,4 +1,4 @@
-import { cleanClientFields } from "@/server/clients";
+import { cleanClientFields, finalizeClientPatch } from "@/server/clients";
 import { limitOrThrow } from "@/server/guards";
 import { db, newPin } from "@/server/db";
 import { handler, json, readJson, HttpError } from "@/server/http";
@@ -10,7 +10,7 @@ export const POST = handler(async (request) => {
   if (body.website) return json({ id: null }); // honeypot
   limitOrThrow(`order:${clientIp(request)}`, 5, 10 * 60 * 1000, "Terlalu banyak permintaan. Coba lagi beberapa menit lagi.");
 
-  const fields = cleanClientFields(body);
+  const fields = finalizeClientPatch(null, { tier: "premium", ...cleanClientFields(body) });
   if (!fields.groom || !fields.bride) throw new HttpError(400, "Nama kedua mempelai wajib diisi.");
   if (!fields.themeId) throw new HttpError(400, "Pilih tema undangan.");
 

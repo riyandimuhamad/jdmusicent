@@ -61,6 +61,19 @@ Tanpa `JWT_SECRET` yang valid, server production menolak semua login.
 Rate limit disimpan di memori server. Di hosting serverless dengan banyak instance,
 batasnya berlaku per instance; untuk perlindungan penuh pindahkan ke Redis/Upstash.
 
+## Pembaruan paket undangan (Desember 2026)
+
+1. Di Supabase **SQL Editor**, jalankan
+   `supabase/migrations/20261215000000_invitation_packages.sql`
+   (kolom `tier`, `activeUntil`, `story`, `livestream` di `clients` dan
+   `invitationPackage` di `bookings`).
+2. Buka admin, **Pengaturan Harga**, lalu periksa harga tiga paket undangan dan simpan.
+   Harga lama yang tersimpan per tingkat tetap dipakai; Luxury yang masih Rp265rb perlu
+   diubah ke harga baru bila diinginkan.
+3. Klien lama tanpa paket otomatis mengikuti paket dari sampul temanya (amplop → Luxury,
+   gerbang → Eksklusif, lainnya → Premium). Atur paket dan masa aktifnya di
+   Manajemen Klien.
+
 ## Deploy pertama kali setelah pembaruan keamanan
 
 1. Di Supabase **SQL Editor**, jalankan

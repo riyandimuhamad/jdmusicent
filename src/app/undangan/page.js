@@ -5,12 +5,14 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { X, ExternalLink } from "lucide-react";
 import themesData from "@/data/themes.json";
-import { getThemeDesign, themeTier } from "@/data/theme-designs";
+import { getThemeDesign } from "@/data/theme-designs";
+import { getPackage, INVITATION_PACKAGES } from "@/data/invitation-packages";
+import { PackageComparison } from "@/components/site/PackagePicker";
 import ThemeThumbnail, { allThemeFontsHref } from "@/components/invitations/ThemeThumbnail";
 import { api } from "@/lib/api";
 import { formatIDR, cn } from "@/lib/utils";
 import { PageHeader } from "@/components/site/ui";
-import { standalonePrice, listPrice, discountPercent } from "@/lib/invitation-pricing";
+import { standalonePrice, listPrice, startingPrice } from "@/lib/invitation-pricing";
 
 const CATEGORIES = [
   ["Semua", "Semua tema"],
@@ -18,12 +20,6 @@ const CATEGORIES = [
   ["Nasional", "Modern"],
   ["Internasional", "Mancanegara"],
 ];
-const TIERS = ["Semua", "Premium", "Eksklusif", "Luxury"];
-const TIER_NOTE = {
-  Premium: "Sampul geser",
-  Eksklusif: "Sampul gerbang terbuka",
-  Luxury: "Sampul amplop bersegel",
-};
 /** Honest framing of what the ornaments are (and are not). */
 const CULTURE_NOTE = {
   Lokal:
@@ -42,13 +38,11 @@ export default function UndanganPage() {
   );
 }
 
-// Filter lives in the URL (?kategori=&tier=) so Back from a demo or the booking form keeps it.
+// Filter lives in the URL (?kategori=) so Back from a demo or the booking form keeps it.
 function Catalog() {
   const params = useSearchParams();
   const rawCategory = params.get("kategori");
-  const rawTier = params.get("tier");
   const category = CATEGORIES.some(([v]) => v === rawCategory) ? rawCategory : "Semua";
-  const tier = TIERS.includes(rawTier) ? rawTier : "Semua";
   const setFilter = useCallback(
     (key, value) => {
       const next = new URLSearchParams(params.toString());
@@ -60,7 +54,6 @@ function Catalog() {
     [params]
   );
   const setCategory = (v) => setFilter("kategori", v);
-  const setTier = (v) => setFilter("tier", v);
   const [previewId, setPreviewId] = useState(null);
   const [settings, setSettings] = useState(null);
 
@@ -70,10 +63,8 @@ function Catalog() {
 
   const list = useMemo(
     () =>
-      themesData.filter(
-        (t) => (category === "Semua" || t.category === category) && (tier === "Semua" || themeTier(t) === tier)
-      ),
-    [category, tier]
+      themesData.filter((t) => category === "Semua" || t.category === category),
+    [category]
   );
   const preview = themesData.find((t) => t.id === previewId);
 
@@ -84,8 +75,8 @@ function Catalog() {
 
       <PageHeader eyebrow="Undangan digital" title={`${themesData.length} desain undangan, dari ragam budaya Nusantara hingga gaya mancanegara.`}>
         <p>
-          Setiap tema punya ornamen, tipografi, dan sampul pembuka sendiri. Data Anda dimasukkan oleh tim kami, lalu
-          tautan siap dibagikan ke setiap tamu dengan nama masing-masing.
+          Pilih desain yang Anda suka, lalu pilih paketnya. Semua tema bisa dipakai di paket Premium, Eksklusif,
+          maupun Luxury, mulai {formatIDR(startingPrice(settings))}.
         </p>
         <p className="mt-4 text-[14px] text-slate-400">{FEATURES.join(" · ")}</p>
       </PageHeader>
@@ -111,21 +102,9 @@ function Catalog() {
               );
             })}
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-stone">Kelas</span>
-            <select
-              value={tier}
-              onChange={(e) => setTier(e.target.value)}
-              className="h-9 rounded-full border border-line bg-white px-3 text-[13px] text-ink outline-none focus:border-brass"
-              aria-label="Kelas tema"
-            >
-              {TIERS.map((t) => (
-                <option key={t} value={t}>
-                  {t === "Semua" ? "Semua kelas" : t}
-                </option>
-              ))}
-            </select>
-          </div>
+          <a href="#paket" className="text-[13px] text-stone underline underline-offset-4 hover:text-ink">
+            Bandingkan paket
+          </a>
         </div>
       </div>
 
@@ -134,9 +113,6 @@ function Catalog() {
         <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
           {list.map((theme) => {
             const d = getThemeDesign(theme.id);
-            const t = themeTier(theme);
-            const price = standalonePrice(theme, settings);
-            const off = discountPercent(theme, settings);
             return (
               <article key={theme.id} className="group">
                 <button
@@ -150,13 +126,8 @@ function Catalog() {
                 <div className="mt-4">
                   <div className="flex items-baseline justify-between gap-2">
                     <h2 className="truncate font-serif text-[17px] font-medium">{theme.name}</h2>
-                    <span className="shrink-0 text-[11px] uppercase tracking-wider text-brass-deep">{t}</span>
                   </div>
                   <p className="mt-0.5 truncate text-xs text-stone">{d.region || theme.vibe.split(",").slice(0, 2).join(" ·")}</p>
-                  <div className="mt-3 flex items-baseline gap-2">
-                    <span className="text-[15px] font-semibold">{formatIDR(price)}</span>
-                    {off > 0 && <span className="text-xs text-stone line-through">{formatIDR(listPrice(theme, settings))}</span>}
-                  </div>
                   <div className="mt-3 flex gap-2">
                     <button
                       type="button"
@@ -178,6 +149,27 @@ function Catalog() {
           })}
         </div>
         {list.length === 0 && <p className="py-20 text-center text-stone">Belum ada tema untuk filter ini.</p>}
+
+        <section id="paket" className="scroll-mt-32 pt-24">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.25em] text-brass-deep">Paket undangan</p>
+          <h2 className="mt-3 max-w-2xl font-serif text-[30px] leading-tight sm:text-[36px]">
+            Satu desain, tiga pilihan paket.
+          </h2>
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-stone">
+            Premium berisi semua yang wajib ada. Eksklusif lebih personal dengan kisah, video, dan sesi tamu. Luxury
+            dikerjakan tim JD dari awal sampai siap dibagikan, dengan sampul pembuka paling istimewa.
+          </p>
+          <div className="mt-8">
+            <PackageComparison
+              priceOf={(id) => standalonePrice(id, settings)}
+              listPriceOf={(id) => listPrice(id, settings)}
+              highlight="eksklusif"
+            />
+          </div>
+          <p className="mt-3 text-[12.5px] text-stone">
+            Masa aktif dihitung sejak undangan ditayangkan. Lebih hemat bila digabung dengan paket live music.
+          </p>
+        </section>
       </main>
 
       {preview && <PreviewDialog theme={preview} settings={settings} onClose={() => setPreviewId(null)} />}
@@ -187,8 +179,11 @@ function Catalog() {
 
 function PreviewDialog({ theme, settings, onClose }) {
   const d = getThemeDesign(theme.id);
-  const t = themeTier(theme);
-  const off = discountPercent(theme, settings);
+  const [pkgId, setPkgId] = useState("eksklusif");
+  const pkg = getPackage(pkgId);
+  const price = standalonePrice(pkg.id, settings);
+  const was = listPrice(pkg.id, settings);
+  const demoUrl = `/demo/${theme.id}?to=Tamu+Undangan&paket=${pkg.id}`;
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -215,13 +210,13 @@ function PreviewDialog({ theme, settings, onClose }) {
 
         <div className="flex shrink-0 items-center justify-center bg-sand px-6 py-6 md:w-[52%] md:py-8">
           <div className="relative h-[58vh] max-h-[640px] w-[300px] overflow-hidden rounded-[34px] border-[7px] border-ink bg-ink shadow-xl md:h-[620px]">
-            <iframe src={`/demo/${theme.id}?to=Tamu+Undangan`} title={`Demo ${theme.name}`} className="h-full w-full rounded-[27px] border-0 bg-white" />
+            <iframe key={pkg.id} src={demoUrl} title={`Demo ${theme.name} paket ${pkg.name}`} className="h-full w-full rounded-[27px] border-0 bg-white" />
           </div>
         </div>
 
         <div className="flex flex-1 flex-col overflow-y-auto p-6 sm:p-8">
           <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-brass-deep">
-            {t} · {TIER_NOTE[t]}
+            {theme.category === "Lokal" ? "Nusantara" : theme.category === "Nasional" ? "Modern" : "Mancanegara"}
           </p>
           <h3 className="mt-2 font-serif text-3xl font-medium">{theme.name}</h3>
           {d.region && <p className="mt-1 text-sm text-stone">{d.region}</p>}
@@ -246,24 +241,39 @@ function PreviewDialog({ theme, settings, onClose }) {
           </dl>
 
           <div className="mt-5">
-            <p className="text-xs text-stone">Harga undangan saja</p>
-            <div className="mt-1 flex items-baseline gap-3">
-              <span className="font-serif text-3xl">{formatIDR(standalonePrice(theme, settings))}</span>
-              {off > 0 && (
-                <>
-                  <span className="text-sm text-stone line-through">{formatIDR(listPrice(theme, settings))}</span>
-                  <span className="text-xs font-semibold text-brass-deep">Hemat {off}%</span>
-                </>
-              )}
+            <p className="text-xs text-stone">Lihat demo sebagai paket</p>
+            <div className="mt-2 grid grid-cols-3 gap-1 rounded-full bg-sand p-1" role="radiogroup" aria-label="Paket demo">
+              {INVITATION_PACKAGES.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={pkg.id === p.id}
+                  onClick={() => setPkgId(p.id)}
+                  className={cn(
+                    "h-8 rounded-full text-[12.5px] transition-colors",
+                    pkg.id === p.id ? "bg-white text-ink shadow-sm" : "text-ink/60 hover:text-ink"
+                  )}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-[12.5px] text-stone">
+              {pkg.coverLabel} · {pkg.limits.photos} foto · aktif {pkg.activeMonths} bulan
+            </p>
+            <div className="mt-3 flex items-baseline gap-3">
+              <span className="font-serif text-3xl">{formatIDR(price)}</span>
+              {was > price && <span className="text-sm text-stone line-through">{formatIDR(was)}</span>}
             </div>
             <p className="mt-1 text-xs text-stone">Lebih hemat bila digabung dengan paket live music.</p>
           </div>
 
           <div className="mt-auto flex flex-col gap-2 pt-8">
-            <Link href={`/undangan/booking?themeId=${theme.id}`} className="flex h-12 items-center justify-center rounded-full bg-ink text-sm font-medium text-white hover:bg-navy-soft">
+            <Link href={`/undangan/booking?themeId=${theme.id}&paket=${pkg.id}`} className="flex h-12 items-center justify-center rounded-full bg-ink text-sm font-medium text-white hover:bg-navy-soft">
               Pilih tema ini
             </Link>
-            <a href={`/demo/${theme.id}?to=Tamu+Undangan`} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-white text-sm font-medium hover:border-ink/30">
+            <a href={demoUrl} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-white text-sm font-medium hover:border-ink/30">
               Buka demo layar penuh <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>

@@ -691,13 +691,6 @@ export function getThemeDesign(themeId) {
   return THEME_DESIGNS[themeId] || FALLBACK;
 }
 
-/** Tier follows the cover style already used for pricing in themes.json. */
-export function themeTier(theme) {
-  if (theme?.coverStyle === "envelope") return "Luxury";
-  if (theme?.coverStyle === "arch") return "Eksklusif";
-  return "Premium";
-}
-
 /** Google Fonts stylesheet URL for a design. */
 export function fontHref(design) {
   const weights = {

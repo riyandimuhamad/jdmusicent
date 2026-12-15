@@ -1,4 +1,4 @@
-import { cleanClientFields, mergeClient, portalClient } from "@/server/clients";
+import { cleanClientFields, finalizeClientPatch, portalClient } from "@/server/clients";
 import { hasPortalSession, requirePortal } from "@/server/guards";
 import { db } from "@/server/db";
 import { handler, json, readJson, HttpError } from "@/server/http";
@@ -28,7 +28,8 @@ export const PATCH = handler(async (request, ctx) => {
   await requirePortal(request, slug);
   const body = await readJson(request, 100_000);
   // The couple edits names, events, music, gift and gallery; theme, status and PIN stay with the admin.
-  const { themeId: _themeId, ...fields } = cleanClientFields(body);
-  await db().updateClient(slug, mergeClient(client, fields));
+  // The package and theme stay with the admin; the couple fills in content within the package.
+  const { themeId: _themeId, tier: _tier, ...fields } = cleanClientFields(body);
+  await db().updateClient(slug, finalizeClientPatch(client, fields));
   return json({ client: portalClient(await db().getClient(slug)) });
 });

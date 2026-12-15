@@ -4,7 +4,9 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import themesData from "@/data/themes.json";
-import { getThemeDesign, themeTier } from "@/data/theme-designs";
+import { getThemeDesign } from "@/data/theme-designs";
+import { getPackage, isPackageId, SONG_LIST } from "@/data/invitation-packages";
+import PackagePicker from "@/components/site/PackagePicker";
 import { standalonePrice, listPrice, discountPercent } from "@/lib/invitation-pricing";
 import { api } from "@/lib/api";
 import { formatIDR } from "@/lib/utils";
@@ -66,6 +68,15 @@ const EMPTY = {
   bankName: "",
   bankAccount: "",
   bankAccountName: "",
+  bank2Name: "",
+  bank2Account: "",
+  bank2AccountName: "",
+  bank3Name: "",
+  bank3Account: "",
+  bank3AccountName: "",
+  giftAddress: "",
+  videoUrl: "",
+  livestreamUrl: "",
   notes: "",
 };
 
@@ -99,6 +110,7 @@ function InvitationOrderForm() {
     themesData.some((t) => t.id === params.get("themeId")) ? params.get("themeId") : themesData[0].id
   );
   const [changingTheme, setChangingTheme] = useState(false);
+  const [packageId, setPackageId] = useState(() => (isPackageId(params.get("paket")) ? params.get("paket") : "eksklusif"));
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -113,9 +125,15 @@ function InvitationOrderForm() {
   const design = getThemeDesign(theme.id);
   const faith = form.religion || design.faith || "umum";
   const ceremony = CEREMONY_LABEL[faith] || CEREMONY_LABEL.umum;
-  const price = standalonePrice(theme, settings);
-  const was = listPrice(theme, settings);
-  const pct = discountPercent(theme, settings);
+  const pkg = getPackage(packageId);
+  const price = standalonePrice(pkg.id, settings);
+  const was = listPrice(pkg.id, settings);
+  const pct = discountPercent(pkg.id, settings);
+  const accounts = [
+    [form.bankName, form.bankAccount, form.bankAccountName],
+    [form.bank2Name, form.bank2Account, form.bank2AccountName],
+    [form.bank3Name, form.bank3Account, form.bank3AccountName],
+  ].slice(0, pkg.limits.accounts);
 
   const set = (e) => {
     const { name, value, type, checked } = e.target;
@@ -157,7 +175,8 @@ function InvitationOrderForm() {
 *PEMESAN*
 Nama           : ${form.clientName}
 WhatsApp       : ${form.clientWhatsapp}
-Tema           : ${theme.name} (${themeTier(theme)})
+Paket          : ${pkg.name}
+Tema           : ${theme.name}
 Harga          : ${formatIDR(price)}
 
 *MEMPELAI*
@@ -177,10 +196,14 @@ Google Maps    : ${form.mapsLink || "-"}
 *MEDIA*
 Lagu latar     : ${form.bgmTitle || "-"} ${form.bgmUrl ? `(${form.bgmUrl})` : ""}
 Mulai di       : ${form.bgmStart || "-"}
-Foto           : ${form.sendViaWa ? "Dikirim lewat WhatsApp" : form.driveLink || "-"}
+Foto           : ${form.sendViaWa ? "Dikirim lewat WhatsApp" : form.driveLink || "-"} (maks. ${pkg.limits.photos} foto)${
+      pkg.features.video ? `\nVideo          : ${form.videoUrl || "-"}` : ""
+    }${pkg.features.livestream ? `\nSiaran langsung: ${form.livestreamUrl || "-"}` : ""}
 
 *AMPLOP DIGITAL*
-${form.bankAccount ? `${form.bankName || "-"} ${form.bankAccount} a.n. ${form.bankAccountName || "-"}` : "-"}
+${accounts.filter(([, acc]) => acc).map(([b, acc, n]) => `${b || "-"} ${acc} a.n. ${n || "-"}`).join("\n") || "-"}${
+      pkg.features.giftAddress && form.giftAddress ? `\nAlamat kado: ${form.giftAddress}` : ""
+    }
 
 *Catatan*
 ${form.notes.trim() || "-"}
@@ -202,6 +225,7 @@ Terima kasih.`;
         parentsBride: form.brideParents.trim(),
         religion: faith,
         themeId: theme.id,
+        tier: pkg.id,
         eventDateISO: form.akadDate || form.resepsiDate,
         dateStr: akadLabel || resepsiLabel,
         akad: { date: akadLabel, time: form.akadTime, venue: form.akadVenue },
@@ -219,8 +243,16 @@ Terima kasih.`;
           bgmRef: form.bgmUrl,
           bgmStart: toSeconds(form.bgmStart),
           driveLink: form.driveLink,
+          videoUrl: pkg.features.video ? form.videoUrl : "",
         },
-        gift: { bank: form.bankName, account: form.bankAccount, name: form.bankAccountName },
+        gift: {
+          bank: form.bankName,
+          account: form.bankAccount,
+          name: form.bankAccountName,
+          address: pkg.features.giftAddress ? form.giftAddress : "",
+        },
+        gifts: accounts.slice(1).filter(([, acc]) => acc).map(([bank, account, name]) => ({ bank, account, name })),
+        livestream: pkg.features.livestream && form.livestreamUrl ? { url: form.livestreamUrl } : undefined,
       });
     } catch {
       // Pesanan tetap diteruskan lewat WhatsApp meski penyimpanan gagal.
@@ -260,17 +292,30 @@ Terima kasih.`;
 
       <Container className="grid gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:items-start">
         <form onSubmit={submit} noValidate className="space-y-10 rounded-2xl border border-line bg-white p-6 sm:p-9 lg:col-span-8">
-          <FormSection step={1} title="Tema">
+          <FormSection
+            step={1}
+            title="Paket"
+            description="Semua tema bisa dipakai di paket mana pun. Paket menentukan fitur, sampul pembuka, dan layanan."
+          >
+            <PackagePicker
+              value={pkg.id}
+              onChange={setPackageId}
+              priceOf={(id) => standalonePrice(id, settings)}
+              listPriceOf={(id) => listPrice(id, settings)}
+            />
+            <Link href="/undangan#paket" className="inline-block text-[13px] text-stone underline underline-offset-4 hover:text-ink">
+              Bandingkan isi tiap paket
+            </Link>
+          </FormSection>
+
+          <FormSection step={2} title="Tema">
             {!changingTheme ? (
               <div className="flex items-center gap-4 rounded-xl border border-line p-3">
                 <ThemeThumbnail themeId={theme.id} className="aspect-[4/5] w-20 shrink-0 rounded-md" />
                 <div className="min-w-0 flex-1">
                   <p className="font-serif text-[19px]">{theme.name}</p>
-                  <p className="text-[13px] text-stone">
-                    {themeTier(theme)}
-                    {design.region ? ` · ${design.region}` : ""}
-                  </p>
-                  <Link href={`/demo/${theme.id}?to=Tamu+Undangan`} target="_blank" className="mt-1 inline-block text-[13px] text-brass-deep underline underline-offset-4">
+                  <p className="text-[13px] text-stone">{design.region || theme.vibe.split(",")[0]}</p>
+                  <Link href={`/demo/${theme.id}?to=Tamu+Undangan&paket=${pkg.id}`} target="_blank" className="mt-1 inline-block text-[13px] text-brass-deep underline underline-offset-4">
                     Lihat contoh
                   </Link>
                 </div>
@@ -284,12 +329,7 @@ Terima kasih.`;
               </div>
             ) : (
               <>
-                <ThemePicker
-                  value={themeId}
-                  onChange={setThemeId}
-                  priceOf={(t) => standalonePrice(t, settings)}
-                  listPriceOf={(t) => listPrice(t, settings)}
-                />
+                <ThemePicker value={themeId} onChange={setThemeId} />
                 <button
                   type="button"
                   onClick={() => setChangingTheme(false)}
@@ -301,14 +341,14 @@ Terima kasih.`;
             )}
           </FormSection>
 
-          <FormSection step={2} title="Kontak pemesan">
+          <FormSection step={3} title="Kontak pemesan">
             <div className="grid gap-5 sm:grid-cols-2">
               {input("clientName", "Nama Anda", { required: true })}
               {input("clientWhatsapp", "Nomor WhatsApp", { required: true, type: "tel", inputMode: "tel", placeholder: "0812 3456 7890" })}
             </div>
           </FormSection>
 
-          <FormSection step={3} title="Mempelai" description="Nama ditulis persis seperti yang ingin tampil di undangan.">
+          <FormSection step={4} title="Mempelai" description="Nama ditulis persis seperti yang ingin tampil di undangan.">
             <Field label="Agama atau tradisi" hint="Menentukan salam pembuka, kutipan, dan sebutan acara di undangan.">
               {(a) => (
                 <SelectInput {...a} name="religion" value={form.religion} onChange={set}>
@@ -335,7 +375,7 @@ Terima kasih.`;
             </div>
           </FormSection>
 
-          <FormSection step={4} title="Waktu dan tempat">
+          <FormSection step={5} title="Waktu dan tempat">
             <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-stone">{ceremony}</p>
             <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
               {input("akadDate", "Tanggal", { required: true, type: "date", min: isoToday() })}
@@ -353,28 +393,75 @@ Terima kasih.`;
             {input("mapsLink", "Tautan Google Maps", { type: "url", placeholder: "https://maps.app.goo.gl/…" })}
           </FormSection>
 
-          <FormSection step={5} title="Musik dan foto">
-            <div className="grid gap-5 sm:grid-cols-2">
-              {input("bgmTitle", "Judul lagu latar")}
-              {input("bgmUrl", "Tautan lagu", { type: "url", placeholder: "YouTube atau Spotify", hint: "Sebagai referensi; tim kami yang menyiapkan berkas audionya." })}
-            </div>
+          <FormSection step={6} title="Musik, foto, dan video">
+            {pkg.features.musicRequest ? (
+              <div className="grid gap-5 sm:grid-cols-2">
+                {input("bgmTitle", "Judul lagu latar", { hint: "Boleh lagu apa saja." })}
+                {input("bgmUrl", "Tautan lagu", { type: "url", placeholder: "YouTube atau Spotify", hint: "Sebagai referensi; tim kami yang menyiapkan berkas audionya." })}
+              </div>
+            ) : (
+              <Field label="Lagu latar" hint="Paket Premium memilih dari daftar ini. Ingin lagu lain? Pilih paket Eksklusif.">
+                {(a) => (
+                  <SelectInput {...a} name="bgmTitle" value={form.bgmTitle} onChange={set}>
+                    <option value="">Pilihkan oleh tim</option>
+                    {SONG_LIST.map((song) => (
+                      <option key={song} value={song}>{song}</option>
+                    ))}
+                  </SelectInput>
+                )}
+              </Field>
+            )}
             {input("bgmStart", "Mulai diputar dari", { placeholder: "01:15", className: "sm:max-w-[200px]" })}
-            {input("driveLink", "Folder foto prewedding", { type: "url", placeholder: "Google Drive atau Dropbox" })}
+            {input("driveLink", "Folder foto prewedding", {
+              type: "url",
+              placeholder: "Google Drive atau Dropbox",
+              hint: `Paket ${pkg.name} menampilkan hingga ${pkg.limits.photos} foto di galeri.`,
+            })}
+            {pkg.features.video &&
+              input("videoUrl", "Tautan video prewedding (YouTube)", { type: "url", placeholder: "https://youtu.be/…" })}
+            {pkg.features.livestream &&
+              input("livestreamUrl", "Tautan siaran langsung", {
+                type: "url",
+                placeholder: "YouTube Live atau Zoom",
+                hint: "Opsional. Kosongkan bila tidak ada; bisa ditambahkan nanti lewat portal.",
+              })}
             <label className="flex items-center gap-3 text-[14px]">
               <input type="checkbox" name="sendViaWa" checked={form.sendViaWa} onChange={set} className="h-4 w-4 accent-[#8F6F2E]" />
               Saya akan mengirim foto lewat WhatsApp
             </label>
           </FormSection>
 
-          <FormSection step={6} title="Amplop digital" description="Ditampilkan di undangan untuk tamu yang ingin mengirim hadiah.">
+          <FormSection
+            step={7}
+            title="Amplop digital"
+            description={`Ditampilkan di undangan untuk tamu yang ingin mengirim hadiah. Paket ${pkg.name}: ${pkg.limits.accounts} rekening${
+              pkg.features.qris ? " + QRIS (unggah lewat portal klien)" : ""
+            }.`}
+          >
             <div className="grid gap-5 sm:grid-cols-3">
               {input("bankName", "Bank / e-wallet", { placeholder: "BCA" })}
               {input("bankAccount", "Nomor rekening", { inputMode: "numeric" })}
               {input("bankAccountName", "Atas nama")}
             </div>
+            {pkg.limits.accounts >= 2 && (
+              <div className="grid gap-5 sm:grid-cols-3">
+                {input("bank2Name", "Bank kedua", { placeholder: "Mandiri" })}
+                {input("bank2Account", "Nomor rekening", { inputMode: "numeric" })}
+                {input("bank2AccountName", "Atas nama")}
+              </div>
+            )}
+            {pkg.limits.accounts >= 3 && (
+              <div className="grid gap-5 sm:grid-cols-3">
+                {input("bank3Name", "Bank ketiga", { placeholder: "GoPay" })}
+                {input("bank3Account", "Nomor rekening / HP", { inputMode: "numeric" })}
+                {input("bank3AccountName", "Atas nama")}
+              </div>
+            )}
+            {pkg.features.giftAddress &&
+              input("giftAddress", "Alamat kirim kado", { placeholder: "Alamat lengkap untuk kado fisik" })}
           </FormSection>
 
-          <FormSection step={7} title="Catatan">
+          <FormSection step={8} title="Catatan">
             <Field label="Permintaan tambahan">
               {(a) => (
                 <TextArea {...a} name="notes" rows={4} value={form.notes} onChange={set} placeholder="Misalnya: kutipan pilihan, urutan foto, tautan video" />
@@ -400,8 +487,10 @@ Terima kasih.`;
               className="aspect-[4/5] rounded-lg"
             />
             <div className="mt-5 divide-y divide-line border-y border-line">
+              <SummaryRow label="Paket" value={pkg.name} />
               <SummaryRow label="Tema" value={theme.name} />
-              <SummaryRow label="Kelas" value={themeTier(theme)} />
+              <SummaryRow label="Sampul" value={pkg.coverLabel.replace("Sampul ", "")} />
+              <SummaryRow label="Masa aktif" value={`${pkg.activeMonths} bulan`} />
               {was > price && <SummaryRow label="Harga normal" value={<span className="line-through">{formatIDR(was)}</span>} muted />}
             </div>
             <div className="flex items-baseline justify-between pt-5">
@@ -418,7 +507,7 @@ Terima kasih.`;
             </button>
             <p className="mt-4 text-[13px] leading-relaxed text-stone">
               Memesan band juga?{" "}
-              <Link href={`/booking?themeId=${theme.id}`} className="text-ink underline underline-offset-4">
+              <Link href={`/booking?themeId=${theme.id}&paket=${pkg.id}`} className="text-ink underline underline-offset-4">
                 Pesan bersama paket live music
               </Link>{" "}
               untuk harga bundling. Data Anda dikelola sesuai{" "}

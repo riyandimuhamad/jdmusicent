@@ -4,7 +4,11 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import PackageCard from "@/components/pricelist/PackageCard";
 import DetailsModal from "@/components/pricelist/DetailsModal";
-import { usePackages } from "@/lib/package-pricing";
+import Link from "next/link";
+import { applyPackagePrices, usePublicSettings } from "@/lib/package-pricing";
+import { INVITATION_PACKAGES } from "@/data/invitation-packages";
+import { addonPrice, listPrice, standalonePrice } from "@/lib/invitation-pricing";
+import { formatIDR } from "@/lib/utils";
 import { titleCase } from "@/components/landing/PackagesSection";
 import { Container, Eyebrow, PageHeader } from "@/components/site/ui";
 
@@ -19,7 +23,8 @@ const NOTES = [
 
 export default function PricelistPage() {
   const router = useRouter();
-  const packages = usePackages();
+  const settings = usePublicSettings();
+  const packages = applyPackagePrices(settings);
   const [selected, setSelected] = useState(null);
 
   const book = (pkg) => router.push(`/booking?package=${pkg.id}`);
@@ -86,6 +91,49 @@ export default function PricelistPage() {
                 </tr>
               </tbody>
             </table>
+          </div>
+        </Container>
+      </section>
+
+      <section className="border-t border-line bg-sand/40 py-16 sm:py-20">
+        <Container>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-xl">
+              <Eyebrow>Paket undangan digital</Eyebrow>
+              <h2 className="mt-3 font-serif text-[28px] font-medium sm:text-[34px]">Undangan website, tiga pilihan paket.</h2>
+              <p className="mt-4 text-[15px] leading-relaxed text-stone">
+                Semua paket bisa memakai tema mana pun. Bila digabung dengan paket live music, harga undangan lebih hemat.
+              </p>
+            </div>
+            <Link href="/undangan#paket" className="rounded-full border border-ink/20 px-6 py-3 text-[14px] font-medium hover:border-ink/40">
+              Bandingkan isi paket
+            </Link>
+          </div>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {INVITATION_PACKAGES.map((p) => {
+              const price = standalonePrice(p.id, settings);
+              const was = listPrice(p.id, settings);
+              return (
+                <Link
+                  key={p.id}
+                  href={`/undangan/booking?paket=${p.id}`}
+                  className="group flex flex-col rounded-2xl border border-line bg-white p-6 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-ink/30"
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-serif text-[22px]">{p.name}</h3>
+                    {p.popular && <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brass-deep">Paling dipilih</span>}
+                  </div>
+                  <p className="mt-2 text-[14px] leading-relaxed text-stone">{p.tagline}</p>
+                  <p className="mt-auto pt-5 text-[22px] font-semibold">
+                    {formatIDR(price)}
+                    {was > price && <span className="ml-2 text-[14px] font-normal text-stone line-through">{formatIDR(was)}</span>}
+                  </p>
+                  <p className="mt-1 text-[13px] text-stone">
+                    {p.limits.photos} foto · aktif {p.activeMonths} bulan · {formatIDR(addonPrice(p.id, settings))} bila dengan live music
+                  </p>
+                </Link>
+              );
+            })}
           </div>
         </Container>
       </section>

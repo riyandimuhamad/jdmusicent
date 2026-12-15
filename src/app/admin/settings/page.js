@@ -6,6 +6,19 @@ import { api } from "@/lib/api";
 import { formatIDR, cn } from "@/lib/utils";
 import { useAuth } from "@/lib/AuthContext";
 import { useRouter } from "next/navigation";
+import { INVITATION_PACKAGES } from "@/data/invitation-packages";
+
+/** Always the three invitation packages, filled with the defaults when nothing is saved yet. Old keys (per theme) are dropped. */
+function withPackagePrices(data) {
+  const saved = data?.invitations || {};
+  const invitations = Object.fromEntries(
+    INVITATION_PACKAGES.map((p) => {
+      const c = saved[p.id];
+      return [p.id, c && Number(c.basePrice) ? { basePrice: Number(c.basePrice), discount: Number(c.discount || 0) } : { basePrice: p.listPrice, discount: p.listPrice - p.price }];
+    })
+  );
+  return { ...data, invitations };
+}
 
 export default function AdminSettingsPage() {
   const { user } = useAuth();
@@ -28,7 +41,7 @@ export default function AdminSettingsPage() {
     api.admin.getSettings().then(
       // Deep clone to avoid direct mutation
       (data) => {
-        setSettings(JSON.parse(JSON.stringify(data)));
+        setSettings(withPackagePrices(JSON.parse(JSON.stringify(data))));
         setLoading(false);
       },
       (e) => {
@@ -240,8 +253,8 @@ export default function AdminSettingsPage() {
                 <Globe className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-white">Undangan Digital Themes</h3>
-                <p className="text-xs text-slate-400">Atur harga untuk tema website</p>
+                <h3 className="font-bold text-white">Paket Undangan Digital</h3>
+                <p className="text-xs text-slate-400">Harga Premium, Eksklusif, dan Luxury. Berlaku untuk semua tema.</p>
               </div>
             </div>
             <div className="flex items-center space-x-3">
@@ -283,7 +296,7 @@ export default function AdminSettingsPage() {
           <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {Object.entries(settings.invitations).map(([key, data]) => (
               <div key={key} className="space-y-4 p-5 rounded-2xl bg-white/5 border border-white/5">
-                <h4 className="font-bold text-sm text-gold capitalize truncate" title={key}>{key.replace(/-/g, ' ')}</h4>
+                <h4 className="font-bold text-sm text-gold truncate" title={key}>Paket {INVITATION_PACKAGES.find((p) => p.id === key)?.name || key}</h4>
                 <div className="space-y-3">
                   <div>
                     <label className="block text-xs text-slate-400 mb-1">Harga Asli (Rp)</label>

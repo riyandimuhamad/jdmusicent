@@ -1,6 +1,7 @@
 import packagesData from "@/data/packages.json";
 import themesData from "@/data/themes.json";
-import { addonPrice } from "@/lib/invitation-pricing";
+import { bundledInvitationPrice } from "@/lib/invitation-pricing";
+import { getPackage, isPackageId } from "@/data/invitation-packages";
 import { limitOrThrow } from "@/server/guards";
 import { db } from "@/server/db";
 import { handler, json, readJson, HttpError } from "@/server/http";
@@ -9,14 +10,14 @@ import { isoDate, required, str, WA_REGEX } from "@/server/validate";
 
 const BONUS_PACKAGES = ["grand-band-prestige"];
 
-function computeTotalPrice(pkg, theme, settings) {
+function computeTotalPrice(pkg, theme, invitationPackage, settings) {
   const liveCfg = settings?.liveMusic?.[pkg.id];
   const pkgPrice =
     liveCfg && typeof liveCfg.basePrice === "number"
       ? Math.max(0, liveCfg.basePrice - (Number(liveCfg.discount) || 0))
       : pkg.price;
   const bonus = BONUS_PACKAGES.includes(pkg.id);
-  const invPrice = theme ? (bonus ? 0 : Math.max(0, addonPrice(theme, settings))) : 0;
+  const invPrice = theme ? bundledInvitationPrice(invitationPackage, settings, bonus) : 0;
   return pkgPrice + invPrice;
 }
 
@@ -62,7 +63,8 @@ export const POST = handler(async (request) => {
     throw new HttpError(409, "Tanggal tersebut sudah terisi (terkonfirmasi). Silakan pilih tanggal lain.");
   }
 
-  const totalPrice = computeTotalPrice(pkg, theme, settings);
+  const invitationPackage = theme ? getPackage(isPackageId(body.invitationPackage) ? body.invitationPackage : "premium").id : null;
+  const totalPrice = computeTotalPrice(pkg, theme, invitationPackage, settings);
 
   const row = await db().insertBooking({
     name: required(body.name, 120, "Nama wajib diisi."),
@@ -73,6 +75,7 @@ export const POST = handler(async (request) => {
     packageName: pkg.name,
     themeId: theme?.id || null,
     themeName: theme?.name || null,
+    invitationPackage,
     totalPrice,
     notes: str(body.notes, 2000),
     status: "Menunggu Konfirmasi",

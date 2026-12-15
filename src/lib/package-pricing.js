@@ -13,7 +13,8 @@ export function applyPackagePrices(settings) {
   });
 }
 
-export function usePackages() {
+/** Pengaturan harga publik (live music + undangan); null sampai termuat. */
+export function usePublicSettings() {
   const [settings, setSettings] = useState(null);
   useEffect(() => {
     let alive = true;
@@ -25,5 +26,9 @@ export function usePackages() {
       alive = false;
     };
   }, []);
-  return applyPackagePrices(settings);
+  return settings;
+}
+
+export function usePackages() {
+  return applyPackagePrices(usePublicSettings());
 }

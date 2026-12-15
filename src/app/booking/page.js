@@ -7,7 +7,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import themesData from "@/data/themes.json";
 import packagesData from "@/data/packages.json";
 import { usePackages } from "@/lib/package-pricing";
-import { addonPrice, listPrice } from "@/lib/invitation-pricing";
+import { bundledInvitationPrice, listPrice } from "@/lib/invitation-pricing";
+import { getPackage, isPackageId } from "@/data/invitation-packages";
+import PackagePicker from "@/components/site/PackagePicker";
 import { api } from "@/lib/api";
 import { formatIDR } from "@/lib/utils";
 import { titleCase } from "@/components/landing/PackagesSection";
@@ -199,6 +201,10 @@ function BookingForm() {
     return themesData.some((t) => t.id === id) ? id : themesData[0].id;
   });
   const [withInvitation, setWithInvitation] = useState(() => themesData.some((t) => t.id === params.get("themeId")));
+  const [invitationPackage, setInvitationPackage] = useState(() => {
+    const id = params.get("paket");
+    return isPackageId(id) ? id : "eksklusif";
+  });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [waUrl, setWaUrl] = useState("");
@@ -206,8 +212,9 @@ function BookingForm() {
   const pkg = packages.find((p) => p.id === packageId) || null;
   const theme = themesData.find((t) => t.id === themeId) || themesData[0];
   const bonus = Boolean(pkg && BONUS_PACKAGES.includes(pkg.id));
-  const invitationPrice = withInvitation ? (bonus ? 0 : addonPrice(theme, settings)) : 0;
-  const invitationList = withInvitation ? listPrice(theme, settings) : 0;
+  const invPkg = getPackage(invitationPackage);
+  const invitationPrice = withInvitation ? bundledInvitationPrice(invPkg.id, settings, bonus) : 0;
+  const invitationList = withInvitation ? listPrice(invPkg.id, settings) : 0;
   const total = (pkg?.price || 0) + invitationPrice;
   const listTotal = (pkg?.originalPrice || pkg?.price || 0) + invitationList;
   const savings = pkg && listTotal > total ? listTotal - total : 0;
@@ -264,6 +271,7 @@ function BookingForm() {
         packageName: pkg.name,
         themeId: withInvitation ? theme.id : null,
         themeName: withInvitation ? theme.name : null,
+        invitationPackage: withInvitation ? invPkg.id : null,
         totalPrice: total,
         notes: form.notes,
       });
@@ -282,7 +290,7 @@ function BookingForm() {
 
     const [y, m, d] = form.date.split("-");
     const invitationLine = withInvitation
-      ? `${theme.name} (${bonus ? "bonus paket, gratis" : formatIDR(invitationPrice)})`
+      ? `Paket ${invPkg.name}, tema ${theme.name} (${invitationPrice === 0 ? "bonus paket, gratis" : formatIDR(invitationPrice)})`
       : "Tidak";
 
     const message = `Halo Admin JD Music, saya ingin menanyakan ketersediaan jadwal:
@@ -452,7 +460,7 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
             title="Undangan digital"
             description={
               bonus
-                ? "Paket yang Anda pilih sudah termasuk satu undangan digital tanpa biaya tambahan."
+                ? "Paket yang Anda pilih sudah termasuk undangan digital Eksklusif tanpa biaya. Pilih Luxury cukup dengan menambah selisihnya."
                 : "Pesan bersama paket musik untuk harga bundling yang lebih rendah dari harga satuan."
             }
           >
@@ -471,13 +479,17 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
               </span>
             </label>
             {withInvitation && (
-              <ThemePicker
-                value={themeId}
-                onChange={setThemeId}
-                priceOf={(t) => addonPrice(t, settings)}
-                listPriceOf={(t) => listPrice(t, settings)}
-                freeLabel={bonus ? "Gratis" : undefined}
-              />
+              <>
+                <p className="text-[13px] font-medium text-ink">Paket undangan</p>
+                <PackagePicker
+                  value={invPkg.id}
+                  onChange={setInvitationPackage}
+                  priceOf={(id) => bundledInvitationPrice(id, settings, bonus)}
+                  listPriceOf={(id) => listPrice(id, settings)}
+                />
+                <p className="pt-2 text-[13px] font-medium text-ink">Desain (semua tema bisa dipakai di paket mana pun)</p>
+                <ThemePicker value={themeId} onChange={setThemeId} />
+              </>
             )}
           </FormSection>
 
@@ -517,8 +529,8 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
               <SummaryRow label="Harga paket" value={pkg ? formatIDR(pkg.price) : "–"} muted={!pkg} />
               {withInvitation && (
                 <SummaryRow
-                  label={`Undangan · ${theme.name}`}
-                  value={bonus ? "Gratis" : formatIDR(invitationPrice)}
+                  label={`Undangan ${invPkg.name} · ${theme.name}`}
+                  value={invitationPrice === 0 ? "Gratis" : formatIDR(invitationPrice)}
                 />
               )}
               {savings > 0 && <SummaryRow label="Anda hemat" value={formatIDR(savings)} />}

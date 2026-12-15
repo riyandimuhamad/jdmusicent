@@ -4,7 +4,7 @@ import Link from "next/link";
 import InvitationTheme from "@/components/invitations/InvitationTheme";
 import { buildInvitation } from "@/components/invitations/invitation-data";
 import { ADMIN_COOKIE, verifyToken } from "@/lib/auth-token";
-import { publicInvitation } from "@/server/clients";
+import { isExpired, publicInvitation } from "@/server/clients";
 import { db } from "@/server/db";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }) {
   const { clientSlug } = await params;
   const client = await loadClient(clientSlug);
 
-  if (!client || client.status !== "Aktif") {
+  if (!client || client.status !== "Aktif" || isExpired(client)) {
     return {
       title: "Undangan Pernikahan",
       robots: { index: false, follow: false },
@@ -66,7 +66,8 @@ export async function generateMetadata({ params }) {
 export default async function ClientInvitationPage({ params }) {
   const { clientSlug } = await params;
   const client = await loadClient(clientSlug);
-  const isAdmin = client && client.status !== "Aktif" ? await isAdminSession() : false;
+  const expired = Boolean(client && isExpired(client));
+  const isAdmin = client && (client.status !== "Aktif" || expired) ? await isAdminSession() : false;
 
   if (!client || (client.status === "Nonaktif" && !isAdmin)) {
     return (
@@ -115,13 +116,41 @@ export default async function ClientInvitationPage({ params }) {
     );
   }
 
+  if (expired && !isAdmin) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-ivory p-8 text-center text-ink">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-brass-deep">Masa aktif berakhir</p>
+        <h1 className="mt-4 max-w-md font-serif text-[30px] font-medium leading-tight">
+          Terima kasih telah menjadi bagian dari hari bahagia kami.
+        </h1>
+        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-stone">
+          Undangan digital ini sudah tidak ditayangkan. Pemilik undangan dapat menghubungi tim JD Music untuk
+          memperpanjang masa aktif.
+        </p>
+        <a
+          href={`https://wa.me/${ADMIN_WA}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-8 rounded-full bg-navy px-6 py-3 text-[14px] font-medium text-white transition-colors hover:bg-navy-soft"
+        >
+          Hubungi JD Music
+        </a>
+      </div>
+    );
+  }
+
   const safeData = publicInvitation({ ...client, status: "Aktif" });
 
   return (
     <>
-      {isAdmin && client.status !== "Aktif" && (
+      {isAdmin && (client.status !== "Aktif" || expired) && (
         <div className="fixed inset-x-0 top-0 z-[60] bg-[#FDF7E7] px-4 py-2 text-center text-[12.5px] font-medium text-[#7A5917] shadow-sm">
-          Mode pratinjau admin · Status undangan saat ini: <strong>{client.status}</strong> (belum tayang untuk publik)
+          Mode pratinjau admin ·{" "}
+          {expired ? (
+            <>Masa aktif berakhir {client.activeUntil} (tidak tayang untuk publik)</>
+          ) : (
+            <>Status undangan saat ini: <strong>{client.status}</strong> (belum tayang untuk publik)</>
+          )}
         </div>
       )}
       <Suspense
