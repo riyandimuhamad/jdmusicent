@@ -29,7 +29,7 @@ export default function AdminSidebar() {
   // Shown to superadmins only; the server enforces the same rule on every call.
   if (user?.role === "superadmin") {
     navLinks.push(
-      { href: "/admin/settings", icon: Settings, label: "Pengaturan Harga" },
+      { href: "/admin/settings", icon: Settings, label: "Pengaturan" },
       { href: "/admin/users", icon: UserCog, label: "Manajemen Admin" }
     );
   }

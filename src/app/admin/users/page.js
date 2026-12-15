@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/components/admin/AuthContext";
 import { api } from "@/lib/api";
+import { toast, confirmDialog } from "@/components/ui/feedback";
 import { Users, Plus, ShieldAlert, Edit2, Trash2, CheckCircle, X } from "lucide-react";
 
 export default function AdminUsersPage() {
@@ -90,16 +91,17 @@ export default function AdminUsersPage() {
 
   const handleDelete = async (username) => {
     if (username === user?.username) {
-      alert("Anda tidak bisa menghapus akun Anda sendiri!");
+      toast.error("Anda tidak bisa menghapus akun Anda sendiri.");
       return;
     }
-    if (confirm(`Apakah Anda yakin ingin menghapus admin '${username}'?`)) {
+    if (await confirmDialog({ title: `Hapus admin "${username}"?`, message: "Akun ini langsung tidak bisa masuk ke panel admin.", confirmLabel: "Hapus", tone: "danger" })) {
       try {
         await api.admin.deleteUser(username);
       } catch (e) {
-        alert(e.message);
+        toast.error(e.message);
         return;
       }
+      toast.success(`Admin "${username}" dihapus.`);
       loadUsers();
     }
   };
@@ -150,11 +152,11 @@ export default function AdminUsersPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-xs font-bold text-stone mb-1">Nama Lengkap</label>
-                <input required name="name" value={formData.name} onChange={handleChange} className="w-full px-4 py-2.5 rounded-xl border border-line focus:outline-none focus:ring-1 focus:ring-brass/40 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: Budi CS" />
+                <input aria-label="Nama Lengkap" required name="name" value={formData.name} onChange={handleChange} className="w-full px-4 py-2.5 rounded-xl border border-line focus:outline-none focus:ring-1 focus:ring-brass/40 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: Budi CS" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-stone mb-1">Username (Login)</label>
-                <input required name="username" value={formData.username} onChange={handleChange} className="w-full px-4 py-2.5 rounded-xl border border-line focus:outline-none focus:ring-1 focus:ring-brass/40 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: budi_admin" />
+                <input aria-label="Username (Login)" required name="username" value={formData.username} onChange={handleChange} className="w-full px-4 py-2.5 rounded-xl border border-line focus:outline-none focus:ring-1 focus:ring-brass/40 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: budi_admin" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-stone mb-1">{editingUsername ? "Password Baru (Kosongkan jika tidak diubah)" : "Password Sementara"}</label>
@@ -162,7 +164,7 @@ export default function AdminUsersPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-stone mb-1">Role (Hak Akses)</label>
-                <select name="role" value={formData.role} onChange={handleChange} disabled={editingUsername === user?.username} className="w-full px-4 py-2.5 rounded-xl border border-line focus:outline-none focus:ring-1 focus:ring-brass/40 text-sm bg-white text-ink disabled:opacity-50">
+                <select aria-label="Role (Hak Akses)" name="role" value={formData.role} onChange={handleChange} disabled={editingUsername === user?.username} className="w-full px-4 py-2.5 rounded-xl border border-line focus:outline-none focus:ring-1 focus:ring-brass/40 text-sm bg-white text-ink disabled:opacity-50">
                   <option value="admin">Admin Biasa (Terbatas)</option>
                   <option value="superadmin">Super Admin (Akses Penuh)</option>
                 </select>

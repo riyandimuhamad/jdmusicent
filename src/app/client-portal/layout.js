@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { FeedbackHost } from "@/components/ui/feedback";
 
 export const metadata = {
   title: "Portal Klien",
@@ -24,6 +25,7 @@ export default function ClientPortalLayout({ children }) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-8">{children}</main>
+      <FeedbackHost />
     </div>
   );
 }

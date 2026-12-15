@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
+import { toast } from "@/components/ui/feedback";
 import { getPackage, SONG_LIST } from "@/data/invitation-packages";
 import { Download, RefreshCw, Users, UserCheck, UserX, Copy, CheckCircle, Link as LinkIcon, Edit, Save, Plus, Trash2, Calendar, MapPin, Music, Heart } from "lucide-react";
 
@@ -175,7 +176,7 @@ export default function ClientPortal() {
   const handleQrisUpload = async (file) => {
     if (!file) return;
     if (file.size > 25 * 1024 * 1024) {
-      alert("Ukuran file terlalu besar! Maksimal 25MB.");
+      toast.error("Ukuran file terlalu besar. Maksimal 25 MB.");
       return;
     }
     try {
@@ -183,7 +184,7 @@ export default function ClientPortal() {
       const { url } = await api.portal.upload(clientSlug, file);
       setFormData((prev) => ({ ...prev, qris: url }));
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     } finally {
       setUploadingIndex(null);
     }
@@ -225,11 +226,11 @@ export default function ClientPortal() {
     } catch (err) {
       setIsSaving(false);
       if (err.status === 401) setIsAuthenticated(false);
-      alert(err.message);
+      toast.error(err.message);
       return;
     }
     setIsSaving(false);
-    alert("Data berhasil disimpan! Undangan Anda sudah terupdate otomatis.");
+    toast.success("Tersimpan. Undangan Anda langsung diperbarui.");
   };
 
   // Gallery handlers
@@ -254,7 +255,7 @@ export default function ClientPortal() {
     
     // Photos are shrunk in the browser before upload (lib/compress-image), so camera photos are fine.
     if (file.size > 25 * 1024 * 1024) {
-      alert("Ukuran file terlalu besar! Maksimal 25MB.");
+      toast.error("Ukuran file terlalu besar. Maksimal 25 MB.");
       return;
     }
 
@@ -269,7 +270,7 @@ export default function ClientPortal() {
         return { ...prev, galleryItems: items };
       });
     } catch (err) {
-      alert(err.message || "Gagal mengunggah foto. Pastikan formatnya JPG, PNG, atau WebP.");
+      toast.error(err.message || "Gagal mengunggah foto. Pastikan formatnya JPG, PNG, atau WebP.");
     } finally {
       setUploadingIndex(null);
     }
@@ -344,7 +345,7 @@ export default function ClientPortal() {
             <form onSubmit={handleLogin} className="space-y-4 text-left">
               <div>
                 <label className="block text-xs font-bold text-stone mb-1">PIN Portal Klien</label>
-                <input
+                <input aria-label="PIN Portal Klien"
                   type="password"
                   maxLength="6"
                   value={pinInput}
@@ -395,7 +396,7 @@ export default function ClientPortal() {
           className={`flex items-center space-x-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all ${activeTab === 'form' ? 'bg-sand/50 text-ink shadow-sm' : 'text-stone hover:text-ink hover:bg-ivory'}`}
         >
           <Edit className="w-4 h-4" />
-          <span>Edit Data Undangan</span>
+          <span>Ubah Data Undangan</span>
         </button>
       </div>
 
@@ -444,7 +445,7 @@ export default function ClientPortal() {
               <form onSubmit={handleGenerateLink} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1">Nama Tamu</label>
-                  <input
+                  <input aria-label="Nama Tamu"
                     type="text"
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
@@ -455,7 +456,7 @@ export default function ClientPortal() {
                 {pkg.features.sessions && (
                   <div>
                     <label className="block text-xs font-bold text-stone mb-1">Sesi yang ditampilkan</label>
-                    <select value={guestSession} onChange={(e) => setGuestSession(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-line bg-white text-ink text-sm">
+                    <select aria-label="Sesi yang ditampilkan" value={guestSession} onChange={(e) => setGuestSession(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-line bg-white text-ink text-sm">
                       <option value="">Semua acara</option>
                       <option value="akad">Hanya akad / pemberkatan</option>
                       <option value="resepsi">Hanya resepsi</option>
@@ -552,19 +553,19 @@ export default function ClientPortal() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Nama Lengkap Mempelai Pria</label>
-                  <input type="text" name="groom" value={formData.groom || ''} onChange={handleFormChange} required className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="Nama Lengkap Mempelai Pria" type="text" name="groom" value={formData.groom || ''} onChange={handleFormChange} required className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Nama Lengkap Mempelai Wanita</label>
-                  <input type="text" name="bride" value={formData.bride || ''} onChange={handleFormChange} required className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="Nama Lengkap Mempelai Wanita" type="text" name="bride" value={formData.bride || ''} onChange={handleFormChange} required className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Nama Orang Tua (Pria)</label>
-                  <input type="text" name="parentsGroom" value={formData.parentsGroom || ''} onChange={handleFormChange} placeholder="Putra dari Bpk... & Ibu..." required className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="Nama Orang Tua (Pria)" type="text" name="parentsGroom" value={formData.parentsGroom || ''} onChange={handleFormChange} placeholder="Putra dari Bpk... & Ibu..." required className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Nama Orang Tua (Wanita)</label>
-                  <input type="text" name="parentsBride" value={formData.parentsBride || ''} onChange={handleFormChange} placeholder="Putri dari Bpk... & Ibu..." required className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="Nama Orang Tua (Wanita)" type="text" name="parentsBride" value={formData.parentsBride || ''} onChange={handleFormChange} placeholder="Putri dari Bpk... & Ibu..." required className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
               </div>
             </div>
@@ -578,21 +579,21 @@ export default function ClientPortal() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-ivory/50 p-4 rounded-2xl border border-line">
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Tanggal Akad</label>
-                  <input type="date" name="akadDate" value={formData.akadDate || ''} onChange={handleFormChange} className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
+                  <input aria-label="Tanggal Akad" type="date" name="akadDate" value={formData.akadDate || ''} onChange={handleFormChange} className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Jam Akad</label>
-                  <input type="text" name="akadTime" value={formData.akadTime || ''} onChange={handleFormChange} placeholder="08:00 - Selesai" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="Jam Akad" type="text" name="akadTime" value={formData.akadTime || ''} onChange={handleFormChange} placeholder="08:00 - Selesai" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-ivory/50 p-4 rounded-2xl border border-line mt-4">
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Tanggal Resepsi</label>
-                  <input type="date" name="resepsiDate" value={formData.resepsiDate || ''} onChange={handleFormChange} className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
+                  <input aria-label="Tanggal Resepsi" type="date" name="resepsiDate" value={formData.resepsiDate || ''} onChange={handleFormChange} className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Jam Resepsi</label>
-                  <input type="text" name="resepsiTime" value={formData.resepsiTime || ''} onChange={handleFormChange} placeholder="11:00 - 14:00 WIB" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="Jam Resepsi" type="text" name="resepsiTime" value={formData.resepsiTime || ''} onChange={handleFormChange} placeholder="11:00 - 14:00 WIB" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
               </div>
             </div>
@@ -606,15 +607,15 @@ export default function ClientPortal() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Nama Gedung / Venue</label>
-                  <input type="text" name="resepsiVenue" value={formData.resepsiVenue || ''} onChange={handleFormChange} placeholder="Contoh: Hotel Grand Sahid Jaya" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="Nama Gedung / Venue" type="text" name="resepsiVenue" value={formData.resepsiVenue || ''} onChange={handleFormChange} placeholder="Contoh: Hotel Grand Sahid Jaya" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Link Google Maps (URL Map)</label>
-                  <input type="text" name="mapUrl" value={formData.mapUrl || ''} onChange={handleFormChange} placeholder="https://goo.gl/maps/..." className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="Link Google Maps (URL Map)" type="text" name="mapUrl" value={formData.mapUrl || ''} onChange={handleFormChange} placeholder="https://goo.gl/maps/..." className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-xs font-bold text-stone mb-1.5">Alamat Lengkap</label>
-                  <textarea name="resepsiAddress" value={formData.resepsiAddress || ''} onChange={handleFormChange} rows="2" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass resize-none" />
+                  <textarea aria-label="Alamat Lengkap" name="resepsiAddress" value={formData.resepsiAddress || ''} onChange={handleFormChange} rows="2" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass resize-none" />
                 </div>
               </div>
             </div>
@@ -696,15 +697,15 @@ export default function ClientPortal() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Nama Bank / E-Wallet</label>
-                  <input type="text" name="bank" value={formData.bank || ''} onChange={handleFormChange} placeholder="Contoh: BCA / Gopay" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="Nama Bank / E-Wallet" type="text" name="bank" value={formData.bank || ''} onChange={handleFormChange} placeholder="Contoh: BCA / Gopay" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">No. Rekening / No. HP</label>
-                  <input type="text" name="account" value={formData.account || ''} onChange={handleFormChange} className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="No. Rekening / No. HP" type="text" name="account" value={formData.account || ''} onChange={handleFormChange} className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Atas Nama</label>
-                  <input type="text" name="accountName" value={formData.accountName || ''} onChange={handleFormChange} className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="Atas Nama" type="text" name="accountName" value={formData.accountName || ''} onChange={handleFormChange} className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
               </div>
               {formData.extraAccounts.slice(0, pkg.limits.accounts - 1).map((acc, i) => (
@@ -712,7 +713,7 @@ export default function ClientPortal() {
                   {[["bank", `Bank / e-wallet ${i + 2}`], ["account", "No. rekening / HP"], ["name", "Atas nama"]].map(([field, label]) => (
                     <div key={field}>
                       <label className="block text-xs font-bold text-stone mb-1.5">{label}</label>
-                      <input type="text" value={acc[field]} onChange={(e) => setExtraAccount(i, field, e.target.value)} className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                      <input type="text" aria-label={field === "bank" ? label : `${label} (rekening ${i + 2})`} value={acc[field]} onChange={(e) => setExtraAccount(i, field, e.target.value)} className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                     </div>
                   ))}
                 </div>
@@ -741,7 +742,7 @@ export default function ClientPortal() {
               {pkg.features.giftAddress && (
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1.5">Alamat Kirim Kado</label>
-                  <input type="text" name="giftAddress" value={formData.giftAddress || ''} onChange={handleFormChange} placeholder="Alamat lengkap untuk kado fisik" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                  <input aria-label="Alamat Kirim Kado" type="text" name="giftAddress" value={formData.giftAddress || ''} onChange={handleFormChange} placeholder="Alamat lengkap untuk kado fisik" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
               )}
             </div>
@@ -766,12 +767,12 @@ export default function ClientPortal() {
                 <p className="text-xs text-stone -mt-2">Hingga {pkg.limits.storyItems} momen, ditampilkan sebagai linimasa.</p>
                 {formData.story.map((item, i) => (
                   <div key={i} className="grid grid-cols-1 md:grid-cols-[120px_1fr_auto] gap-3 rounded-xl border border-line bg-ivory/70 p-3">
-                    <input value={item.date} onChange={(e) => setStory(i, "date", e.target.value)} placeholder="2019" className="px-3 py-2 rounded-lg border border-line bg-ivory/70 text-ink text-sm" />
-                    <input value={item.title} onChange={(e) => setStory(i, "title", e.target.value)} placeholder="Pertama bertemu" className="px-3 py-2 rounded-lg border border-line bg-ivory/70 text-ink text-sm" />
-                    <button type="button" onClick={() => setFormData((p) => ({ ...p, story: p.story.filter((_, j) => j !== i) }))} className="p-2 bg-red-500/10 text-red-700 hover:bg-red-500/20 rounded-lg" aria-label="Hapus momen">
+                    <input aria-label={`Waktu momen ${i + 1}`} value={item.date} onChange={(e) => setStory(i, "date", e.target.value)} placeholder="2019" className="px-3 py-2 rounded-lg border border-line bg-ivory/70 text-ink text-sm" />
+                    <input aria-label={`Judul momen ${i + 1}`} value={item.title} onChange={(e) => setStory(i, "title", e.target.value)} placeholder="Pertama bertemu" className="px-3 py-2 rounded-lg border border-line bg-ivory/70 text-ink text-sm" />
+                    <button type="button" onClick={() => setFormData((p) => ({ ...p, story: p.story.filter((_, j) => j !== i) }))} className="p-2 bg-red-500/10 text-red-700 hover:bg-red-500/20 rounded-lg" aria-label={`Hapus momen ${i + 1}`}>
                       <Trash2 className="w-4 h-4" />
                     </button>
-                    <textarea value={item.text} onChange={(e) => setStory(i, "text", e.target.value)} rows={2} placeholder="Cerita singkat" className="md:col-span-3 px-3 py-2 rounded-lg border border-line bg-ivory/70 text-ink text-sm" />
+                    <textarea aria-label={`Cerita momen ${i + 1}`} value={item.text} onChange={(e) => setStory(i, "text", e.target.value)} rows={2} placeholder="Cerita singkat" className="md:col-span-3 px-3 py-2 rounded-lg border border-line bg-ivory/70 text-ink text-sm" />
                   </div>
                 ))}
               </div>
@@ -787,13 +788,13 @@ export default function ClientPortal() {
                   {pkg.features.video && (
                     <div>
                       <label className="block text-xs font-bold text-stone mb-1.5">Video Prewedding (YouTube)</label>
-                      <input type="url" name="videoUrl" value={formData.videoUrl || ''} onChange={handleFormChange} placeholder="https://youtu.be/…" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                      <input aria-label="Video Prewedding (YouTube)" type="url" name="videoUrl" value={formData.videoUrl || ''} onChange={handleFormChange} placeholder="https://youtu.be/…" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                     </div>
                   )}
                   {pkg.features.livestream && (
                     <div>
                       <label className="block text-xs font-bold text-stone mb-1.5">Tautan Siaran Langsung (opsional)</label>
-                      <input type="url" name="livestreamUrl" value={formData.livestreamUrl || ''} onChange={handleFormChange} placeholder="YouTube Live atau Zoom" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                      <input aria-label="Tautan Siaran Langsung (opsional)" type="url" name="livestreamUrl" value={formData.livestreamUrl || ''} onChange={handleFormChange} placeholder="YouTube Live atau Zoom" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                     </div>
                   )}
                 </div>
@@ -823,17 +824,17 @@ export default function ClientPortal() {
                   <>
                     <div>
                       <label className="block text-xs font-bold text-stone mb-1.5">Judul Lagu</label>
-                      <input type="text" name="bgmTitle" value={formData.bgmTitle || ''} onChange={handleFormChange} placeholder="Artis - Judul" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                      <input aria-label="Judul Lagu" type="text" name="bgmTitle" value={formData.bgmTitle || ''} onChange={handleFormChange} placeholder="Artis - Judul" className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                     </div>
                     <div className="md:col-span-2">
                       <label className="block text-xs font-bold text-stone mb-1.5">Link referensi lagu (YouTube, Spotify, dll.)</label>
-                      <input type="text" name="bgmRef" value={formData.bgmRef || ''} onChange={handleFormChange} placeholder="https://..." className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
+                      <input aria-label="Link referensi lagu (YouTube, Spotify, dll.)" type="text" name="bgmRef" value={formData.bgmRef || ''} onChange={handleFormChange} placeholder="https://..." className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                     </div>
                   </>
                 ) : (
                   <div className="md:col-span-3">
                     <label className="block text-xs font-bold text-stone mb-1.5">Pilih Lagu</label>
-                    <select name="bgmTitle" value={formData.bgmTitle || ''} onChange={handleFormChange} className="w-full px-4 py-2.5 rounded-xl border border-line bg-white text-ink text-sm">
+                    <select aria-label="Pilih Lagu" name="bgmTitle" value={formData.bgmTitle || ''} onChange={handleFormChange} className="w-full px-4 py-2.5 rounded-xl border border-line bg-white text-ink text-sm">
                       <option value="">Pilihkan oleh tim</option>
                       {SONG_LIST.map((song) => <option key={song} value={song}>{song}</option>)}
                     </select>

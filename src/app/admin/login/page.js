@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useAuth } from "@/components/admin/AuthContext";
 import Image from "next/image";
-import { LogIn, User, Lock, AlertCircle } from "lucide-react";
+import { LogIn, User, Lock, AlertCircle, Eye, EyeOff } from "lucide-react";
 
 export default function AdminLoginPage() {
   const { login } = useAuth();
@@ -11,6 +11,8 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -93,7 +95,9 @@ export default function AdminLoginPage() {
                 <label htmlFor="admin-password" className="block text-[13px] font-medium text-ink">Password</label>
                 <button
                   type="button"
-                  onClick={() => alert("Silakan hubungi Super Admin untuk mereset password Anda.")}
+                  onClick={() => setShowForgot((v) => !v)}
+                  aria-expanded={showForgot}
+                  aria-controls="forgot-hint"
                   className="text-[12.5px] text-brass-deep underline-offset-4 hover:underline"
                 >
                   Lupa password?
@@ -103,15 +107,29 @@ export default function AdminLoginPage() {
                 <Lock className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-stone" />
                 <input
                   id="admin-password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className={field}
+                  className={`${field} pr-11`}
                   placeholder="••••••••"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone transition-colors hover:text-ink"
+                  aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" /> : <Eye className="h-[18px] w-[18px]" aria-hidden="true" />}
+                </button>
               </div>
+              {showForgot && (
+                <p id="forgot-hint" className="mt-2 rounded-xl bg-sand/40 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink">
+                  Password hanya bisa direset oleh Super Admin lewat menu Manajemen Admin. Hubungi Super Admin tim JD Music.
+                </p>
+              )}
             </div>
 
             <button

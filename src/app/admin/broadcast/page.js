@@ -62,7 +62,7 @@ export default function AdminBroadcastPage() {
 
           <div className="mb-6">
             <label className="block text-xs font-bold text-stone mb-2">Pilih Klien (Untuk Preview Link)</label>
-            <select 
+            <select aria-label="Pilih Klien (Untuk Preview Link)" 
               value={selectedClient}
               onChange={(e) => setSelectedClient(e.target.value)}
               className="w-full px-4 py-3 rounded-xl border border-line focus:outline-none focus:ring-1 focus:ring-brass/40 text-sm bg-white text-ink"
@@ -75,11 +75,12 @@ export default function AdminBroadcastPage() {
 
           <div className="flex-1 flex flex-col min-h-[300px] mb-6">
             <div className="space-y-2 mb-4">
-              <label className="block text-xs font-bold text-stone">Teks Template Broadcast</label>
+              <label htmlFor="broadcast-template" className="block text-xs font-bold text-stone">Teks Template Broadcast</label>
               <p className="text-xs text-stone/80">Gunakan tag <code>[NAMA_TAMU]</code>, <code>[LINK_UNDANGAN]</code>, dan <code>[NAMA_PENGANTIN]</code> untuk variabel otomatis.</p>
             </div>
 
             <textarea 
+              id="broadcast-template"
               value={template}
               onChange={(e) => setTemplate(e.target.value)}
               className="w-full flex-1 min-h-[250px] px-4 py-3 rounded-xl border border-line focus:outline-none focus:border-brass focus:ring-1 focus:ring-brass/40 resize-none text-sm text-ink font-mono bg-ivory/70"

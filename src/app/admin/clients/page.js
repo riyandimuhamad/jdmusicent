@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Plus, Globe, Link as LinkIcon, Search, Copy, CheckCircle, RefreshCw, Music } from "lucide-react";
 import { api } from "@/lib/api";
+import { toast, confirmDialog, promptDialog } from "@/components/ui/feedback";
 import themesData from "@/data/themes.json";
 import { cn } from "@/lib/utils";
 import { clientPackageId, getPackage, INVITATION_PACKAGES } from "@/data/invitation-packages";
@@ -12,6 +13,7 @@ export default function AdminClientsPage() {
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [statusFilter, setStatusFilter] = useState('Semua');
+  const [query, setQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
   const [copiedPortalId, setCopiedPortalId] = useState(null);
   const [copiedPinId, setCopiedPinId] = useState(null);
@@ -40,7 +42,7 @@ export default function AdminClientsPage() {
     try {
       setClients(await api.admin.getClients());
     } catch (e) {
-      alert(e.message);
+      toast.error(e.message);
     }
     setLoading(false);
   }
@@ -69,7 +71,7 @@ export default function AdminClientsPage() {
   const uploadMusic = async (file, busyKey) => {
     if (!file) return null;
     if (file.size > 12 * 1024 * 1024) {
-      alert("Ukuran audio maksimal 12 MB.");
+      toast.error("Ukuran audio maksimal 12 MB.");
       return null;
     }
     setMusicBusy(busyKey);
@@ -77,7 +79,7 @@ export default function AdminClientsPage() {
       const { url } = await api.admin.uploadMusic(file);
       return url;
     } catch (e) {
-      alert(e.message);
+      toast.error(e.message);
       return null;
     } finally {
       setMusicBusy(null);
@@ -88,48 +90,52 @@ export default function AdminClientsPage() {
     const url = await uploadMusic(file, client.id);
     if (!url) return;
     const suggested = client.assets?.bgmTitle || file.name.replace(/\.[^.]+$/, "");
-    const title = window.prompt("Judul lagu yang tampil di undangan:", suggested);
+    const title = await promptDialog({ title: "Judul lagu", label: "Judul yang tampil di undangan", defaultValue: suggested, placeholder: "Judul – Penyanyi" });
     if (title === null) return;
     try {
       await api.admin.updateClient(client.id, { assets: { bgmUrl: url, bgmTitle: title } });
       setClients((prev) => prev.map((c) => (c.id === client.id ? { ...c, assets: { ...(c.assets || {}), bgmUrl: url, bgmTitle: title } } : c)));
+      toast.success("Lagu latar terpasang.");
     } catch (e) {
-      alert(e.message);
+      toast.error(e.message);
     }
   };
 
   const handleTierChange = async (slug, tier) => {
     const pkg = getPackage(tier);
-    if (!window.confirm(`Ubah paket klien ini menjadi ${pkg.name}? Foto, rekening, dan fitur di luar paket akan dipangkas.`)) return;
+    if (!(await confirmDialog({ title: `Ubah paket menjadi ${pkg.name}?`, message: "Foto, rekening, dan fitur di luar paket ini akan dipangkas.", confirmLabel: "Ubah paket" }))) return;
     try {
       await api.admin.updateClient(slug, { tier });
     } catch (e) {
-      alert(e.message);
+      toast.error(e.message);
     }
     await loadClients();
   };
 
   const handleActiveUntil = async (client) => {
-    const value = window.prompt(
-      "Tayang sampai tanggal (YYYY-MM-DD). Kosongkan untuk tanpa batas.",
-      client.activeUntil || ""
-    );
+    const value = await promptDialog({
+      title: "Masa tayang undangan",
+      label: "Tayang sampai tanggal",
+      type: "date",
+      defaultValue: client.activeUntil || "",
+      hint: "Kosongkan untuk tanpa batas.",
+    });
     if (value === null) return;
     try {
       await api.admin.updateClient(client.id, { activeUntil: value.trim() });
     } catch (e) {
-      alert(e.message);
+      toast.error(e.message);
     }
     await loadClients();
   };
 
   const handleStatusChange = async (slug, newStatus) => {
-    const isConfirmed = window.confirm(`Apakah Anda yakin ingin mengubah status klien ini menjadi ${newStatus}?`);
+    const isConfirmed = await confirmDialog({ title: "Ubah status klien?", message: `Status akan diubah menjadi "${newStatus}".`, confirmLabel: "Ubah status", tone: newStatus === "Diarsipkan" ? "danger" : undefined });
     if (isConfirmed) {
       try {
         await api.admin.updateClient(slug, { status: newStatus });
       } catch (e) {
-        alert(e.message);
+        toast.error(e.message);
       }
       await loadClients();
     }
@@ -156,7 +162,7 @@ export default function AdminClientsPage() {
   const handleGalleryFileChange = (index, file) => {
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      alert("Ukuran file maksimal 2MB!");
+      toast.error("Ukuran foto maksimal 2 MB.");
       return;
     }
     const reader = new FileReader();
@@ -199,12 +205,12 @@ export default function AdminClientsPage() {
   };
 
   const handleDeleteClient = async (slug) => {
-    const isConfirmed = window.confirm(`PERINGATAN: Apakah Anda yakin ingin menghapus data klien ini secara permanen? Data yang dihapus tidak dapat dikembalikan.`);
+    const isConfirmed = await confirmDialog({ title: "Hapus klien ini?", message: "Data undangan, foto, dan ucapan tamu dihapus permanen dan tidak bisa dikembalikan.", confirmLabel: "Hapus permanen", tone: "danger" });
     if (isConfirmed) {
       try {
         await api.admin.deleteClient(slug);
       } catch (e) {
-        alert(e.message);
+        toast.error(e.message);
       }
       await loadClients();
     }
@@ -248,7 +254,7 @@ export default function AdminClientsPage() {
     try {
       await api.admin.addClient(newClient);
     } catch (e) {
-      alert(e.message);
+      toast.error(e.message);
       return;
     }
     await loadClients();
@@ -268,7 +274,9 @@ export default function AdminClientsPage() {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const q = query.trim().toLowerCase();
   const filteredClients = clients.filter(c => {
+    if (q && ![c.id, c.groom, c.bride, c.groomNick, c.brideNick, c.short].some((v) => String(v || '').toLowerCase().includes(q))) return false;
     if (statusFilter === 'Semua') return true;
     return (c.status || 'Aktif') === statusFilter;
   });
@@ -299,26 +307,26 @@ export default function AdminClientsPage() {
                 <h3 className="font-semibold text-ink/80 text-sm">A. Data Mempelai</h3>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1">Nama Pria</label>
-                  <input required name="groom" value={formData.groom} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: Dilan Saputra" />
+                  <input aria-label="Nama Pria" required name="groom" value={formData.groom} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: Dilan Saputra" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1">Nama Wanita</label>
-                  <input required name="bride" value={formData.bride} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: Milea Adnan" />
+                  <input aria-label="Nama Wanita" required name="bride" value={formData.bride} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: Milea Adnan" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-stone mb-1">Inisial (Singkat)</label>
-                    <input name="short" value={formData.short} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="D & M" />
+                    <input aria-label="Inisial (Singkat)" name="short" value={formData.short} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="D & M" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-stone mb-1">Tema Desain</label>
-                    <select name="themeId" value={formData.themeId} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink">
+                    <select aria-label="Tema Desain" name="themeId" value={formData.themeId} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink">
                       {themesData.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                     </select>
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-stone mb-1">Paket</label>
-                    <select name="tier" value={formData.tier} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink">
+                    <select aria-label="Paket" name="tier" value={formData.tier} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink">
                       {INVITATION_PACKAGES.map(p => <option key={p.id} value={p.id}>{p.name} · {p.limits.photos} foto · {p.activeMonths} bln</option>)}
                     </select>
                   </div>
@@ -331,26 +339,26 @@ export default function AdminClientsPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-stone mb-1">Tanggal Akad</label>
-                    <input type="date" required name="akadDate" value={formData.akadDate} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
+                    <input aria-label="Tanggal Akad" type="date" required name="akadDate" value={formData.akadDate} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-stone mb-1">Waktu Akad</label>
-                    <input name="akadTime" value={formData.akadTime} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: 08.00 - 10.00 WIB" />
+                    <input aria-label="Waktu Akad" name="akadTime" value={formData.akadTime} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: 08.00 - 10.00 WIB" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-stone mb-1">Tanggal Resepsi</label>
-                    <input type="date" name="resepsiDate" value={formData.resepsiDate} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
+                    <input aria-label="Tanggal Resepsi" type="date" name="resepsiDate" value={formData.resepsiDate} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-stone mb-1">Waktu Resepsi</label>
-                    <input name="resepsiTime" value={formData.resepsiTime} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: 11.00 - 14.00 WIB" />
+                    <input aria-label="Waktu Resepsi" name="resepsiTime" value={formData.resepsiTime} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: 11.00 - 14.00 WIB" />
                   </div>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1">Lokasi Resepsi</label>
-                  <input name="resepsiVenue" value={formData.resepsiVenue} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: Gedung Sate" />
+                  <input aria-label="Lokasi Resepsi" name="resepsiVenue" value={formData.resepsiVenue} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: Gedung Sate" />
                 </div>
               </div>
 
@@ -364,11 +372,11 @@ export default function AdminClientsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-[11px] font-bold text-stone mb-1">Judul Lagu</label>
-                      <input name="bgmTitle" value={formData.bgmTitle} onChange={handleChange} className="w-full px-3 py-2 rounded-lg border border-line text-xs bg-white text-ink placeholder-stone/60" placeholder="Contoh: A Thousand Years" />
+                      <input aria-label="Judul Lagu" name="bgmTitle" value={formData.bgmTitle} onChange={handleChange} className="w-full px-3 py-2 rounded-lg border border-line text-xs bg-white text-ink placeholder-stone/60" placeholder="Contoh: A Thousand Years" />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-stone mb-1">URL Tautan Lagu</label>
-                      <input name="bgmUrl" value={formData.bgmUrl} onChange={handleChange} className="w-full px-3 py-2 rounded-lg border border-line text-xs bg-white text-ink placeholder-stone/60" placeholder="https://... atau unggah di bawah" />
+                      <input aria-label="URL Tautan Lagu" name="bgmUrl" value={formData.bgmUrl} onChange={handleChange} className="w-full px-3 py-2 rounded-lg border border-line text-xs bg-white text-ink placeholder-stone/60" placeholder="https://... atau unggah di bawah" />
                       <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-brass-deep hover:underline">
                         <Music className="h-3.5 w-3.5" />
                         {musicBusy === "form" ? "Mengunggah..." : "Unggah MP3/M4A (maks 12 MB)"}
@@ -389,7 +397,7 @@ export default function AdminClientsPage() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-stone mb-1">Mulai dari Detik Ke-</label>
-                    <input name="bgmStart" value={formData.bgmStart} onChange={handleChange} className="w-full md:w-1/2 px-3 py-2 rounded-lg border border-line text-xs bg-white text-ink placeholder-stone/60" placeholder="Contoh: 01:15" />
+                    <input aria-label="Mulai dari Detik Ke-" name="bgmStart" value={formData.bgmStart} onChange={handleChange} className="w-full md:w-1/2 px-3 py-2 rounded-lg border border-line text-xs bg-white text-ink placeholder-stone/60" placeholder="Contoh: 01:15" />
                   </div>
                 </div>
 
@@ -455,16 +463,16 @@ export default function AdminClientsPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-stone mb-1">Nama Bank / e-Wallet</label>
-                    <input name="bank" value={formData.bank} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line text-sm bg-white text-ink placeholder-stone/60" placeholder="BCA / GoPay" />
+                    <input aria-label="Nama Bank / e-Wallet" name="bank" value={formData.bank} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line text-sm bg-white text-ink placeholder-stone/60" placeholder="BCA / GoPay" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-stone mb-1">Nomor Rekening</label>
-                    <input name="account" value={formData.account} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line text-sm bg-white text-ink placeholder-stone/60" placeholder="1234567890" />
+                    <input aria-label="Nomor Rekening" name="account" value={formData.account} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line text-sm bg-white text-ink placeholder-stone/60" placeholder="1234567890" />
                   </div>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone mb-1">Atas Nama</label>
-                  <input name="accountName" value={formData.accountName} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line text-sm bg-white text-ink placeholder-stone/60" placeholder="Dilan Saputra" />
+                  <input aria-label="Atas Nama" name="accountName" value={formData.accountName} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line text-sm bg-white text-ink placeholder-stone/60" placeholder="Dilan Saputra" />
                 </div>
               </div>
 
@@ -488,6 +496,7 @@ export default function AdminClientsPage() {
           </h3>
           <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-3 w-full sm:w-auto">
             <select 
+              aria-label="Saring status klien"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="px-3 py-2 rounded-lg border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brass/30 bg-white text-ink w-full sm:w-auto"
@@ -500,12 +509,12 @@ export default function AdminClientsPage() {
             <div className="relative w-full sm:w-auto flex items-center space-x-2">
               <div className="relative w-full">
                 <Search className="w-4 h-4 text-stone absolute left-3 top-1/2 -translate-y-1/2" />
-                <input type="text" placeholder="Cari klien..." className="pl-9 pr-4 py-2 rounded-lg border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brass/30 w-full sm:w-64 bg-white text-ink placeholder-stone/60" />
+                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Cari klien" placeholder="Cari nama mempelai atau alamat..." className="pl-9 pr-4 py-2 rounded-lg border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brass/30 w-full sm:w-64 bg-white text-ink placeholder-stone/60" />
               </div>
               <button 
                 onClick={loadClients}
                 className="p-2 rounded-lg border border-line text-stone hover:text-ink hover:bg-sand/40 transition-colors"
-                title="Refresh Data"
+                title="Muat ulang data" aria-label="Muat ulang data"
               >
                 <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-brass-deep")} />
               </button>
@@ -563,7 +572,7 @@ export default function AdminClientsPage() {
                         value={clientPackageId(client, themesData)}
                         onChange={(e) => handleTierChange(client.id, e.target.value)}
                         className="px-2 py-1.5 border border-line rounded-lg bg-white text-ink text-xs font-semibold"
-                        aria-label={`Paket ${client.short}`}
+                        aria-label={`Paket ${client.short || client.id}`}
                       >
                         {INVITATION_PACKAGES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                       </select>
@@ -621,6 +630,7 @@ export default function AdminClientsPage() {
                           <span>{copiedPortalId === client.id ? 'Tersalin!' : 'Portal'}</span>
                         </button>
                         <select
+                          aria-label={`Status ${client.short || client.id}`}
                           value={client.status || 'Aktif'}
                           onChange={(e) => handleStatusChange(client.id, e.target.value)}
                           className="px-2 py-1.5 border border-line rounded-lg focus:outline-none focus:ring-1 focus:ring-brass/30 bg-white text-ink text-xs font-semibold"
@@ -640,6 +650,13 @@ export default function AdminClientsPage() {
                     </td>
                   </tr>
                 ))}
+                {filteredClients.length === 0 && (
+                  <tr>
+                    <td colSpan="7" className="px-6 py-10 text-center text-stone">
+                      {clients.length === 0 ? "Belum ada klien undangan." : "Tidak ada klien yang cocok dengan pencarian atau filter ini."}
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

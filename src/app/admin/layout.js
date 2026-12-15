@@ -3,6 +3,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminContentWrapper from "@/components/admin/AdminContentWrapper";
 import { AuthProvider } from "@/components/admin/AuthContext";
 import { SidebarProvider } from "@/components/admin/SidebarContext";
+import { FeedbackHost } from "@/components/ui/feedback";
 
 export const metadata = {
   title: "Panel Admin",
@@ -22,6 +23,7 @@ export default function AdminLayout({ children }) {
             {children}
           </AdminContentWrapper>
         </div>
+        <FeedbackHost />
       </SidebarProvider>
     </AuthProvider>
   );

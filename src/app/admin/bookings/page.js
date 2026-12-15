@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { formatIDR, cn } from "@/lib/utils";
 import { api } from "@/lib/api";
+import { toast, confirmDialog } from "@/components/ui/feedback";
 import { CalendarDays, Search, CheckCircle, XCircle, Clock, Eye, X, MapPin, Music, Phone, RefreshCw, Trash2 } from "lucide-react";
 
 export default function AdminBookingsPage() {
@@ -10,6 +11,7 @@ export default function AdminBookingsPage() {
   const [loading, setLoading] = useState(true);
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [statusFilter, setStatusFilter] = useState('Semua');
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     loadBookings();
@@ -21,7 +23,7 @@ export default function AdminBookingsPage() {
     try {
       data = await api.admin.getBookings();
     } catch (e) {
-      alert(e.message);
+      toast.error(e.message);
     }
     // Sort by created_at descending
     const sorted = data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
@@ -30,7 +32,7 @@ export default function AdminBookingsPage() {
   }
 
   const handleStatusChange = async (id, newStatus) => {
-    const isConfirmed = window.confirm(`Apakah Anda yakin ingin mengubah status pesanan menjadi "${newStatus}"?`);
+    const isConfirmed = await confirmDialog({ title: "Ubah status pesanan?", message: `Status akan diubah menjadi "${newStatus}".`, confirmLabel: "Ubah status" });
     if (!isConfirmed) {
       // Re-load to reset the select dropdown to its original value if canceled
       await loadBookings();
@@ -39,18 +41,18 @@ export default function AdminBookingsPage() {
     try {
       await api.admin.updateBookingStatus(id, newStatus);
     } catch (e) {
-      alert(e.message);
+      toast.error(e.message);
     }
     await loadBookings();
   };
 
   const handleDeleteBooking = async (id) => {
-    const isConfirmed = window.confirm(`PERINGATAN: Apakah Anda yakin ingin menghapus data pesanan ini secara permanen?`);
+    const isConfirmed = await confirmDialog({ title: "Hapus pesanan ini?", message: "Data pesanan dihapus permanen dan tidak bisa dikembalikan.", confirmLabel: "Hapus permanen", tone: "danger" });
     if (isConfirmed) {
       try {
         await api.admin.deleteBooking(id);
       } catch (e) {
-        alert(e.message);
+        toast.error(e.message);
       }
       await loadBookings();
     }
@@ -83,7 +85,9 @@ export default function AdminBookingsPage() {
     }
   };
 
+  const q = query.trim().toLowerCase();
   const filteredBookings = bookings.filter(b => {
+    if (q && ![b.name, b.whatsapp, b.venue, b.packageName, b.themeName].some((v) => String(v || '').toLowerCase().includes(q))) return false;
     if (statusFilter === 'Semua') return true;
     return b.status === statusFilter;
   });
@@ -98,13 +102,14 @@ export default function AdminBookingsPage() {
       </div>
 
       <div className="bg-white rounded-3xl border border-line shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-line flex justify-between items-center bg-transparent">
+        <div className="p-6 border-b border-line flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center bg-transparent">
           <h3 className="font-bold text-ink flex items-center space-x-2">
             <CalendarDays className="w-5 h-5 text-brass-deep" />
             <span>Daftar Pesanan Masuk</span>
           </h3>
           <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-3 w-full sm:w-auto">
             <select 
+              aria-label="Saring status pesanan"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="px-3 py-2 rounded-lg border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brass/30 bg-white text-ink w-full sm:w-auto"
@@ -117,12 +122,12 @@ export default function AdminBookingsPage() {
             <div className="flex items-center space-x-2 w-full sm:w-auto">
               <div className="relative w-full">
                 <Search className="w-4 h-4 text-stone absolute left-3 top-1/2 -translate-y-1/2" />
-                <input type="text" placeholder="Cari pemesan..." className="pl-9 pr-4 py-2 rounded-lg border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brass/30 w-full sm:w-64 bg-white text-ink placeholder-stone/60" />
+                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Cari pemesan" placeholder="Cari nama, nomor, atau venue..." className="pl-9 pr-4 py-2 rounded-lg border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brass/30 w-full sm:w-64 bg-white text-ink placeholder-stone/60" />
               </div>
               <button 
                 onClick={loadBookings}
               className="p-2 rounded-lg border border-line text-stone hover:text-ink hover:bg-sand/40 transition-colors"
-              title="Refresh Data"
+              title="Muat ulang data" aria-label="Muat ulang data"
             >
               <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-brass-deep")} />
             </button>
@@ -174,11 +179,12 @@ export default function AdminBookingsPage() {
                         <button 
                           onClick={() => setSelectedBooking(booking)}
                           className="flex items-center justify-center w-[34px] h-[34px] rounded-lg border border-line text-ink/80 hover:bg-brass/10 hover:text-brass-deep hover:border-brass/50 transition-colors"
-                          title="Lihat Detail"
+                          title="Lihat detail" aria-label={`Lihat detail pesanan ${booking.name}`}
                         >
                           <Eye className="w-4 h-4" />
                         </button>
                         <select
+                          aria-label={`Status pesanan ${booking.name}`}
                           value={booking.status}
                           onChange={(e) => handleStatusChange(booking.id, e.target.value)}
                           className="text-xs h-[34px] border border-line rounded-lg px-2 focus:outline-none focus:ring-1 focus:ring-brass/30 bg-white text-ink"
@@ -199,9 +205,11 @@ export default function AdminBookingsPage() {
                   </tr>
                 ))}
                 
-                {bookings.length === 0 && (
+                {filteredBookings.length === 0 && (
                   <tr>
-                    <td colSpan="6" className="px-6 py-8 text-center text-stone">Belum ada pesanan masuk.</td>
+                    <td colSpan="6" className="px-6 py-10 text-center text-stone">
+                      {bookings.length === 0 ? "Belum ada pesanan masuk." : "Tidak ada pesanan yang cocok dengan pencarian atau filter ini."}
+                    </td>
                   </tr>
                 )}
               </tbody>

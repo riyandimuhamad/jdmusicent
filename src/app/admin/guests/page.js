@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { toast, confirmDialog } from "@/components/ui/feedback";
 import { CheckCircle, XCircle, Download, Trash2 } from "lucide-react";
 
 export default function AdminGuestsPage() {
@@ -32,12 +33,13 @@ export default function AdminGuestsPage() {
   }, [selectedClient]);
 
   const handleDelete = async (guest) => {
-    if (!window.confirm(`Hapus ucapan dari "${guest.name}"? Ucapan ini tidak akan tampil lagi di undangan.`)) return;
+    if (!(await confirmDialog({ title: `Hapus ucapan dari "${guest.name}"?`, message: "Ucapan ini tidak akan tampil lagi di undangan.", confirmLabel: "Hapus", tone: "danger" }))) return;
     try {
       await api.admin.deleteGuest(guest.id);
       setGuests((list) => list.filter((g) => g.id !== guest.id));
+      toast.success("Ucapan dihapus.");
     } catch (e) {
-      alert(e.message);
+      toast.error(e.message);
     }
   };
 
@@ -50,7 +52,7 @@ export default function AdminGuestsPage() {
 
   const handleExportCSV = () => {
     if (guests.length === 0) {
-      alert("Tidak ada data tamu untuk di-export.");
+      toast.info("Belum ada data tamu untuk diekspor.");
       return;
     }
 
@@ -94,26 +96,26 @@ export default function AdminGuestsPage() {
         </div>
         
         <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
-          <div className="flex items-center space-x-2">
-            <label className="text-sm font-semibold text-ink/80">Filter Klien:</label>
-            <select 
+          <div className="flex items-center gap-2">
+            <label htmlFor="guest-client-filter" className="whitespace-nowrap text-sm font-medium text-ink/80">Klien</label>
+            <select id="guest-client-filter"
               value={selectedClient}
               onChange={(e) => setSelectedClient(e.target.value)}
               className="px-3 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink"
             >
               <option value="all">Semua Klien</option>
               {clients.map(c => (
-                <option key={c.id} value={c.id}>{c.short} ({c.id})</option>
+                <option key={c.id} value={c.id}>{c.short || [c.groomNick || c.groom, c.brideNick || c.bride].filter(Boolean).join(" & ") || c.id}</option>
               ))}
             </select>
           </div>
           
           <button 
             onClick={handleExportCSV}
-            className="bg-green-600/20 hover:bg-green-600/40 border border-green-500/30 text-green-700 px-4 py-2 rounded-lg font-bold text-sm transition-colors flex items-center space-x-2"
+            className="flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-brass hover:text-brass-deep"
           >
-            <Download className="w-4 h-4" />
-            <span>Export CSV</span>
+            <Download className="w-4 h-4" aria-hidden="true" />
+            <span>Ekspor CSV</span>
           </button>
         </div>
       </div>

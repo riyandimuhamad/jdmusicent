@@ -9,7 +9,7 @@
 >   bisa melihat pratinjau dan memperpanjang dari Manajemen Klien.
 > - **Arsip kenangan:** dicoret.
 > - **Harga:** Premium Rp115rb (coret Rp150rb), Eksklusif Rp140rb (coret Rp200rb),
->   Luxury **Rp229rb (coret Rp299rb)**. Bisa diubah di admin, Pengaturan Harga.
+>   Luxury **Rp229rb (coret Rp299rb)**. Bisa diubah di admin, Pengaturan.
 > - **QR check-in:** tidak dibuat (pengembangan nanti, butuh tim JD di lokasi).
 > - **Alamat khusus:** tidak dibuat.
 > - **Lagu demo:** diganti komposisi piano orisinal (`public/audio/demo-wedding.mp3`,

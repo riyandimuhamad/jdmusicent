@@ -7,6 +7,7 @@ import { Bell, Menu } from "lucide-react";
 import { useAuth } from "@/components/admin/AuthContext";
 import { useSidebar } from "@/components/admin/SidebarContext";
 import { api } from "@/lib/api";
+import { toast, confirmDialog } from "@/components/ui/feedback";
 
 export default function AdminContentWrapper({ children }) {
   const pathname = usePathname();
@@ -102,15 +103,15 @@ export default function AdminContentWrapper({ children }) {
                             {notif.type === "expiry" && (
                               <button
                                 onClick={async () => {
-                                  if (!window.confirm("Apakah Anda yakin ingin mengarsipkan klien ini?")) return;
+                                  if (!(await confirmDialog({ title: "Arsipkan klien ini?", message: "Undangan dan portalnya tidak bisa dibuka lagi sampai statusnya diubah.", confirmLabel: "Arsipkan", tone: "danger" }))) return;
                                   try {
                                     await api.admin.updateClient(notif.clientId, { status: "Diarsipkan" });
                                   } catch (e) {
-                                    alert(e.message);
+                                    toast.error(e.message);
                                     return;
                                   }
-                                  alert("Berhasil diarsipkan.");
-                                  window.location.reload();
+                                  toast.success("Klien berhasil diarsipkan.");
+                                  setNotifications((prev) => prev.filter((n) => n.id !== notif.id));
                                 }}
                                 className="rounded-md bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700 transition-colors hover:bg-red-600 hover:text-white"
                               >

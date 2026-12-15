@@ -3,11 +3,13 @@
 import React, { useState, useEffect } from "react";
 import { Settings, Save, AlertTriangle, Music, Globe, CheckCircle } from "lucide-react";
 import { api } from "@/lib/api";
+import { toast } from "@/components/ui/feedback";
 import { formatIDR, cn } from "@/lib/utils";
 import { useAuth } from "@/components/admin/AuthContext";
 import { useRouter } from "next/navigation";
 import { INVITATION_PACKAGES } from "@/data/invitation-packages";
 import LIVE_PACKAGES from "@/data/live-music-packages.json";
+import NotifyCard from "@/components/admin/NotifyCard";
 
 /** Always the three invitation packages, filled with the defaults when nothing is saved yet. Old keys (per theme) are dropped. */
 function withPackagePrices(data) {
@@ -55,7 +57,7 @@ export default function AdminSettingsPage() {
         setLoading(false);
       },
       (e) => {
-        alert(e.message);
+        toast.error(e.message);
         setLoading(false);
       }
     );
@@ -107,7 +109,7 @@ export default function AdminSettingsPage() {
       await api.admin.updateSettings(next);
     } catch (e) {
       setSaving(false);
-      alert(e.message);
+      toast.error(e.message);
       return;
     }
 
@@ -131,11 +133,13 @@ export default function AdminSettingsPage() {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 w-full max-w-7xl">
       <div className="mb-8">
-        <h1 className="text-3xl font-serif font-medium text-ink tracking-tight">Pengaturan Harga & Diskon</h1>
-        <p className="text-stone mt-1 text-sm">Ubah harga dasar dan diskon paket live music dan undangan digital.</p>
+        <h1 className="text-3xl font-serif font-medium text-ink tracking-tight">Pengaturan</h1>
+        <p className="text-stone mt-1 text-sm">Notifikasi admin, serta harga dasar dan diskon paket live music dan undangan digital.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-8">
+        <NotifyCard />
+
         {/* Live Music Settings */}
         <div className="bg-white rounded-3xl border border-line shadow-sm overflow-hidden">
           <div className="p-6 border-b border-line bg-transparent flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -161,7 +165,7 @@ export default function AdminSettingsPage() {
                   className="flex items-center space-x-2 px-4 py-2 text-sm rounded-lg bg-sand/50 text-ink font-semibold hover:bg-sand/60 transition-colors"
                 >
                   <Settings className="w-4 h-4" />
-                  <span>Edit Harga</span>
+                  <span>Ubah Harga</span>
                 </button>
               ) : (
                 <div className="flex items-center space-x-2">
@@ -191,7 +195,7 @@ export default function AdminSettingsPage() {
                 <div className="space-y-3">
                   <div>
                     <label className="block text-xs text-stone mb-1">Harga Asli (Rp)</label>
-                    <input 
+                    <input aria-label={`Harga Asli (Rp) – ${LIVE_PACKAGES.find((p) => p.id === key)?.name || key}`} 
                       type="number" 
                       value={data.basePrice}
                       onChange={(e) => handleLiveMusicChange(key, 'basePrice', e.target.value)}
@@ -208,7 +212,7 @@ export default function AdminSettingsPage() {
                     <div>
                       <label className="block text-xs text-stone mb-1">Diskon (%)</label>
                       <div className="relative">
-                        <input 
+                        <input aria-label={`Diskon (%) – ${LIVE_PACKAGES.find((p) => p.id === key)?.name || key}`} 
                           type="number" 
                           value={data.basePrice > 0 ? Math.round((data.discount / data.basePrice) * 100) : 0}
                           onChange={(e) => {
@@ -229,7 +233,7 @@ export default function AdminSettingsPage() {
                     </div>
                     <div>
                       <label className="block text-xs text-stone mb-1">Diskon (Rp)</label>
-                      <input 
+                      <input aria-label={`Diskon (Rp) – ${LIVE_PACKAGES.find((p) => p.id === key)?.name || key}`} 
                         type="number" 
                         value={data.discount}
                         onChange={(e) => handleLiveMusicChange(key, 'discount', e.target.value)}
@@ -280,7 +284,7 @@ export default function AdminSettingsPage() {
                   className="flex items-center space-x-2 px-4 py-2 text-sm rounded-lg bg-sand/50 text-ink font-semibold hover:bg-sand/60 transition-colors"
                 >
                   <Settings className="w-4 h-4" />
-                  <span>Edit Harga</span>
+                  <span>Ubah Harga</span>
                 </button>
               ) : (
                 <div className="flex items-center space-x-2">
@@ -310,7 +314,7 @@ export default function AdminSettingsPage() {
                 <div className="space-y-3">
                   <div>
                     <label className="block text-xs text-stone mb-1">Harga Asli (Rp)</label>
-                    <input 
+                    <input aria-label={`Harga Asli (Rp) – Paket ${INVITATION_PACKAGES.find((p) => p.id === key)?.name || key}`} 
                       type="number" 
                       value={data.basePrice}
                       onChange={(e) => handleInvitationChange(key, 'basePrice', e.target.value)}
@@ -327,7 +331,7 @@ export default function AdminSettingsPage() {
                     <div>
                       <label className="block text-xs text-stone mb-1">Diskon (%)</label>
                       <div className="relative">
-                        <input 
+                        <input aria-label={`Diskon (%) – Paket ${INVITATION_PACKAGES.find((p) => p.id === key)?.name || key}`} 
                           type="number" 
                           value={data.basePrice > 0 ? Math.round((data.discount / data.basePrice) * 100) : 0}
                           onChange={(e) => {
@@ -348,7 +352,7 @@ export default function AdminSettingsPage() {
                     </div>
                     <div>
                       <label className="block text-xs text-stone mb-1">Diskon (Rp)</label>
-                      <input 
+                      <input aria-label={`Diskon (Rp) – Paket ${INVITATION_PACKAGES.find((p) => p.id === key)?.name || key}`} 
                         type="number" 
                         value={data.discount}
                         onChange={(e) => handleInvitationChange(key, 'discount', e.target.value)}
