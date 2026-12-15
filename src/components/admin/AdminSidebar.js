@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, Send, Globe, LogOut, CalendarDays, X, Settings, UserCog, BarChart3, Bug, DatabaseBackup } from "lucide-react";
+import { LayoutDashboard, Users, Send, Globe, LogOut, CalendarDays, X, Settings, UserCog, BarChart3, Bug, DatabaseBackup, FileEdit } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/admin/AuthContext";
 import { useSidebar } from "@/components/admin/SidebarContext";
@@ -30,6 +30,7 @@ export default function AdminSidebar() {
   // Shown to superadmins only; the server enforces the same rule on every call.
   if (user?.role === "superadmin") {
     navLinks.push(
+      { href: "/admin/content", icon: FileEdit, label: "Konten Situs" },
       { href: "/admin/settings", icon: Settings, label: "Pengaturan" },
       { href: "/admin/errors", icon: Bug, label: "Log Error" },
       { href: "/admin/backups", icon: DatabaseBackup, label: "Backup" },

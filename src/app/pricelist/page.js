@@ -7,24 +7,28 @@ import DetailsModal from "@/components/live-music/DetailsModal";
 import Link from "next/link";
 import { applyPackagePrices, usePublicSettings } from "@/lib/pricing/live-music";
 import { INVITATION_PACKAGES } from "@/data/invitation-packages";
-import { addonPrice, listPrice, standalonePrice } from "@/lib/pricing/invitation";
+import { normalizeSiteContent } from "@/data/site-content";
+import { addonPrice, listPrice, normalizeBundling, standalonePrice } from "@/lib/pricing/invitation";
 import { formatIDR } from "@/lib/utils";
 import { titleCase } from "@/components/landing/PackagesSection";
 import { Container, Eyebrow, PageHeader } from "@/components/site/ui";
 
 const WA = process.env.NEXT_PUBLIC_ADMIN_WA || "6285147746761";
 
-const NOTES = [
-  ["Pemesanan minimal H-14", "Memberi waktu bagi musisi untuk menyiapkan dan berlatih lagu pilihan Anda."],
-  ["Uang muka 30%", "Tanggal dikunci setelah DP minimal 30% dari total paket kami terima."],
-  ["Sound system termasuk", "Sound system panggung dan operator suara datang bersama band."],
-  ["Transportasi", "Harga berlaku untuk Bandung dan sekitarnya. Di luar itu dikenakan biaya akomodasi yang wajar."],
-];
-
 export default function PricelistPage() {
   const router = useRouter();
   const settings = usePublicSettings();
   const packages = applyPackagePrices(settings);
+  const dpPercent = settings?.payment?.dpPercent ?? 30;
+  const bundling = normalizeBundling(settings);
+  const { contact } = normalizeSiteContent(settings?.content);
+  const wa = contact.whatsapp || WA;
+  const notes = [
+    ["Pemesanan minimal H-14", "Memberi waktu bagi musisi untuk menyiapkan dan berlatih lagu pilihan Anda."],
+    [`Uang muka ${dpPercent}%`, `Tanggal dikunci setelah DP minimal ${dpPercent}% dari total paket kami terima.`],
+    ["Sound system termasuk", "Sound system panggung dan operator suara datang bersama band."],
+    ["Transportasi", "Harga berlaku untuk Bandung dan sekitarnya. Di luar itu dikenakan biaya akomodasi yang wajar."],
+  ];
   const [selected, setSelected] = useState(null);
 
   const book = (pkg) => router.push(`/booking?package=${pkg.id}`);
@@ -131,7 +135,8 @@ export default function PricelistPage() {
                     {was > price && <span className="ml-2 text-[14px] font-normal text-stone line-through">{formatIDR(was)}</span>}
                   </p>
                   <p className="mt-1 text-[13px] text-stone">
-                    {p.limits.photos} foto · aktif {p.activeMonths} bulan · {formatIDR(addonPrice(p.id, settings))} bila dengan live music
+                    {p.limits.photos} foto · aktif {p.activeMonths} bulan
+                    {bundling.enabled ? ` · ${formatIDR(addonPrice(p.id, settings))} bila dengan live music` : ""}
                   </p>
                 </Link>
               );
@@ -149,7 +154,7 @@ export default function PricelistPage() {
               Butuh instrumen tambahan seperti string, trumpet, atau harpa? Kami bisa menyusun formasi khusus.
             </p>
             <a
-              href={`https://wa.me/${WA}`}
+              href={`https://wa.me/${wa}`}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-6 inline-flex rounded-full border border-ink/20 px-6 py-3 text-[14px] font-medium hover:border-ink/40"
@@ -158,7 +163,7 @@ export default function PricelistPage() {
             </a>
           </div>
           <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
-            {NOTES.map(([t, d]) => (
+            {notes.map(([t, d]) => (
               <div key={t} className="border-t border-ink/15 pt-5">
                 <dt className="font-serif text-[19px]">{t}</dt>
                 <dd className="mt-2 text-[14.5px] leading-relaxed text-stone">{d}</dd>

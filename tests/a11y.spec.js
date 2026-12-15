@@ -37,7 +37,7 @@ test.describe("Aksesibilitas", () => {
     await page.fill("#admin-password", process.env.DEV_ADMIN_PASSWORD || "admin-lokal-123");
     await page.click("button[type=submit]");
     await page.waitForURL((u) => !u.pathname.endsWith("/login"));
-    for (const path of ["/admin", "/admin/bookings", "/admin/clients", "/admin/guests", "/admin/broadcast", "/admin/analytics", "/admin/settings", "/admin/errors", "/admin/backups", "/admin/users"]) {
+    for (const path of ["/admin", "/admin/bookings", "/admin/clients", "/admin/guests", "/admin/broadcast", "/admin/analytics", "/admin/content", "/admin/settings", "/admin/errors", "/admin/backups", "/admin/users"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       await expectNoViolations(page);

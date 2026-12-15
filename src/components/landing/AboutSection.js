@@ -16,10 +16,10 @@ const PRINCIPLES = [
   },
 ];
 
-export default function AboutSection() {
+export default function AboutSection({ about = ABOUT }) {
   return (
     <section id="tentang" className="relative scroll-mt-16 bg-ivory py-20 text-ink sm:py-28">
-      <SampleBadge show={ABOUT.sample} />
+      <SampleBadge show={about.sample} />
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5" data-reveal>
           <Eyebrow>Tentang kami</Eyebrow>
@@ -27,9 +27,8 @@ export default function AboutSection() {
             Band pernikahan yang bekerja seperti tim produksi.
           </h2>
           <p className="mt-6 text-[16px] leading-relaxed text-stone">
-            JD Music Entertainment berdiri di {ABOUT.city} pada {ABOUT.founded}. Sejak awal, kami berkoordinasi langsung dengan
-            wedding organizer: jadwal tampil, tata letak panggung, kebutuhan listrik, hingga lagu untuk setiap
-            momen. Pada hari acara, Anda tidak perlu memikirkan musik sama sekali.
+            {about.body ||
+              `JD Music Entertainment berdiri di ${about.city} pada ${about.founded}. Sejak awal, kami berkoordinasi langsung dengan wedding organizer: jadwal tampil, tata letak panggung, kebutuhan listrik, hingga lagu untuk setiap momen. Pada hari acara, Anda tidak perlu memikirkan musik sama sekali.`}
           </p>
         </div>
 

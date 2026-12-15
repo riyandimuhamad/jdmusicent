@@ -77,8 +77,8 @@ export default function PaymentSettingsCard() {
             <textarea rows={2} maxLength={400} className={`${input} mt-1.5 resize-none`} placeholder="mis. Pembatalan kurang dari 14 hari sebelum acara, DP tidak dapat dikembalikan." value={form.note} onChange={set("note")} />
           </label>
           <p className="text-[12.5px] leading-relaxed text-stone md:col-span-2">
-            Pembayaran online lewat Midtrans aktif bila <code>MIDTRANS_SERVER_KEY</code> diisi di hosting. Teks “DP 30%” di halaman
-            Pricelist dan beranda perlu ikut diubah bila persennya diganti.
+            Pembayaran online lewat Midtrans aktif bila <code>MIDTRANS_SERVER_KEY</code> diisi di hosting. Persentase DP
+            di atas otomatis diperbarui di halaman Beranda, Pricelist, Booking, dan Invoice klien.
           </p>
           <div className="flex items-end justify-end">
             <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-white hover:bg-navy-soft disabled:opacity-60">

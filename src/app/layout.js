@@ -19,8 +19,6 @@ const poppins = Poppins({
   weight: ["400", "500", "600", "700"],
 });
 
-const ADMIN_WA = process.env.NEXT_PUBLIC_ADMIN_WA || "6285147746761";
-
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -60,31 +58,6 @@ export const metadata = {
   },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "EntertainmentBusiness",
-  name: "JD Music Entertainment",
-  url: SITE_URL,
-  logo: `${SITE_URL}/logo-3d.png`,
-  description:
-    "Layanan live band musik untuk pernikahan, gala, dan acara korporat beserta pembuatan undangan digital pernikahan.",
-  telephone: `+${ADMIN_WA.replace(/^\+/, "")}`,
-  email: "info@jdmusic.ent",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Bandung",
-    addressRegion: "Jawa Barat",
-    addressCountry: "ID",
-  },
-  areaServed: ["Bandung", "Jawa Barat", "Jabodetabek"],
-  openingHoursSpecification: {
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-    opens: "09:00",
-    closes: "21:00",
-  },
-};
-
 export default function RootLayout({ children }) {
   return (
     <html
@@ -96,10 +69,6 @@ export default function RootLayout({ children }) {
         className="min-h-full flex flex-col bg-navy-dark text-slate-200 font-sans selection:bg-gold/30 selection:text-white relative"
         suppressHydrationWarning
       >
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
         <a href="#konten" className="jd-skip">
           Lewati ke konten
         </a>

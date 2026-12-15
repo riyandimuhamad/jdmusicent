@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { Container, PageHeader } from "@/components/site/ui";
+import { normalizeSiteContent } from "@/data/site-content";
+import { db } from "@/server/db";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Kebijakan Privasi",
   description:
     "Kebijakan privasi dan pelindungan data pribadi klien serta tamu undangan di JD Music Entertainment sesuai UU No. 27 Tahun 2022 (UU PDP).",
 };
-
-const WA = process.env.NEXT_PUBLIC_ADMIN_WA || "6285147746761";
 
 const SECTIONS = [
   {
@@ -65,7 +67,15 @@ const SECTIONS = [
   },
 ];
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
+  let s = {};
+  try {
+    s = await db().getSettings();
+  } catch {
+    s = {};
+  }
+  const { contact } = normalizeSiteContent(s.content);
+
   return (
     <div className="bg-ivory text-ink">
       <PageHeader eyebrow="Pelindungan data pribadi" title="Kebijakan Privasi">
@@ -92,16 +102,16 @@ export default function PrivacyPolicyPage() {
             <p className="mt-1">
               WhatsApp:{" "}
               <a
-                href={`https://wa.me/${WA}`}
+                href={`https://wa.me/${contact.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-ink underline underline-offset-4"
               >
-                +{WA}
+                {contact.whatsappLabel || `+${contact.whatsapp}`}
               </a>{" "}
               · Surel:{" "}
-              <a href="mailto:info@jdmusic.ent" className="text-ink underline underline-offset-4">
-                info@jdmusic.ent
+              <a href={`mailto:${contact.email}`} className="text-ink underline underline-offset-4">
+                {contact.email}
               </a>
             </p>
             <p className="mt-3">

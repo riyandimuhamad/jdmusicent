@@ -31,22 +31,47 @@ function supabaseBackend() {
   return {
     kind: "supabase",
     async getSettings() {
-      // `payment` comes from a later migration; read it separately so older databases keep working.
+      // `payment`, `bundling`, and `content` come from later migrations; read them separately so older databases keep working.
       const { data } = await sb.from("settings").select("liveMusic, invitations").eq("id", 1).maybeSingle();
       const pay = await sb.from("settings").select("payment").eq("id", 1).maybeSingle();
-      return { liveMusic: data?.liveMusic || {}, invitations: data?.invitations || {}, payment: pay.data?.payment || {} };
+      const ext = await sb.from("settings").select("bundling, content").eq("id", 1).maybeSingle();
+      const liveRaw = { ...(data?.liveMusic || {}) };
+      const invRaw = { ...(data?.invitations || {}) };
+      const fallbackContent = liveRaw._siteContent;
+      const fallbackBundling = invRaw._bundling;
+      delete liveRaw._siteContent;
+      delete invRaw._bundling;
+      return {
+        liveMusic: liveRaw,
+        invitations: invRaw,
+        payment: pay.data?.payment || {},
+        bundling: ext.data?.bundling || fallbackBundling || {},
+        content: ext.data?.content || fallbackContent || {},
+      };
     },
     async updateSettings(s) {
+      const payload = {
+        id: 1,
+        liveMusic: s.liveMusic,
+        invitations: s.invitations,
+        ...(s.payment ? { payment: s.payment } : {}),
+        ...(s.bundling ? { bundling: s.bundling } : {}),
+        ...(s.content ? { content: s.content } : {}),
+        updated_at: new Date().toISOString(),
+      };
+      const first = await sb.from("settings").upsert(payload);
+      if (!first.error) return;
+      // Fallback when `bundling` / `content` columns have not been migrated in Supabase yet.
+      const fallbackLive = s.content ? { ...(s.liveMusic || {}), _siteContent: s.content } : s.liveMusic;
+      const fallbackInv = s.bundling ? { ...(s.invitations || {}), _bundling: s.bundling } : s.invitations;
       must(
-        await sb
-          .from("settings")
-          .upsert({
-            id: 1,
-            liveMusic: s.liveMusic,
-            invitations: s.invitations,
-            ...(s.payment ? { payment: s.payment } : {}),
-            updated_at: new Date().toISOString(),
-          })
+        await sb.from("settings").upsert({
+          id: 1,
+          liveMusic: fallbackLive,
+          invitations: fallbackInv,
+          ...(s.payment ? { payment: s.payment } : {}),
+          updated_at: new Date().toISOString(),
+        })
       );
     },
     async getClient(id) {
@@ -240,7 +265,13 @@ function memoryBackend() {
       return clone(s.settings);
     },
     async updateSettings(v) {
-      s.settings = { liveMusic: v.liveMusic || {}, invitations: v.invitations || {}, payment: v.payment || s.settings.payment || {} };
+      s.settings = {
+        liveMusic: v.liveMusic || s.settings.liveMusic || {},
+        invitations: v.invitations || s.settings.invitations || {},
+        payment: v.payment || s.settings.payment || {},
+        bundling: v.bundling || s.settings.bundling || {},
+        content: v.content || s.settings.content || {},
+      };
     },
     async getClient(id) {
       return clone(s.clients.find((c) => c.id === id) || null);

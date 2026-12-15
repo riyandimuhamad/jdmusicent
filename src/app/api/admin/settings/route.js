@@ -1,3 +1,5 @@
+import { normalizeSiteContent } from "@/data/site-content";
+import { normalizeBundling } from "@/lib/pricing/invitation";
 import { requireAdmin } from "@/server/guards";
 import { db } from "@/server/db";
 import { handler, json, readJson, HttpError } from "@/server/http";
@@ -40,18 +42,30 @@ function cleanPayment(p) {
 
 export const GET = handler(async (request) => {
   await requireAdmin(request);
-  return json(await db().getSettings());
+  const s = await db().getSettings();
+  return json({
+    ...s,
+    bundling: normalizeBundling(s),
+    content: normalizeSiteContent(s.content),
+  });
 });
 
 export const PUT = handler(async (request) => {
   await requireAdmin(request, { superadmin: true });
-  const body = await readJson(request, 200_000);
-  if (!body.liveMusic && !body.invitations && !body.payment) throw new HttpError(400, "Tidak ada yang disimpan.");
+  const body = await readJson(request, 350_000);
+  if (!body.liveMusic && !body.invitations && !body.payment && !body.bundling && !body.content) {
+    throw new HttpError(400, "Tidak ada yang disimpan.");
+  }
   const current = await db().getSettings();
+  const nextContent = body.content
+    ? normalizeSiteContent({ ...normalizeSiteContent(current.content), ...body.content })
+    : current.content;
   await db().updateSettings({
     liveMusic: body.liveMusic ? cleanPrices(body.liveMusic) : current.liveMusic,
     invitations: body.invitations ? cleanPrices(body.invitations) : current.invitations,
     payment: body.payment ? cleanPayment(body.payment) : current.payment,
+    bundling: body.bundling ? normalizeBundling({ bundling: body.bundling }) : current.bundling,
+    content: nextContent,
   });
   return json({ ok: true });
 });

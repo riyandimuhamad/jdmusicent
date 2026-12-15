@@ -3,7 +3,7 @@ import { Container } from "@/components/site/ui";
 
 const WA = process.env.NEXT_PUBLIC_ADMIN_WA || "6285147746761";
 
-export default function ClosingCTA() {
+export default function ClosingCTA({ whatsapp = WA }) {
   return (
     <section className="relative overflow-hidden bg-navy py-20 text-white sm:py-24">
       <div
@@ -28,7 +28,7 @@ export default function ClosingCTA() {
             Cek ketersediaan
           </Link>
           <a
-            href={`https://wa.me/${WA}`}
+            href={`https://wa.me/${whatsapp}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded-full border border-white/25 px-7 py-3.5 text-[14.5px] font-medium text-white transition-colors hover:border-white/50 hover:bg-white/5"

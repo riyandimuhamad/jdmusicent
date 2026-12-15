@@ -216,7 +216,8 @@ Status terakhir:
 
 **Sisa pekerjaan berikutnya**
 - ~~S1~~ selesai: admin dan portal klien memakai token desain baru (ivory, navy, brass); sidebar navy, login dua panel, portal berlatar ivory, keduanya `noindex`.
-- S6 sebagian: konten halaman depan dipusatkan di `src/data/site-content.js` dengan penanda `sample`. Datanya masih contoh; pemilik perlu mengisi data asli.
+- ~~S6~~ selesai di kode: seluruh konten beranda (profil, angka hero, tim musisi, portofolio, testimoni) dan kontak resmi (email, WhatsApp, media sosial) kini bisa diubah langsung dari menu admin **Konten Situs** (`/admin/content`), lengkap dengan sakelar tampil/sembunyikan per bagian.
+- ~~Persen DP & aturan bundling dinamis~~ selesai: teks DP di Beranda, Pricelist, Booking, dan Invoice mengikuti `% DP` di Pengaturan Admin; aturan potongan bundling & paket live band mana yang gratis undangan dapat diatur langsung di kartu **Promo & Paket Bundling** pada `/admin/settings`.
 - ~~S8~~ selesai: thumbnail tema memuat font sendiri saat terlihat (hanya huruf yang tampil) dan ornamennya baru digambar saat mendekati layar; foto unggahan dikecilkan di browser (`src/lib/compress-image.js`, maks 2000px, WebP).
 - ~~S9~~ selesai: admin mengunggah MP3/M4A (maks 12 MB, dicek dari isi berkas) ke bucket `music` lewat `/api/admin/music`, lalu memasangnya per klien. Klien hanya mengirim pilihan judul (`bgmRef`).
 - ~~Rate limit Redis~~ selesai: `src/server/rate-limit.js` memakai Upstash REST bila `UPSTASH_REDIS_REST_URL`/`_TOKEN` diset, jatuh ke memori bila tidak.
@@ -227,7 +228,6 @@ Status terakhir:
 - ~~R3 analitik~~ selesai: tabel `events`, tanpa cookie dan tanpa layanan luar (`src/server/analytics.js`, `/api/track`, halaman admin **Analitik**). Menghormati DNT/GPC; pengunjung unik memakai hash harian IP+UA.
 - ~~R4 error & backup~~ selesai: `instrumentation.js` (`onRequestError`), `/api/errors` untuk error browser, tabel `error_logs` dikelompokkan per sidik jari, WA ke admin untuk error baru (maks 6/jam), halaman **Log Error**. Backup harian lewat `.github/workflows/backup.yml` ke `/api/cron/backup` (bucket privat `backups`), halaman **Backup**, dan `scripts/restore-backup.mjs`.
 - ~~R5 aksesibilitas~~ selesai: axe-core WCAG 2.1 AA bersih di semua halaman publik, invoice, admin, portal, dan 115 tema undangan; tautan "Lewati ke konten", cincin fokus global, Esc dan perangkap Tab di dialog. Dijaga oleh `tests/a11y.spec.js`.
-- Teks "DP 30%" di Pricelist dan `ProcessSection.js` masih statis; ubah manual bila persen DP di Pengaturan diganti.
 
 ## 8. Jebakan yang pernah terjadi
 

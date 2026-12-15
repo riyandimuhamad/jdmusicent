@@ -7,8 +7,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import themesData from "@/data/themes.json";
 import packagesData from "@/data/live-music-packages.json";
 import { usePackages } from "@/lib/pricing/live-music";
-import { bundledInvitationPrice, listPrice } from "@/lib/pricing/invitation";
+import {
+  bundledInvitationPrice,
+  isBonusLivePackage,
+  listPrice,
+  normalizeBundling,
+} from "@/lib/pricing/invitation";
 import { getPackage, isPackageId } from "@/data/invitation-packages";
+import { normalizeSiteContent } from "@/data/site-content";
 import PackagePicker from "@/components/invitations/PackagePicker";
 import { api } from "@/lib/api";
 import { formatIDR } from "@/lib/utils";
@@ -26,8 +32,6 @@ import {
   WhatsAppDialog,
 } from "@/components/site/form";
 
-/** Packages that include a free digital invitation. */
-const BONUS_PACKAGES = ["grand-band-prestige"];
 const MIN_DAYS = 14;
 const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 const MONTH_NAMES = [
@@ -210,13 +214,17 @@ function BookingForm() {
 
   const pkg = packages.find((p) => p.id === packageId) || null;
   const theme = themesData.find((t) => t.id === themeId) || themesData[0];
-  const bonus = Boolean(pkg && BONUS_PACKAGES.includes(pkg.id));
+  const bundling = normalizeBundling(settings);
+  const freeTierPkg = getPackage(bundling.freeInvitationTier);
+  const bonus = Boolean(pkg && isBonusLivePackage(pkg.id, settings));
+  const includeInvitation = Boolean(bundling.enabled && withInvitation);
   const invPkg = getPackage(invitationPackage);
-  const invitationPrice = withInvitation ? bundledInvitationPrice(invPkg.id, settings, bonus) : 0;
-  const invitationList = withInvitation ? listPrice(invPkg.id, settings) : 0;
+  const invitationPrice = includeInvitation ? bundledInvitationPrice(invPkg.id, settings, bonus) : 0;
+  const invitationList = includeInvitation ? listPrice(invPkg.id, settings) : 0;
   const total = (pkg?.price || 0) + invitationPrice;
   const listTotal = (pkg?.originalPrice || pkg?.price || 0) + invitationList;
   const savings = pkg && listTotal > total ? listTotal - total : 0;
+  const targetWa = normalizeSiteContent(settings?.content).contact.whatsapp || ADMIN_WA;
 
   const minDate = new Date();
   minDate.setDate(minDate.getDate() + MIN_DAYS);
@@ -268,9 +276,9 @@ function BookingForm() {
         venue: form.venue,
         packageId,
         packageName: pkg.name,
-        themeId: withInvitation ? theme.id : null,
-        themeName: withInvitation ? theme.name : null,
-        invitationPackage: withInvitation ? invPkg.id : null,
+        themeId: includeInvitation ? theme.id : null,
+        themeName: includeInvitation ? theme.name : null,
+        invitationPackage: includeInvitation ? invPkg.id : null,
         totalPrice: total,
         notes: form.notes,
       });
@@ -288,7 +296,7 @@ function BookingForm() {
     }
 
     const [y, m, d] = form.date.split("-");
-    const invitationLine = withInvitation
+    const invitationLine = includeInvitation
       ? `Paket ${invPkg.name}, tema ${theme.name} (${invitationPrice === 0 ? "bonus paket, gratis" : formatIDR(invitationPrice)})`
       : "Tidak";
 
@@ -310,7 +318,7 @@ ${form.notes.trim() || "-"}
 
 Apakah tanggal tersebut masih tersedia? Terima kasih.`;
 
-    const url = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(message)}`;
+    const url = `https://wa.me/${targetWa}?text=${encodeURIComponent(message)}`;
 
     setWaUrl(url);
     setSubmitting(false);
@@ -440,8 +448,10 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
                     <span className="mt-1 block text-[13px] text-stone">
                       {p.specifications?.personnel?.length} musisi · {p.soundSystem}
                     </span>
-                    {BONUS_PACKAGES.includes(p.id) && (
-                      <span className="mt-2 block text-[12.5px] text-brass-deep">Termasuk undangan digital gratis</span>
+                    {isBonusLivePackage(p.id, settings) && (
+                      <span className="mt-2 block text-[12.5px] text-brass-deep">
+                        Termasuk undangan digital {freeTierPkg.name} gratis
+                      </span>
                     )}
                   </button>
                 );
@@ -453,45 +463,51 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
             </Link>
           </FormSection>
 
-          <FormSection
-            step={4}
-            title="Undangan digital"
-            description={
-              bonus
-                ? "Paket yang Anda pilih sudah termasuk undangan digital Eksklusif tanpa biaya. Pilih Luxury cukup dengan menambah selisihnya."
-                : "Pesan bersama paket musik untuk harga bundling yang lebih rendah dari harga satuan."
-            }
-          >
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-4 hover:border-ink/30">
-              <input
-                type="checkbox"
-                checked={withInvitation}
-                onChange={(e) => setWithInvitation(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-[#8F6F2E]"
-              />
-              <span>
-                <span className="block text-[15px]">{bonus ? "Klaim undangan digital gratis" : "Tambahkan undangan digital"}</span>
-                <span className="mt-0.5 block text-[13px] text-stone">
-                  Nama tamu personal, RSVP, buku ucapan, galeri, peta, dan amplop digital.
-                </span>
-              </span>
-            </label>
-            {withInvitation && (
-              <>
-                <p className="text-[13px] font-medium text-ink">Paket undangan</p>
-                <PackagePicker
-                  value={invPkg.id}
-                  onChange={setInvitationPackage}
-                  priceOf={(id) => bundledInvitationPrice(id, settings, bonus)}
-                  listPriceOf={(id) => listPrice(id, settings)}
+          {bundling.enabled && (
+            <FormSection
+              step={4}
+              title="Undangan digital"
+              description={
+                bonus
+                  ? `Paket yang Anda pilih sudah termasuk undangan digital ${freeTierPkg.name} tanpa biaya.${
+                      freeTierPkg.id !== "luxury"
+                        ? " Pilih tingkat di atasnya cukup dengan menambah selisihnya."
+                        : ""
+                    }`
+                  : "Pesan bersama paket musik untuk harga bundling yang lebih rendah dari harga satuan."
+              }
+            >
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-4 hover:border-ink/30">
+                <input
+                  type="checkbox"
+                  checked={withInvitation}
+                  onChange={(e) => setWithInvitation(e.target.checked)}
+                  className="mt-1 h-4 w-4 accent-[#8F6F2E]"
                 />
-                <p className="pt-2 text-[13px] font-medium text-ink">Desain (semua tema bisa dipakai di paket mana pun)</p>
-                <ThemePicker value={themeId} onChange={setThemeId} />
-              </>
-            )}
-          </FormSection>
+                <span>
+                  <span className="block text-[15px]">{bonus ? `Klaim undangan digital ${freeTierPkg.name} gratis` : "Tambahkan undangan digital"}</span>
+                  <span className="mt-0.5 block text-[13px] text-stone">
+                    Nama tamu personal, RSVP, buku ucapan, galeri, peta, dan amplop digital.
+                  </span>
+                </span>
+              </label>
+              {withInvitation && (
+                <>
+                  <p className="text-[13px] font-medium text-ink">Paket undangan</p>
+                  <PackagePicker
+                    value={invPkg.id}
+                    onChange={setInvitationPackage}
+                    priceOf={(id) => bundledInvitationPrice(id, settings, bonus)}
+                    listPriceOf={(id) => listPrice(id, settings)}
+                  />
+                  <p className="pt-2 text-[13px] font-medium text-ink">Desain (semua tema bisa dipakai di paket mana pun)</p>
+                  <ThemePicker value={themeId} onChange={setThemeId} />
+                </>
+              )}
+            </FormSection>
+          )}
 
-          <FormSection step={5} title="Catatan">
+          <FormSection step={bundling.enabled ? 5 : 4} title="Catatan">
             <Field label="Lagu wajib, kebutuhan MC, atau rider khusus">
               {(a) => (
                 <TextArea
@@ -525,7 +541,7 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
             <div className="mt-4 divide-y divide-line border-y border-line">
               <SummaryRow label="Paket" value={pkg ? titleCase(pkg.name) : "Belum dipilih"} muted={!pkg} />
               <SummaryRow label="Harga paket" value={pkg ? formatIDR(pkg.price) : "–"} muted={!pkg} />
-              {withInvitation && (
+              {includeInvitation && (
                 <SummaryRow
                   label={`Undangan ${invPkg.name} · ${theme.name}`}
                   value={invitationPrice === 0 ? "Gratis" : formatIDR(invitationPrice)}

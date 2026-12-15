@@ -10,7 +10,7 @@ const RUN_OF_SHOW = [
   { time: "20.45", title: "Penutup", note: "Satu lagu terakhir untuk pengantin" },
 ];
 
-export default function HeroSection() {
+export default function HeroSection({ facts = FACTS, city = "Bandung" }) {
   return (
     <section className="relative overflow-hidden bg-navy text-white">
       <div
@@ -33,7 +33,7 @@ export default function HeroSection() {
             Musik yang menjaga suasana, dari prosesi sampai lagu terakhir.
           </h1>
           <p className="jd-rise mt-6 max-w-xl text-[16px] leading-relaxed text-slate-300 sm:text-[17px]" style={{ "--rise-i": 2 }}>
-            Band dan vokalis profesional untuk pernikahan, gala, dan acara korporat di Bandung dan sekitarnya.
+            Band dan vokalis profesional untuk pernikahan, gala, dan acara korporat di {city} dan sekitarnya.
             Setlist disusun bersama Anda dan dimainkan langsung, tanpa playback.
           </p>
           <div className="jd-rise mt-9 flex flex-col gap-3 sm:flex-row" style={{ "--rise-i": 3 }}>
@@ -51,18 +51,20 @@ export default function HeroSection() {
             </Link>
           </div>
 
-          <div className="jd-rise relative mt-14 max-w-xl" style={{ "--rise-i": 4 }}>
-          <SampleBadge show={FACTS.sample} className="-top-3" />
-          <dl className="grid grid-cols-3 border-t border-white/10 pt-6">
-            {FACTS.items.map((f) => (
-              <div key={f.label} className="pr-4">
-                <dt className="sr-only">{f.label}</dt>
-                <dd className="font-serif text-[22px] text-white sm:text-[26px]">{f.value}</dd>
-                <dd className="mt-1 text-[12.5px] text-slate-400">{f.label}</dd>
-              </div>
-            ))}
-          </dl>
-          </div>
+          {facts.visible !== false && facts.items?.length > 0 && (
+            <div className="jd-rise relative mt-14 max-w-xl" style={{ "--rise-i": 4 }}>
+              <SampleBadge show={facts.sample} className="-top-3" />
+              <dl className="grid grid-cols-3 border-t border-white/10 pt-6">
+                {facts.items.map((f, idx) => (
+                  <div key={`${f.label}-${idx}`} className="pr-4">
+                    <dt className="sr-only">{f.label}</dt>
+                    <dd className="font-serif text-[22px] text-white sm:text-[26px]">{f.value}</dd>
+                    <dd className="mt-1 text-[12.5px] text-slate-400">{f.label}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </div>
 
         <div className="jd-rise lg:col-span-5 lg:pl-6" style={{ "--rise-i": 3 }}>

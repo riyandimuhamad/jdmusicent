@@ -1,15 +1,45 @@
-import { getPackage } from "@/data/invitation-packages";
+import { getPackage, isPackageId } from "@/data/invitation-packages";
+import LIVE_PACKAGES from "@/data/live-music-packages.json";
 
 /**
  * Invitation prices follow the package, never the theme.
- * Admin settings (settings.invitations[packageId] = { basePrice, discount }) override the defaults.
+ * Admin settings (settings.invitations[packageId] = { basePrice, discount }) override the defaults,
+ * and settings.bundling controls the live-music + digital-invitation bundle rules.
  */
 
-// Bundled invitations are always this much cheaper than the standalone price.
-const BUNDLE_SAVING = 10000;
+export const DEFAULT_BUNDLING = {
+  enabled: true,
+  bundleDiscount: 10000,
+  bonusLivePackages: ["grand-band-prestige"],
+  freeInvitationTier: "eksklusif",
+};
 
-/** Package included for free with live-music packages that carry the invitation bonus. */
-export const BONUS_INVITATION_PACKAGE = "eksklusif";
+/** Legacy constant kept for imports; dynamic reads should use normalizeBundling(settings). */
+export const BONUS_INVITATION_PACKAGE = DEFAULT_BUNDLING.freeInvitationTier;
+
+const VALID_LIVE_IDS = new Set(LIVE_PACKAGES.map((p) => p.id));
+
+export function normalizeBundling(settings) {
+  const raw = settings?.bundling && typeof settings.bundling === "object" ? settings.bundling : {};
+  const enabled = typeof raw.enabled === "boolean" ? raw.enabled : DEFAULT_BUNDLING.enabled;
+  const discNum = Math.round(Number(raw.bundleDiscount));
+  const bundleDiscount =
+    Number.isFinite(discNum) && discNum >= 0 && discNum <= 1_000_000 ? discNum : DEFAULT_BUNDLING.bundleDiscount;
+  const bonusLivePackages = Array.isArray(raw.bonusLivePackages)
+    ? [...new Set(raw.bonusLivePackages.filter((id) => VALID_LIVE_IDS.has(id)))]
+    : DEFAULT_BUNDLING.bonusLivePackages;
+  const freeInvitationTier = isPackageId(raw.freeInvitationTier)
+    ? raw.freeInvitationTier
+    : DEFAULT_BUNDLING.freeInvitationTier;
+
+  return { enabled, bundleDiscount, bonusLivePackages, freeInvitationTier };
+}
+
+export function isBonusLivePackage(livePackageId, settings) {
+  if (!livePackageId) return false;
+  const b = normalizeBundling(settings);
+  return b.enabled && b.bonusLivePackages.includes(livePackageId);
+}
 
 function cfg(packageId, settings) {
   const c = settings?.invitations?.[getPackage(packageId).id];
@@ -37,17 +67,19 @@ export function discountPercent(packageId, settings) {
 
 /** Bundled price when the invitation is ordered together with a live-music package. */
 export function addonPrice(packageId, settings) {
-  return Math.max(0, standalonePrice(packageId, settings) - BUNDLE_SAVING);
+  const b = normalizeBundling(settings);
+  return Math.max(0, standalonePrice(packageId, settings) - (b.enabled ? b.bundleDiscount : 0));
 }
 
 /**
  * Price of the invitation inside a live-music booking. Bonus packages include
- * Eksklusif for free; choosing Luxury only costs the difference.
+ * `freeInvitationTier` for free; choosing a higher tier only costs the difference.
  */
 export function bundledInvitationPrice(packageId, settings, bonus) {
+  const b = normalizeBundling(settings);
   const price = addonPrice(packageId, settings);
   if (!bonus) return price;
-  return Math.max(0, price - addonPrice(BONUS_INVITATION_PACKAGE, settings));
+  return Math.max(0, price - addonPrice(b.freeInvitationTier, settings));
 }
 
 /** Lowest invitation price, for "mulai dari" labels. */

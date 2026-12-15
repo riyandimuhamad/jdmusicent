@@ -3,36 +3,42 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { normalizeSiteContent } from "@/data/site-content";
+import { usePublicSettings } from "@/lib/pricing/live-music";
 import { isPublicChromeHidden } from "./Navbar";
-
-const WA = process.env.NEXT_PUBLIC_ADMIN_WA || "6285147746761";
-
-const COLUMNS = [
-  {
-    title: "Layanan",
-    links: [
-      { href: "/pricelist", label: "Acoustic" },
-      { href: "/pricelist", label: "Full Band" },
-      { href: "/pricelist", label: "Concert Band" },
-      { href: "/undangan", label: "Undangan digital" },
-    ],
-  },
-  {
-    title: "Perusahaan",
-    links: [
-      { href: "/#tentang", label: "Tentang kami" },
-      { href: "/#tim", label: "Tim musisi" },
-      { href: "/#portofolio", label: "Portofolio" },
-      { href: "/booking", label: "Booking acara" },
-      { href: "/privasi", label: "Kebijakan privasi" },
-    ],
-  },
-];
 
 export default function Footer() {
   const pathname = usePathname() || "/";
+  const settings = usePublicSettings();
   if (isPublicChromeHidden(pathname)) return null;
+
+  const content = normalizeSiteContent(settings?.content);
+  const { contact, team, portfolio } = content;
   const year = new Date().getFullYear();
+
+  const companyLinks = [
+    { href: "/#tentang", label: "Tentang kami" },
+    team.visible !== false && { href: "/#tim", label: "Tim musisi" },
+    portfolio.visible !== false && { href: "/#portofolio", label: "Portofolio" },
+    { href: "/booking", label: "Booking acara" },
+    { href: "/privasi", label: "Kebijakan privasi" },
+  ].filter(Boolean);
+
+  const columns = [
+    {
+      title: "Layanan",
+      links: [
+        { href: "/pricelist", label: "Acoustic" },
+        { href: "/pricelist", label: "Full Band" },
+        { href: "/pricelist", label: "Concert Band" },
+        { href: "/undangan", label: "Undangan digital" },
+      ],
+    },
+    {
+      title: "Perusahaan",
+      links: companyLinks,
+    },
+  ];
 
   return (
     <footer className="border-t border-white/10 bg-navy text-slate-400">
@@ -45,13 +51,10 @@ export default function Footer() {
               </span>
               <span className="font-serif text-[17px] font-semibold text-white">JD Music Entertainment</span>
             </Link>
-            <p className="mt-5 max-w-sm text-[14px] leading-relaxed">
-              Live music untuk pernikahan, gala, dan acara korporat. Berbasis di Bandung, tampil di seluruh
-              Jawa Barat dan Jabodetabek.
-            </p>
+            <p className="mt-5 max-w-sm text-[14px] leading-relaxed">{contact.footerTagline}</p>
           </div>
 
-          {COLUMNS.map((col) => (
+          {columns.map((col) => (
             <div key={col.title} className="md:col-span-2">
               <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
                 {col.title}
@@ -73,18 +76,23 @@ export default function Footer() {
               Kontak
             </p>
             <ul className="mt-4 space-y-2.5 text-[14px]">
-              <li>Bandung, Jawa Barat</li>
+              <li>{contact.cityRegion}</li>
               <li>
-                <a href={`https://wa.me/${WA}`} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-                  WhatsApp +62 851-4774-6761
+                <a
+                  href={`https://wa.me/${contact.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white"
+                >
+                  WhatsApp {contact.whatsappLabel}
                 </a>
               </li>
               <li>
-                <a href="mailto:info@jdmusic.ent" className="hover:text-white">
-                  info@jdmusic.ent
+                <a href={`mailto:${contact.email}`} className="hover:text-white">
+                  {contact.email}
                 </a>
               </li>
-              <li>Setiap hari, 09.00–21.00 WIB</li>
+              <li>{contact.hours}</li>
             </ul>
           </div>
         </div>
@@ -95,12 +103,16 @@ export default function Footer() {
             <Link href="/privasi" className="hover:text-white">
               Kebijakan Privasi
             </Link>
-            <a href="https://instagram.com/jdmusic_ent" target="_blank" rel="noopener noreferrer" className="hover:text-white">
-              Instagram
-            </a>
-            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="hover:text-white">
-              YouTube
-            </a>
+            {contact.instagramUrl && (
+              <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                Instagram
+              </a>
+            )}
+            {contact.youtubeUrl && (
+              <a href={contact.youtubeUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                YouTube
+              </a>
+            )}
           </div>
         </div>
       </div>

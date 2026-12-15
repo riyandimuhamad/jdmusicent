@@ -1,10 +1,12 @@
 import { Container, Eyebrow, SampleBadge } from "@/components/site/ui";
 import { PORTFOLIO } from "@/data/site-content";
 
-export default function PortfolioSection() {
+export default function PortfolioSection({ portfolio = PORTFOLIO }) {
+  if (portfolio.visible === false || !portfolio.items?.length) return null;
+
   return (
     <section id="portofolio" className="relative scroll-mt-16 bg-ivory py-20 text-ink sm:py-28">
-      <SampleBadge show={PORTFOLIO.sample} />
+      <SampleBadge show={portfolio.sample} />
       <Container className="grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4" data-reveal>
           <Eyebrow>Portofolio</Eyebrow>
@@ -17,7 +19,7 @@ export default function PortfolioSection() {
         </div>
         <div className="lg:col-span-8">
           <ul className="divide-y divide-line border-y border-line">
-            {PORTFOLIO.items.map((w, i) => (
+            {portfolio.items.map((w, i) => (
               <li key={i} data-reveal style={{ "--reveal-i": i }} className="group grid gap-1 py-5 sm:grid-cols-[150px_1fr_1fr] sm:gap-6">
                 <span className="text-[12.5px] font-medium uppercase tracking-[0.12em] text-brass-deep sm:pt-1">{w.type}</span>
                 <span className="font-serif text-[19px] leading-snug transition-transform duration-300 group-hover:translate-x-1">{w.place}</span>

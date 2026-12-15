@@ -1,6 +1,10 @@
 import packagesData from "@/data/live-music-packages.json";
 import themesData from "@/data/themes.json";
-import { bundledInvitationPrice } from "@/lib/pricing/invitation";
+import {
+  bundledInvitationPrice,
+  isBonusLivePackage,
+  normalizeBundling,
+} from "@/lib/pricing/invitation";
 import { getPackage, isPackageId } from "@/data/invitation-packages";
 import { limitOrThrow } from "@/server/guards";
 import { db } from "@/server/db";
@@ -11,15 +15,13 @@ import { trackServer } from "@/server/analytics";
 import { clientIp } from "@/server/rate-limit";
 import { isoDate, required, str, WA_REGEX } from "@/server/validate";
 
-const BONUS_PACKAGES = ["grand-band-prestige"];
-
 function computeTotalPrice(pkg, theme, invitationPackage, settings) {
   const liveCfg = settings?.liveMusic?.[pkg.id];
   const pkgPrice =
     liveCfg && typeof liveCfg.basePrice === "number"
       ? Math.max(0, liveCfg.basePrice - (Number(liveCfg.discount) || 0))
       : pkg.price;
-  const bonus = BONUS_PACKAGES.includes(pkg.id);
+  const bonus = isBonusLivePackage(pkg.id, settings);
   const invPrice = theme ? bundledInvitationPrice(invitationPackage, settings, bonus) : 0;
   return pkgPrice + invPrice;
 }
@@ -66,8 +68,12 @@ export const POST = handler(async (request) => {
     throw new HttpError(409, "Tanggal tersebut sudah terisi (terkonfirmasi). Silakan pilih tanggal lain.");
   }
 
-  const invitationPackage = theme ? getPackage(isPackageId(body.invitationPackage) ? body.invitationPackage : "premium").id : null;
-  const totalPrice = computeTotalPrice(pkg, theme, invitationPackage, settings);
+  const bundling = normalizeBundling(settings);
+  const effectiveTheme = bundling.enabled ? theme : null;
+  const invitationPackage = effectiveTheme
+    ? getPackage(isPackageId(body.invitationPackage) ? body.invitationPackage : "premium").id
+    : null;
+  const totalPrice = computeTotalPrice(pkg, effectiveTheme, invitationPackage, settings);
 
   const row = await db().insertBooking({
     name: required(body.name, 120, "Nama wajib diisi."),
@@ -76,8 +82,8 @@ export const POST = handler(async (request) => {
     venue: required(body.venue, 200, "Venue wajib diisi."),
     packageId: pkg.id,
     packageName: pkg.name,
-    themeId: theme?.id || null,
-    themeName: theme?.name || null,
+    themeId: effectiveTheme?.id || null,
+    themeName: effectiveTheme?.name || null,
     invitationPackage,
     totalPrice,
     notes: str(body.notes, 2000),
