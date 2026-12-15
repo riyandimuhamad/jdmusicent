@@ -50,6 +50,14 @@ export function imageSrc(v, { allowData = false } = {}) {
   return httpUrl(v, 1000);
 }
 
+/** Background music: an http(s) link, or (local dev only) a file served by /api/dev-files. */
+export function audioSrc(v) {
+  if (process.env.NODE_ENV !== "production" && typeof v === "string" && /^\/api\/dev-files\/[A-Za-z0-9._/-]{1,200}$/.test(v)) {
+    return v;
+  }
+  return httpUrl(v, 1000);
+}
+
 export const themeExists = (id) => themesData.some((t) => t.id === id);
 export const faithOrEmpty = (v) => (Object.prototype.hasOwnProperty.call(FAITH_COPY, v) ? v : "");
 

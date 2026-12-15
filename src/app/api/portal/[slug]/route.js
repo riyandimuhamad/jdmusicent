@@ -29,7 +29,9 @@ export const PATCH = handler(async (request, ctx) => {
   const body = await readJson(request, 100_000);
   // The couple edits names, events, music, gift and gallery; theme, status and PIN stay with the admin.
   // The package and theme stay with the admin; the couple fills in content within the package.
+  // The audio file itself is installed by the JD team (licensed); the couple only sends a title and a reference link.
   const { themeId: _themeId, tier: _tier, ...fields } = cleanClientFields(body);
+  if (fields.assets) delete fields.assets.bgmUrl;
   await db().updateClient(slug, finalizeClientPatch(client, fields));
   return json({ client: portalClient(await db().getClient(slug)) });
 });

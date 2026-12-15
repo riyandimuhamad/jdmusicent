@@ -10,7 +10,10 @@ export const POST = handler(async (request) => {
   if (body.website) return json({ id: null }); // honeypot
   limitOrThrow(`order:${clientIp(request)}`, 5, 10 * 60 * 1000, "Terlalu banyak permintaan. Coba lagi beberapa menit lagi.");
 
-  const fields = finalizeClientPatch(null, { tier: "premium", ...cleanClientFields(body) });
+  const cleaned = cleanClientFields(body);
+  // Audio files are installed by the JD team from the admin panel; an order only carries a reference link.
+  if (cleaned.assets) delete cleaned.assets.bgmUrl;
+  const fields = finalizeClientPatch(null, { tier: "premium", ...cleaned });
   if (!fields.groom || !fields.bride) throw new HttpError(400, "Nama kedua mempelai wajib diisi.");
   if (!fields.themeId) throw new HttpError(400, "Pilih tema undangan.");
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, Globe, Link as LinkIcon, Search, Copy, CheckCircle, RefreshCw } from "lucide-react";
+import { Plus, Globe, Link as LinkIcon, Search, Copy, CheckCircle, RefreshCw, Music } from "lucide-react";
 import { api } from "@/lib/api";
 import themesData from "@/data/themes.json";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ export default function AdminClientsPage() {
   const [copiedId, setCopiedId] = useState(null);
   const [copiedPortalId, setCopiedPortalId] = useState(null);
   const [copiedPinId, setCopiedPinId] = useState(null);
+  const [musicBusy, setMusicBusy] = useState(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -62,6 +63,39 @@ export default function AdminClientsPage() {
     navigator.clipboard.writeText(pin);
     setCopiedPinId(slug);
     setTimeout(() => setCopiedPinId(null), 2000);
+  };
+
+  /** Uploads a licensed MP3/M4A to storage and returns its public URL. */
+  const uploadMusic = async (file, busyKey) => {
+    if (!file) return null;
+    if (file.size > 12 * 1024 * 1024) {
+      alert("Ukuran audio maksimal 12 MB.");
+      return null;
+    }
+    setMusicBusy(busyKey);
+    try {
+      const { url } = await api.admin.uploadMusic(file);
+      return url;
+    } catch (e) {
+      alert(e.message);
+      return null;
+    } finally {
+      setMusicBusy(null);
+    }
+  };
+
+  const handleClientMusic = async (client, file) => {
+    const url = await uploadMusic(file, client.id);
+    if (!url) return;
+    const suggested = client.assets?.bgmTitle || file.name.replace(/\.[^.]+$/, "");
+    const title = window.prompt("Judul lagu yang tampil di undangan:", suggested);
+    if (title === null) return;
+    try {
+      await api.admin.updateClient(client.id, { assets: { bgmUrl: url, bgmTitle: title } });
+      setClients((prev) => prev.map((c) => (c.id === client.id ? { ...c, assets: { ...(c.assets || {}), bgmUrl: url, bgmTitle: title } } : c)));
+    } catch (e) {
+      alert(e.message);
+    }
   };
 
   const handleTierChange = async (slug, tier) => {
@@ -334,7 +368,23 @@ export default function AdminClientsPage() {
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-slate-400 mb-1">URL Tautan Lagu</label>
-                      <input name="bgmUrl" value={formData.bgmUrl} onChange={handleChange} className="w-full px-3 py-2 rounded-lg border border-white/10 text-xs bg-navy-darker text-white placeholder-slate-500" placeholder="https://..." />
+                      <input name="bgmUrl" value={formData.bgmUrl} onChange={handleChange} className="w-full px-3 py-2 rounded-lg border border-white/10 text-xs bg-navy-darker text-white placeholder-slate-500" placeholder="https://... atau unggah di bawah" />
+                      <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-gold hover:underline">
+                        <Music className="h-3.5 w-3.5" />
+                        {musicBusy === "form" ? "Mengunggah..." : "Unggah MP3/M4A (maks 12 MB)"}
+                        <input
+                          type="file"
+                          accept="audio/mpeg,audio/mp4,.mp3,.m4a"
+                          className="sr-only"
+                          disabled={musicBusy === "form"}
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            const url = await uploadMusic(file, "form");
+                            if (url) setFormData((prev) => ({ ...prev, bgmUrl: url, bgmTitle: prev.bgmTitle || file.name.replace(/\.[^.]+$/, "") }));
+                          }}
+                        />
+                      </label>
                     </div>
                   </div>
                   <div>
@@ -487,6 +537,26 @@ export default function AdminClientsPage() {
                     <td className="px-6 py-4">
                       <div className="font-bold text-white text-sm">{client.short}</div>
                       <div className="text-xs text-slate-400">{client.dateStr}</div>
+                      <label
+                        className="mt-1 inline-flex max-w-[220px] cursor-pointer items-center gap-1 text-[11px] text-slate-400 hover:text-white"
+                        title="Unggah lagu latar (MP3/M4A)"
+                      >
+                        <Music className="h-3 w-3 shrink-0" />
+                        <span className="truncate">
+                          {musicBusy === client.id ? "Mengunggah..." : client.assets?.bgmUrl ? client.assets.bgmTitle || "Lagu terpasang" : "Pasang lagu latar"}
+                        </span>
+                        <input
+                          type="file"
+                          accept="audio/mpeg,audio/mp4,.mp3,.m4a"
+                          className="sr-only"
+                          disabled={musicBusy === client.id}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            handleClientMusic(client, file);
+                          }}
+                        />
+                      </label>
                     </td>
                     <td className="px-6 py-4">
                       <select

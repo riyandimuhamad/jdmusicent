@@ -78,6 +78,14 @@ check "paket tidak dikenal ditolak admin" 400 "$(code -b $TMP/ad -X PATCH "${O[@
 check "unggah HTML berkedok .jpg" 415 "$(code -b $TMP/pt "${O[@]}" -F file=@$TMP/fake.jpg $B/api/portal/$SLUG/upload)"
 check "unggah PNG asli" 201 "$(code -b $TMP/pt "${O[@]}" -F file=@$TMP/ok.png $B/api/portal/$SLUG/upload)"
 check "unggah tanpa sesi" 401 "$(code "${O[@]}" -F file=@$TMP/ok.png $B/api/portal/$SLUG/upload)"
+printf '<script>alert(1)</script>' > $TMP/fake.mp3
+check "audio palsu (HTML berkedok .mp3)" 415 "$(code -b $TMP/ad "${O[@]}" -F file=@$TMP/fake.mp3 $B/api/admin/music)"
+check "unggah audio tanpa login admin" 401 "$(code "${O[@]}" -F file=@$ROOT/public/audio/demo-wedding.mp3 $B/api/admin/music)"
+check "sesi portal tidak bisa unggah audio" 401 "$(code -b $TMP/pt "${O[@]}" -F file=@$ROOT/public/audio/demo-wedding.mp3 $B/api/admin/music)"
+MUSIC=$(curl -s -b $TMP/ad "${O[@]}" -F file=@$ROOT/public/audio/demo-wedding.mp3 $B/api/admin/music | jsonget .url)
+check "unggah MP3 asli (admin)" "/api/dev-files/bgm/*" "$MUSIC"
+code -b $TMP/ad -X PATCH "${O[@]}" "${J[@]}" -d "{\"assets\":{\"bgmUrl\":\"$MUSIC\",\"bgmTitle\":\"Uji\"}}" $B/api/admin/clients/$SLUG >/dev/null
+check "lagu latar tampil di undangan" "$MUSIC" "$(curl -s $B/api/public/invitations/$SLUG | jsonget .assets.bgmUrl)"
 
 echo "Batas percobaan"
 for i in 1 2 3 4 5 6; do r=$(code -X POST "${O[@]}" "${J[@]}" -d '{"pin":"999999"}' $B/api/portal/$SLUG/login); done

@@ -42,7 +42,7 @@ export default function ClientPortal() {
       akadDate: cData.akad?.date || '', akadTime: cData.akad?.time || '',
       resepsiDate: cData.resepsi?.date || '', resepsiTime: cData.resepsi?.time || '',
       resepsiVenue: cData.resepsi?.venue || '', resepsiAddress: cData.resepsi?.address || '', mapUrl: cData.resepsi?.mapUrl || '',
-      bgmTitle: cData.assets?.bgmTitle || '', bgmUrl: cData.assets?.bgmUrl || '', bgmStart: cData.assets?.bgmStart || '',
+      bgmTitle: cData.assets?.bgmTitle || '', bgmUrl: cData.assets?.bgmUrl || '', bgmRef: cData.assets?.bgmRef || '', bgmStart: cData.assets?.bgmStart || '',
       bank: cData.gift?.bank || '', account: cData.gift?.account || '', accountName: cData.gift?.name || '',
       extraAccounts: [0, 1].map((i) => ({
         bank: cData.gifts?.[i]?.bank || '', account: cData.gifts?.[i]?.account || '', name: cData.gifts?.[i]?.name || '',
@@ -204,7 +204,7 @@ export default function ClientPortal() {
       resepsi: { date: formData.resepsiDate, time: formData.resepsiTime, venue: formData.resepsiVenue, address: formData.resepsiAddress, mapUrl: formData.mapUrl },
       assets: {
         gallery: (formData.galleryItems || []).map(item => item.src).filter(Boolean),
-        bgmTitle: formData.bgmTitle, bgmUrl: formData.bgmUrl, bgmStart: formData.bgmStart
+        bgmTitle: formData.bgmTitle, bgmRef: formData.bgmRef, bgmStart: formData.bgmStart
       },
       gift: {
         bank: formData.bank, account: formData.account, name: formData.accountName,
@@ -651,6 +651,8 @@ export default function ClientPortal() {
                       ) : item.src ? (
                         <div className="flex-1 flex items-center space-x-3">
                           <div className="w-12 h-12 rounded border border-white/10 overflow-hidden bg-white/5 shrink-0 flex-none">
+                            {/* Pratinjau foto unggahan pasangan (URL storage bebas domain, jadi bukan next/image). */}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={item.src} alt="" className="w-full h-full object-cover" onError={(e) => e.target.style.display='none'} />
                           </div>
                           <p className="text-xs text-green-400 font-medium truncate flex-1">
@@ -716,6 +718,7 @@ export default function ClientPortal() {
               {pkg.features.qris && (
                 <div className="flex items-center gap-4 rounded-xl border border-white/5 bg-black/20 p-3">
                   {formData.qris ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- QRIS yang diunggah pasangan (URL storage, bukan next/image)
                     <img src={formData.qris} alt="QRIS" className="h-20 w-20 rounded bg-white object-contain p-1" />
                   ) : (
                     <div className="flex h-20 w-20 items-center justify-center rounded border border-dashed border-white/20 text-[10px] text-slate-500">QRIS</div>
@@ -801,6 +804,18 @@ export default function ClientPortal() {
                 <Music className="w-5 h-5 text-gold" />
                 <h2 className="font-bold text-xl text-white">Musik Latar (Background Music)</h2>
               </div>
+              {formData.bgmUrl ? (
+                <div className="flex items-start gap-3 rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm">
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
+                  <div>
+                    <p className="font-semibold text-white">Lagu terpasang: {formData.bgmTitle || "Lagu pilihan"}</p>
+                    <p className="mt-0.5 text-xs text-slate-400">Dipasang oleh tim JD. Untuk mengganti lagu, ubah pilihan di bawah lalu kabari admin lewat WhatsApp.</p>
+                    <audio controls preload="none" src={formData.bgmUrl} className="mt-3 h-9 w-full max-w-sm" />
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400">Tim JD memasang berkas lagunya untuk Anda setelah pilihan disimpan.</p>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {pkg.features.musicRequest ? (
                   <>
@@ -809,8 +824,8 @@ export default function ClientPortal() {
                       <input type="text" name="bgmTitle" value={formData.bgmTitle || ''} onChange={handleFormChange} placeholder="Artis - Judul" className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-black/20 text-white text-sm focus:outline-none focus:border-gold" />
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block text-xs font-bold text-slate-400 mb-1.5">Link Lagu (MP3, atau YouTube/Spotify sebagai referensi)</label>
-                      <input type="text" name="bgmUrl" value={formData.bgmUrl || ''} onChange={handleFormChange} placeholder="https://..." className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-black/20 text-white text-sm focus:outline-none focus:border-gold" />
+                      <label className="block text-xs font-bold text-slate-400 mb-1.5">Link referensi lagu (YouTube, Spotify, dll.)</label>
+                      <input type="text" name="bgmRef" value={formData.bgmRef || ''} onChange={handleFormChange} placeholder="https://..." className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-black/20 text-white text-sm focus:outline-none focus:border-gold" />
                     </div>
                   </>
                 ) : (

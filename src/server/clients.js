@@ -3,7 +3,7 @@ import { db } from "./db";
 import { HttpError } from "./http";
 import themesData from "@/data/themes.json";
 import { clientPackageId, getPackage, isPackageId } from "@/data/invitation-packages";
-import { faithOrEmpty, httpUrl, imageSrc, isoDate, str, themeExists } from "./validate";
+import { audioSrc, faithOrEmpty, httpUrl, imageSrc, isoDate, str, themeExists } from "./validate";
 
 /** Copies only the keys present in `src`, each through its cleaner, so partial updates never wipe fields. */
 function pick(src, spec) {
@@ -71,7 +71,7 @@ export function cleanClientFields(body, { allowData = false } = {}) {
       photoGroom: img,
       photoBride: img,
       bgmTitle: text(120),
-      bgmUrl: (v) => httpUrl(v),
+      bgmUrl: audioSrc,
       bgmRef: (v) => httpUrl(v),
       bgmStart: text(10),
       driveLink: (v) => httpUrl(v),

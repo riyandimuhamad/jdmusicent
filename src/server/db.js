@@ -96,9 +96,9 @@ function supabaseBackend() {
     async deleteAdmin(username) {
       must(await sb.from("admins").delete().eq("username", username));
     },
-    async upload(path, buffer, contentType) {
-      must(await sb.storage.from(BUCKET).upload(path, buffer, { contentType, upsert: false, cacheControl: "31536000" }));
-      return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    async upload(path, buffer, contentType, bucket = BUCKET) {
+      must(await sb.storage.from(bucket).upload(path, buffer, { contentType, upsert: false, cacheControl: "31536000" }));
+      return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
     },
   };
 }

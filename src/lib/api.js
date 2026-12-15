@@ -66,6 +66,11 @@ export const api = {
     getBookings: () => call("GET", "/api/admin/bookings"),
     updateBookingStatus: (id, status) => call("PATCH", `/api/admin/bookings/${enc(id)}`, { status }),
     deleteBooking: (id) => call("DELETE", `/api/admin/bookings/${enc(id)}`),
+    uploadMusic: (file) => {
+      const form = new FormData();
+      form.append("file", file);
+      return call("POST", "/api/admin/music", form);
+    },
     getSettings: () => call("GET", "/api/admin/settings"),
     updateSettings: (settings) => call("PUT", "/api/admin/settings", settings),
     getUsers: () => call("GET", "/api/admin/users"),
