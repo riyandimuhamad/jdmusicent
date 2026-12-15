@@ -58,8 +58,10 @@ Tanpa `JWT_SECRET` yang valid, server production menolak semua login.
 - Unggahan foto: maks 2 MB, hanya JPG/PNG/WebP (dicek dari isi file, bukan nama).
 - Permintaan tulis dari situs lain ditolak (cek `Origin`).
 
-Rate limit disimpan di memori server. Di hosting serverless dengan banyak instance,
-batasnya berlaku per instance; untuk perlindungan penuh pindahkan ke Redis/Upstash.
+Rate limit (login, PIN, pesanan, ucapan, unggahan) memakai Upstash Redis bila
+`UPSTASH_REDIS_REST_URL` dan `UPSTASH_REDIS_REST_TOKEN` diset, sehingga semua instance
+server berbagi hitungan. Tanpa keduanya, atau saat Redis tidak menjawab, hitungan
+disimpan di memori server (per instance) dan situs tetap berjalan.
 
 ## Pembaruan paket undangan (Desember 2026)
 

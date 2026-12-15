@@ -16,7 +16,7 @@ export const POST = handler(async (request) => {
   const ip = clientIp(request);
   const perAccount = `login:${username.toLowerCase()}`;
   for (const [key, limit] of [[`login-ip:${ip}`, 20], [perAccount, 8]]) {
-    const r = rateLimit(key, limit, 15 * 60 * 1000);
+    const r = await rateLimit(key, limit, 15 * 60 * 1000);
     if (!r.ok) throw new HttpError(429, "Terlalu banyak percobaan masuk. Coba lagi beberapa menit lagi.", { retryAfter: r.retryAfter });
   }
 
@@ -26,7 +26,7 @@ export const POST = handler(async (request) => {
 
   // Rows from before this change hold plain-text passwords: replace with a hash on first login.
   if (needsRehash) await db().updateAdmin(admin.username, { password: await hashPassword(password) });
-  resetLimit(perAccount);
+  await resetLimit(perAccount);
 
   const user = { username: admin.username, name: admin.name, role: admin.role };
   const token = await signToken({ typ: "admin", sub: admin.username }, ADMIN_TTL);

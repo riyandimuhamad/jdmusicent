@@ -12,7 +12,7 @@ export const POST = handler(async (request, ctx) => {
   // Per guest and per invitation, so a 6-digit PIN cannot be guessed by brute force.
   const perIp = `pin:${clientIp(request)}:${slug}`;
   for (const [key, limit, ms] of [[perIp, 5, 15 * 60 * 1000], [`pin-all:${slug}`, 30, 60 * 60 * 1000]]) {
-    const r = rateLimit(key, limit, ms);
+    const r = await rateLimit(key, limit, ms);
     if (!r.ok) throw new HttpError(429, "Terlalu banyak percobaan PIN. Coba lagi nanti.", { retryAfter: r.retryAfter });
   }
 
@@ -21,7 +21,7 @@ export const POST = handler(async (request, ctx) => {
   if (!client || client.status === "Nonaktif" || client.status === "Diarsipkan" || !ok) {
     throw new HttpError(401, "PIN yang Anda masukkan salah.");
   }
-  resetLimit(perIp);
+  await resetLimit(perIp);
   const res = json({ ok: true });
   res.cookies.set(PORTAL_COOKIE, await signToken({ typ: "portal", sub: slug }, PORTAL_TTL), cookieOptions(PORTAL_TTL));
   return res;

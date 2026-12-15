@@ -44,7 +44,7 @@ export const GET = handler(async () => {
 export const POST = handler(async (request) => {
   const body = await readJson(request, 20_000);
   if (body.website) return json({ ok: true }); // honeypot: bots fill every field
-  limitOrThrow(`booking:${clientIp(request)}`, 5, 10 * 60 * 1000, "Terlalu banyak permintaan. Coba lagi beberapa menit lagi.");
+  await limitOrThrow(`booking:${clientIp(request)}`, 5, 10 * 60 * 1000, "Terlalu banyak permintaan. Coba lagi beberapa menit lagi.");
 
   const whatsapp = str(body.whatsapp, 20).replace(/[\s-]+/g, "");
   if (!WA_REGEX.test(whatsapp)) throw new HttpError(400, "Nomor WhatsApp tidak valid.");

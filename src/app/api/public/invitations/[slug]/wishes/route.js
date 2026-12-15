@@ -19,8 +19,8 @@ export const POST = handler(async (request, ctx) => {
   if (body.website) return json({ ok: true }); // honeypot
   await activeClient(slug);
   const ip = clientIp(request);
-  limitOrThrow(`wish:${ip}:${slug}`, 3, 10 * 60 * 1000, "Ucapan Anda sudah terkirim. Coba lagi nanti bila ingin menambah.");
-  limitOrThrow(`wish-all:${slug}`, 300, 60 * 60 * 1000, "Buku tamu sedang ramai. Coba lagi sebentar lagi.");
+  await limitOrThrow(`wish:${ip}:${slug}`, 3, 10 * 60 * 1000, "Ucapan Anda sudah terkirim. Coba lagi nanti bila ingin menambah.");
+  await limitOrThrow(`wish-all:${slug}`, 300, 60 * 60 * 1000, "Buku tamu sedang ramai. Coba lagi sebentar lagi.");
 
   const status = body.status === "tidak" ? "tidak" : body.status === "hadir" ? "hadir" : null;
   if (!status) throw new HttpError(400, "Pilih kehadiran.");

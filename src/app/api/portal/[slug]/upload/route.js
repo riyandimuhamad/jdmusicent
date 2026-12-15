@@ -20,7 +20,7 @@ export const POST = handler(async (request, ctx) => {
   if (!client || client.status === "Nonaktif" || client.status === "Diarsipkan") {
     throw new HttpError(404, "Portal tidak ditemukan atau belum aktif.");
   }
-  limitOrThrow(`upload:${slug}`, 60, 60 * 60 * 1000, "Terlalu banyak unggahan. Coba lagi nanti.");
+  await limitOrThrow(`upload:${slug}`, 60, 60 * 60 * 1000, "Terlalu banyak unggahan. Coba lagi nanti.");
   if (Number(request.headers.get("content-length") || 0) > MAX + 64 * 1024) throw new HttpError(413, "Ukuran foto maksimal 2 MB.");
 
   const form = await request.formData().catch(() => null);

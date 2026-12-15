@@ -21,7 +21,7 @@ function sniff(buf) {
 
 export const POST = handler(async (request) => {
   const admin = await requireAdmin(request);
-  limitOrThrow(`music:${admin?.username || "admin"}`, 40, 60 * 60 * 1000, "Terlalu banyak unggahan. Coba lagi nanti.");
+  await limitOrThrow(`music:${admin?.username || "admin"}`, 40, 60 * 60 * 1000, "Terlalu banyak unggahan. Coba lagi nanti.");
   if (Number(request.headers.get("content-length") || 0) > MAX + 64 * 1024) throw new HttpError(413, "Ukuran audio maksimal 12 MB.");
 
   const form = await request.formData().catch(() => null);

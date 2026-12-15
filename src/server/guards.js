@@ -26,7 +26,7 @@ export async function requirePortal(request, slug) {
   if (!(await hasPortalSession(request, slug))) throw new HttpError(401, "Masukkan PIN untuk membuka portal.");
 }
 
-export function limitOrThrow(key, limit, windowMs, message = "Terlalu banyak percobaan. Coba lagi nanti.") {
-  const r = rateLimit(key, limit, windowMs);
+export async function limitOrThrow(key, limit, windowMs, message = "Terlalu banyak percobaan. Coba lagi nanti.") {
+  const r = await rateLimit(key, limit, windowMs);
   if (!r.ok) throw new HttpError(429, message, { retryAfter: r.retryAfter });
 }

@@ -8,7 +8,7 @@ import { slugify } from "@/server/validate";
 export const POST = handler(async (request) => {
   const body = await readJson(request, 50_000);
   if (body.website) return json({ id: null }); // honeypot
-  limitOrThrow(`order:${clientIp(request)}`, 5, 10 * 60 * 1000, "Terlalu banyak permintaan. Coba lagi beberapa menit lagi.");
+  await limitOrThrow(`order:${clientIp(request)}`, 5, 10 * 60 * 1000, "Terlalu banyak permintaan. Coba lagi beberapa menit lagi.");
 
   const cleaned = cleanClientFields(body);
   // Audio files are installed by the JD team from the admin panel; an order only carries a reference link.
