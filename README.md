@@ -69,12 +69,27 @@ disimpan di memori server (per instance) dan situs tetap berjalan.
    `supabase/migrations/20261215000000_invitation_packages.sql`
    (kolom `tier`, `activeUntil`, `story`, `livestream` di `clients` dan
    `invitationPackage` di `bookings`).
-2. Buka admin, **Pengaturan Harga**, lalu periksa harga tiga paket undangan dan simpan.
+2. Buka admin, **Pengaturan**, lalu periksa harga tiga paket undangan dan simpan.
    Harga lama yang tersimpan per tingkat tetap dipakai; Luxury yang masih Rp265rb perlu
    diubah ke harga baru bila diinginkan.
 3. Klien lama tanpa paket otomatis mengikuti paket dari sampul temanya (amplop → Luxury,
    gerbang → Eksklusif, lainnya → Premium). Atur paket dan masa aktifnya di
    Manajemen Klien.
+
+## Notifikasi WhatsApp ke admin
+
+Setiap booking live music atau pesanan undangan baru bisa dikirim otomatis ke WhatsApp admin.
+
+1. Daftar di [fonnte.com](https://fonnte.com), tambahkan perangkat (nomor WhatsApp pengirim),
+   sambungkan dengan memindai QR, lalu salin tokennya.
+2. Di hosting, set `FONNTE_TOKEN` dan `ADMIN_NOTIFY_WA` (nomor penerima format `62...`,
+   boleh beberapa dipisah koma). Isi juga `NEXT_PUBLIC_SITE_URL` agar pesan memuat tautan ke panel admin.
+3. Deploy ulang, buka admin, **Pengaturan**, lalu tekan **Kirim pesan tes**.
+
+Opsional: `NOTIFY_WEBHOOK_URL` (dan `NOTIFY_WEBHOOK_SECRET` untuk tanda tangan HMAC di header
+`X-JD-Signature`) meneruskan data pesanan ke n8n, Make, atau email. Pesan dikirim setelah
+pengunjung menerima jawaban, jadi gerbang WhatsApp yang lambat atau mati tidak mengganggu pemesanan;
+kegagalannya dicatat di log server.
 
 ## Lagu latar dan konten halaman depan (Desember 2026)
 

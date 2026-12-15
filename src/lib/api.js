@@ -71,6 +71,8 @@ export const api = {
       form.append("file", file);
       return call("POST", "/api/admin/music", form);
     },
+    notifyStatus: () => call("GET", "/api/admin/notify"),
+    notifyTest: () => call("POST", "/api/admin/notify"),
     getSettings: () => call("GET", "/api/admin/settings"),
     updateSettings: (settings) => call("PUT", "/api/admin/settings", settings),
     getUsers: () => call("GET", "/api/admin/users"),

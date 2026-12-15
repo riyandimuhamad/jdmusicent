@@ -32,6 +32,8 @@ const SECTIONS = [
       "Menayangkan halaman undangan pernikahan digital sesuai data dan tema yang disetujui pasangan pengantin.",
       "Menampilkan rekap kehadiran dan ucapan tamu kepada pasangan pengantin melalui portal klien yang dilindungi PIN.",
       "Kami tidak menjual, menyewakan, atau membagikan data pribadi klien maupun tamu undangan kepada pihak ketiga untuk kepentingan iklan atau pemasaran.",
+      "Agar pesanan cepat ditanggapi, ringkasan booking dan pesanan undangan (nama pemesan atau mempelai, nomor WhatsApp, tanggal, venue, dan paket) dikirim sebagai pesan WhatsApp ke nomor admin JD Music Entertainment melalui layanan gerbang pesan WhatsApp. Ringkasan ini hanya diterima tim kami.",
+      "Data disimpan dan diproses oleh penyedia infrastruktur yang kami gunakan (hosting situs, database, dan penyimpanan berkas) semata-mata untuk menjalankan layanan ini.",
     ],
   },
   {
@@ -68,7 +70,7 @@ export default function PrivacyPolicyPage() {
 
       <Container className="py-12 sm:py-16">
         <div className="max-w-3xl space-y-10 rounded-2xl border border-line bg-white p-6 sm:p-10">
-          <p className="text-[13.5px] text-stone">Terakhir diperbarui: 14 Desember 2026</p>
+          <p className="text-[13.5px] text-stone">Terakhir diperbarui: 15 Desember 2026</p>
 
           {SECTIONS.map((sec) => (
             <section key={sec.title} className="space-y-3">

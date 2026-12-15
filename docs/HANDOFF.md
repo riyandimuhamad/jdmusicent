@@ -220,8 +220,10 @@ Status terakhir:
 - ~~S8~~ selesai: thumbnail tema memuat font sendiri saat terlihat (hanya huruf yang tampil) dan ornamennya baru digambar saat mendekati layar; foto unggahan dikecilkan di browser (`src/lib/compress-image.js`, maks 2000px, WebP).
 - ~~S9~~ selesai: admin mengunggah MP3/M4A (maks 12 MB, dicek dari isi berkas) ke bucket `music` lewat `/api/admin/music`, lalu memasangnya per klien. Klien hanya mengirim pilihan judul (`bgmRef`).
 - ~~Rate limit Redis~~ selesai: `src/server/rate-limit.js` memakai Upstash REST bila `UPSTASH_REDIS_REST_URL`/`_TOKEN` diset, jatuh ke memori bila tidak.
+- ~~R2 notifikasi admin~~ selesai: `src/server/notify.js` mengirim ringkasan booking/pesanan ke WhatsApp admin lewat Fonnte (dan webhook opsional) memakai `after()`, sehingga respons pengunjung tidak menunggu. Status dan tombol tes ada di Pengaturan (`/api/admin/notify`).
+- Poles admin/portal: `alert/confirm/prompt` bawaan browser diganti toast dan dialog bertema (`src/components/ui/feedback.js`, dipasang lewat `<FeedbackHost />` di layout admin dan portal); kotak cari booking/klien kini benar-benar menyaring; semua input admin/portal punya label untuk pembaca layar.
 - QR check-in tamu (ditunda atas keputusan pemilik; butuh tim JD di lokasi, hanya bila live band juga dipesan).
-- R1–R5 di `AUDIT.md` (pembayaran DP/invoice otomatis, notifikasi WA/email admin, analitik, Sentry/backup, audit aksesibilitas admin/portal).
+- R1, R3, R4 di `AUDIT.md` (pembayaran DP/invoice otomatis, analitik, Sentry/backup). R5 (aksesibilitas) sudah dicicil: label input dan nama tombol beres, audit kontras dan navigasi keyboard penuh belum.
 
 ## 8. Jebakan yang pernah terjadi
 

@@ -82,6 +82,9 @@ printf '<script>alert(1)</script>' > $TMP/fake.mp3
 check "audio palsu (HTML berkedok .mp3)" 415 "$(code -b $TMP/ad "${O[@]}" -F file=@$TMP/fake.mp3 $B/api/admin/music)"
 check "unggah audio tanpa login admin" 401 "$(code "${O[@]}" -F file=@$ROOT/public/audio/demo-wedding.mp3 $B/api/admin/music)"
 check "sesi portal tidak bisa unggah audio" 401 "$(code -b $TMP/pt "${O[@]}" -F file=@$ROOT/public/audio/demo-wedding.mp3 $B/api/admin/music)"
+check "tes notifikasi tanpa login admin" 401 "$(code -X POST "${O[@]}" $B/api/admin/notify)"
+check "tes notifikasi dari domain lain" 403 "$(code -b $TMP/ad -X POST -H 'Origin: https://evil.example' $B/api/admin/notify)"
+check "status notifikasi dengan sesi portal" 401 "$(code -b $TMP/pt $B/api/admin/notify)"
 MUSIC=$(curl -s -b $TMP/ad "${O[@]}" -F file=@$ROOT/public/audio/demo-wedding.mp3 $B/api/admin/music | jsonget .url)
 check "unggah MP3 asli (admin)" "/api/dev-files/bgm/*" "$MUSIC"
 code -b $TMP/ad -X PATCH "${O[@]}" "${J[@]}" -d "{\"assets\":{\"bgmUrl\":\"$MUSIC\",\"bgmTitle\":\"Uji\"}}" $B/api/admin/clients/$SLUG >/dev/null
