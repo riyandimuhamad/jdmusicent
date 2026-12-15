@@ -1,30 +1,12 @@
-import { Container, Eyebrow } from "@/components/site/ui";
+import { Container, Eyebrow, SampleBadge } from "@/components/site/ui";
+import { TESTIMONIALS } from "@/data/site-content";
 
-const FEATURED = {
-  quote:
-    "Dari konsultasi pertama sampai hari acara, koordinasinya lancar. Lagu permintaan kami diaransemen ulang dan terdengar sangat personal. Banyak tamu yang menanyakan nama band-nya.",
-  name: "Anisa & Randy",
-  meta: "Resepsi pernikahan, Bandung",
-};
-
-const MORE = [
-  {
-    quote:
-      "Sebagai EO, saya sangat selektif soal vendor musik. JD Music selalu tepat waktu, rider teknisnya masuk akal, dan personelnya kooperatif di lapangan.",
-    name: "Budi Santoso",
-    meta: "Wedding organizer",
-  },
-  {
-    quote:
-      "Kami ambil paket band sekaligus undangan digital. Mengisi datanya mudah, desainnya rapi, dan totalnya lebih hemat dibanding memesan terpisah.",
-    name: "Siti & Adam",
-    meta: "Pernikahan intimate, Bandung",
-  },
-];
+const { featured: FEATURED, more: MORE } = TESTIMONIALS;
 
 export default function TestimonialsSection() {
   return (
     <section className="relative overflow-hidden bg-white py-20 text-ink sm:py-28">
+      <SampleBadge show={TESTIMONIALS.sample} />
       <span
         aria-hidden
         className="pointer-events-none absolute -top-10 right-[6%] select-none font-serif text-[260px] leading-none text-brass/10 sm:text-[360px]"

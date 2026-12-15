@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Container } from "@/components/site/ui";
+import { Container, SampleBadge } from "@/components/site/ui";
+import { FACTS } from "@/data/site-content";
 
 const RUN_OF_SHOW = [
   { time: "18.30", title: "Kedatangan tamu", note: "Instrumental akustik, volume rendah" },
@@ -7,12 +8,6 @@ const RUN_OF_SHOW = [
   { time: "19.15", title: "Makan malam", note: "Pop dan jazz standar, tempo pelan" },
   { time: "20.00", title: "Salam dan foto", note: "Lagu permintaan keluarga dan tamu" },
   { time: "20.45", title: "Penutup", note: "Satu lagu terakhir untuk pengantin" },
-];
-
-const FACTS = [
-  { value: "Sejak 2017", label: "Berbasis di Bandung" },
-  { value: "500+", label: "Acara dimainkan" },
-  { value: "3–7", label: "Musisi per formasi" },
 ];
 
 export default function HeroSection() {
@@ -56,8 +51,9 @@ export default function HeroSection() {
             </Link>
           </div>
 
-          <dl className="jd-rise mt-14 grid max-w-xl grid-cols-3 border-t border-white/10 pt-6" style={{ "--rise-i": 4 }}>
-            {FACTS.map((f) => (
+          <dl className="jd-rise relative mt-14 grid max-w-xl grid-cols-3 border-t border-white/10 pt-6" style={{ "--rise-i": 4 }}>
+            <SampleBadge show={FACTS.sample} className="-top-3" />
+            {FACTS.items.map((f) => (
               <div key={f.label} className="pr-4">
                 <dt className="sr-only">{f.label}</dt>
                 <dd className="font-serif text-[22px] text-white sm:text-[26px]">{f.value}</dd>

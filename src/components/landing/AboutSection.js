@@ -1,4 +1,5 @@
-import { Container, Eyebrow } from "@/components/site/ui";
+import { Container, Eyebrow, SampleBadge } from "@/components/site/ui";
+import { ABOUT } from "@/data/site-content";
 
 const PRINCIPLES = [
   {
@@ -17,7 +18,8 @@ const PRINCIPLES = [
 
 export default function AboutSection() {
   return (
-    <section id="tentang" className="scroll-mt-16 bg-ivory py-20 text-ink sm:py-28">
+    <section id="tentang" className="relative scroll-mt-16 bg-ivory py-20 text-ink sm:py-28">
+      <SampleBadge show={ABOUT.sample} />
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5" data-reveal>
           <Eyebrow>Tentang kami</Eyebrow>
@@ -25,7 +27,7 @@ export default function AboutSection() {
             Band pernikahan yang bekerja seperti tim produksi.
           </h2>
           <p className="mt-6 text-[16px] leading-relaxed text-stone">
-            JD Music Entertainment berdiri di Bandung pada 2017. Sejak awal, kami berkoordinasi langsung dengan
+            JD Music Entertainment berdiri di {ABOUT.city} pada {ABOUT.founded}. Sejak awal, kami berkoordinasi langsung dengan
             wedding organizer: jadwal tampil, tata letak panggung, kebutuhan listrik, hingga lagu untuk setiap
             momen. Pada hari acara, Anda tidak perlu memikirkan musik sama sekali.
           </p>

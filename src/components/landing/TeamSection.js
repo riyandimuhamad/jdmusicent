@@ -1,37 +1,5 @@
-import { Container, Eyebrow } from "@/components/site/ui";
-
-const MEMBERS = [
-  {
-    name: "Julian Dewantara",
-    role: "Founder, keyboard & music director",
-    body: "Lulusan konservatori musik dengan lebih dari sepuluh tahun memimpin aransemen panggung. Ia yang menyusun setiap setlist JD Music.",
-  },
-  {
-    name: "Giselle Amanda",
-    role: "Vokalis utama",
-    body: "Soprano dengan warna hangat. Paling sering dipercaya untuk ballad pop Indonesia dan jazz standar.",
-  },
-  {
-    name: "Ronaldo Sirait",
-    role: "Vokalis utama",
-    body: "Bariton yang kuat dan bersih, nyaman membawakan slow rock, pop terkini, hingga lagu daerah.",
-  },
-  {
-    name: "Fikri Pratama",
-    role: "Saksofon & flute",
-    body: "Mengisi melodi di sela vokal dan memimpin sesi instrumental saat tamu berdatangan.",
-  },
-  {
-    name: "Rian Hidayat",
-    role: "Gitar",
-    body: "Dari petikan akustik yang lembut sampai solo elektrik untuk sesi dansa.",
-  },
-  {
-    name: "Denny Wijaya",
-    role: "Bass & sound engineer",
-    body: "Menjaga ritme band sekaligus memastikan tata suara jernih di setiap sudut ruangan.",
-  },
-];
+import { Container, Eyebrow, SampleBadge } from "@/components/site/ui";
+import { TEAM } from "@/data/site-content";
 
 function initials(name) {
   return name
@@ -43,7 +11,8 @@ function initials(name) {
 
 export default function TeamSection() {
   return (
-    <section id="tim" className="scroll-mt-16 bg-white py-20 text-ink sm:py-28">
+    <section id="tim" className="relative scroll-mt-16 bg-white py-20 text-ink sm:py-28">
+      <SampleBadge show={TEAM.sample} />
       <Container>
         <div className="grid gap-6 lg:grid-cols-12" data-reveal>
           <div className="lg:col-span-6">
@@ -59,7 +28,7 @@ export default function TeamSection() {
         </div>
 
         <ul className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {MEMBERS.map((m, i) => (
+          {TEAM.members.map((m, i) => (
             <li key={m.name} data-reveal style={{ "--reveal-i": i % 3 }} className="group flex gap-5">
               <span
                 aria-hidden

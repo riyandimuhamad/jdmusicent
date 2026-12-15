@@ -1,5 +1,20 @@
 import Link from "next/link";
 
+/**
+ * Marks example content (see src/data/site-content.js) while developing, so the
+ * owner sees what still has to be replaced. Never rendered in production.
+ */
+export function SampleBadge({ show, className = "" }) {
+  if (!show || process.env.NODE_ENV === "production") return null;
+  return (
+    <span
+      className={`pointer-events-none absolute right-3 top-3 z-20 rounded-full bg-amber-300 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-950 shadow ${className}`}
+    >
+      Konten contoh
+    </span>
+  );
+}
+
 /** Shared building blocks for the public site (navy, ivory, brass). */
 
 export function Eyebrow({ children, tone = "dark", className = "" }) {
