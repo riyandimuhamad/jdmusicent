@@ -277,48 +277,48 @@ export default function AdminClientsPage() {
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pr-0 sm:pr-16">
         <div>
-          <h1 className="text-3xl font-heading font-black text-white tracking-tight">Manajemen Klien Undangan Online</h1>
-          <p className="text-slate-400 mt-1 text-sm">Kelola pesanan klien undangan digital dan buat URL undangan unik secara otomatis.</p>
+          <h1 className="text-3xl font-serif font-medium text-ink tracking-tight">Manajemen Klien Undangan Online</h1>
+          <p className="text-stone mt-1 text-sm">Kelola pesanan klien undangan digital dan buat URL undangan unik secara otomatis.</p>
         </div>
         <button 
           onClick={() => setIsAdding(!isAdding)}
-          className="bg-white/10 hover:bg-white/20 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-colors shadow-sm flex items-center space-x-2 border border-white/10"
+          className="bg-sand/50 hover:bg-sand/60 text-ink px-6 py-2.5 rounded-xl font-bold text-sm transition-colors shadow-sm flex items-center space-x-2 border border-line"
         >
           {isAdding ? <span className="px-2">Batal</span> : <><Plus className="w-4 h-4" /><span>Tambah Klien</span></>}
         </button>
       </div>
 
       {isAdding && (
-        <div className="bg-white/5 p-8 rounded-3xl border border-white/10 shadow-sm mb-8 animate-in slide-in-from-top-4">
-          <h2 className="text-lg font-bold text-white mb-6 border-b border-white/10 pb-4">Form Klien Baru</h2>
+        <div className="bg-white p-8 rounded-3xl border border-line shadow-sm mb-8 animate-in slide-in-from-top-4">
+          <h2 className="text-lg font-bold text-ink mb-6 border-b border-line pb-4">Form Klien Baru</h2>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               
               {/* Mempelai */}
               <div className="space-y-4">
-                <h3 className="font-semibold text-slate-300 text-sm">A. Data Mempelai</h3>
+                <h3 className="font-semibold text-ink/80 text-sm">A. Data Mempelai</h3>
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 mb-1">Nama Pria</label>
-                  <input required name="groom" value={formData.groom} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white placeholder-slate-500" placeholder="Contoh: Dilan Saputra" />
+                  <label className="block text-xs font-bold text-stone mb-1">Nama Pria</label>
+                  <input required name="groom" value={formData.groom} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: Dilan Saputra" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 mb-1">Nama Wanita</label>
-                  <input required name="bride" value={formData.bride} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white placeholder-slate-500" placeholder="Contoh: Milea Adnan" />
+                  <label className="block text-xs font-bold text-stone mb-1">Nama Wanita</label>
+                  <input required name="bride" value={formData.bride} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: Milea Adnan" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 mb-1">Inisial (Singkat)</label>
-                    <input name="short" value={formData.short} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white placeholder-slate-500" placeholder="D & M" />
+                    <label className="block text-xs font-bold text-stone mb-1">Inisial (Singkat)</label>
+                    <input name="short" value={formData.short} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="D & M" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 mb-1">Tema Desain</label>
-                    <select name="themeId" value={formData.themeId} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white">
+                    <label className="block text-xs font-bold text-stone mb-1">Tema Desain</label>
+                    <select name="themeId" value={formData.themeId} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink">
                       {themesData.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 mb-1">Paket</label>
-                    <select name="tier" value={formData.tier} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white">
+                    <label className="block text-xs font-bold text-stone mb-1">Paket</label>
+                    <select name="tier" value={formData.tier} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink">
                       {INVITATION_PACKAGES.map(p => <option key={p.id} value={p.id}>{p.name} · {p.limits.photos} foto · {p.activeMonths} bln</option>)}
                     </select>
                   </div>
@@ -327,49 +327,49 @@ export default function AdminClientsPage() {
 
               {/* Acara */}
               <div className="space-y-4">
-                <h3 className="font-semibold text-slate-300 text-sm">B. Data Acara</h3>
+                <h3 className="font-semibold text-ink/80 text-sm">B. Data Acara</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 mb-1">Tanggal Akad</label>
-                    <input type="date" required name="akadDate" value={formData.akadDate} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
+                    <label className="block text-xs font-bold text-stone mb-1">Tanggal Akad</label>
+                    <input type="date" required name="akadDate" value={formData.akadDate} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 mb-1">Waktu Akad</label>
-                    <input name="akadTime" value={formData.akadTime} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white placeholder-slate-500" placeholder="Contoh: 08.00 - 10.00 WIB" />
+                    <label className="block text-xs font-bold text-stone mb-1">Waktu Akad</label>
+                    <input name="akadTime" value={formData.akadTime} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: 08.00 - 10.00 WIB" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 mb-1">Tanggal Resepsi</label>
-                    <input type="date" name="resepsiDate" value={formData.resepsiDate} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
+                    <label className="block text-xs font-bold text-stone mb-1">Tanggal Resepsi</label>
+                    <input type="date" name="resepsiDate" value={formData.resepsiDate} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 mb-1">Waktu Resepsi</label>
-                    <input name="resepsiTime" value={formData.resepsiTime} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white placeholder-slate-500" placeholder="Contoh: 11.00 - 14.00 WIB" />
+                    <label className="block text-xs font-bold text-stone mb-1">Waktu Resepsi</label>
+                    <input name="resepsiTime" value={formData.resepsiTime} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: 11.00 - 14.00 WIB" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 mb-1">Lokasi Resepsi</label>
-                  <input name="resepsiVenue" value={formData.resepsiVenue} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white placeholder-slate-500" placeholder="Contoh: Gedung Sate" />
+                  <label className="block text-xs font-bold text-stone mb-1">Lokasi Resepsi</label>
+                  <input name="resepsiVenue" value={formData.resepsiVenue} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink placeholder-stone/60" placeholder="Contoh: Gedung Sate" />
                 </div>
               </div>
 
               {/* Aset & Media */}
               <div className="space-y-4">
-                <h3 className="font-semibold text-slate-300 text-sm border-b border-white/5 pb-2">C. Aset & Media (Opsional)</h3>
+                <h3 className="font-semibold text-ink/80 text-sm border-b border-line pb-2">C. Aset & Media (Opsional)</h3>
                 
                 {/* BGM */}
-                <div className="space-y-3 p-4 rounded-xl bg-white/[0.02] border border-white/5">
-                  <h4 className="font-bold text-xs text-gold uppercase tracking-wider">Musik Latar (BGM)</h4>
+                <div className="space-y-3 p-4 rounded-xl bg-ivory/60 border border-line">
+                  <h4 className="font-bold text-xs text-brass-deep uppercase tracking-wider">Musik Latar (BGM)</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-400 mb-1">Judul Lagu</label>
-                      <input name="bgmTitle" value={formData.bgmTitle} onChange={handleChange} className="w-full px-3 py-2 rounded-lg border border-white/10 text-xs bg-navy-darker text-white placeholder-slate-500" placeholder="Contoh: A Thousand Years" />
+                      <label className="block text-[11px] font-bold text-stone mb-1">Judul Lagu</label>
+                      <input name="bgmTitle" value={formData.bgmTitle} onChange={handleChange} className="w-full px-3 py-2 rounded-lg border border-line text-xs bg-white text-ink placeholder-stone/60" placeholder="Contoh: A Thousand Years" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-400 mb-1">URL Tautan Lagu</label>
-                      <input name="bgmUrl" value={formData.bgmUrl} onChange={handleChange} className="w-full px-3 py-2 rounded-lg border border-white/10 text-xs bg-navy-darker text-white placeholder-slate-500" placeholder="https://... atau unggah di bawah" />
-                      <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-gold hover:underline">
+                      <label className="block text-[11px] font-bold text-stone mb-1">URL Tautan Lagu</label>
+                      <input name="bgmUrl" value={formData.bgmUrl} onChange={handleChange} className="w-full px-3 py-2 rounded-lg border border-line text-xs bg-white text-ink placeholder-stone/60" placeholder="https://... atau unggah di bawah" />
+                      <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-brass-deep hover:underline">
                         <Music className="h-3.5 w-3.5" />
                         {musicBusy === "form" ? "Mengunggah..." : "Unggah MP3/M4A (maks 12 MB)"}
                         <input
@@ -388,27 +388,27 @@ export default function AdminClientsPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Mulai dari Detik Ke-</label>
-                    <input name="bgmStart" value={formData.bgmStart} onChange={handleChange} className="w-full md:w-1/2 px-3 py-2 rounded-lg border border-white/10 text-xs bg-navy-darker text-white placeholder-slate-500" placeholder="Contoh: 01:15" />
+                    <label className="block text-[11px] font-bold text-stone mb-1">Mulai dari Detik Ke-</label>
+                    <input name="bgmStart" value={formData.bgmStart} onChange={handleChange} className="w-full md:w-1/2 px-3 py-2 rounded-lg border border-line text-xs bg-white text-ink placeholder-stone/60" placeholder="Contoh: 01:15" />
                   </div>
                 </div>
 
                 {/* Gallery */}
-                <div className="space-y-3 p-4 rounded-xl bg-white/[0.02] border border-white/5">
-                  <h4 className="font-bold text-xs text-gold uppercase tracking-wider">Foto Galeri Pre-Wedding</h4>
-                  <p className="text-[10px] text-slate-400 mb-2">Tambahkan foto menggunakan URL atau unggah file langsung (Otomatis dikompresi agar ringan).</p>
+                <div className="space-y-3 p-4 rounded-xl bg-ivory/60 border border-line">
+                  <h4 className="font-bold text-xs text-brass-deep uppercase tracking-wider">Foto Galeri Pre-Wedding</h4>
+                  <p className="text-[10px] text-stone mb-2">Tambahkan foto menggunakan URL atau unggah file langsung (Otomatis dikompresi agar ringan).</p>
                   
                   <div className="space-y-3">
                     {formData.galleryItems.map((item, index) => (
-                      <div key={index} className="p-3 rounded-lg border border-white/5 bg-black/20 space-y-2">
+                      <div key={index} className="p-3 rounded-lg border border-line bg-ivory/70 space-y-2">
                         <div className="flex justify-between items-center">
-                          <label className="text-[11px] font-bold text-slate-300">Foto {index + 1}</label>
+                          <label className="text-[11px] font-bold text-ink/80">Foto {index + 1}</label>
                           <div className="flex space-x-2">
-                            <button type="button" onClick={() => handleGalleryTypeToggle(index)} className="text-[10px] bg-white/5 hover:bg-white/10 px-2 py-1 rounded text-slate-300 transition-colors">
+                            <button type="button" onClick={() => handleGalleryTypeToggle(index)} className="text-[10px] bg-white hover:bg-sand/40 px-2 py-1 rounded text-ink/80 transition-colors">
                               Ubah Tipe: {item.type === 'url' ? 'URL Link' : 'File Lokal'}
                             </button>
                             {formData.galleryItems.length > 1 && (
-                              <button type="button" onClick={() => removeGalleryItem(index)} className="text-[10px] bg-red-500/10 text-red-400 px-2 py-1 rounded hover:bg-red-500/20 transition-colors">
+                              <button type="button" onClick={() => removeGalleryItem(index)} className="text-[10px] bg-red-500/10 text-red-700 px-2 py-1 rounded hover:bg-red-500/20 transition-colors">
                                 Hapus
                               </button>
                             )}
@@ -421,7 +421,7 @@ export default function AdminClientsPage() {
                             value={item.src} 
                             onChange={(e) => handleGallerySrcChange(index, e.target.value)} 
                             placeholder="https://..." 
-                            className="w-full px-3 py-2 rounded-lg border border-white/10 text-xs bg-navy-darker text-white placeholder-slate-500" 
+                            className="w-full px-3 py-2 rounded-lg border border-line text-xs bg-white text-ink placeholder-stone/60" 
                           />
                         ) : (
                           <div className="space-y-2">
@@ -429,9 +429,9 @@ export default function AdminClientsPage() {
                               type="file" 
                               accept="image/png, image/jpeg" 
                               onChange={(e) => handleGalleryFileChange(index, e.target.files[0])} 
-                              className="block w-full text-xs text-slate-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[10px] file:font-semibold file:bg-white/10 file:text-white hover:file:bg-white/20" 
+                              className="block w-full text-xs text-stone file:mr-4 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[10px] file:font-semibold file:bg-sand/60 file:text-ink hover:file:bg-sand" 
                             />
-                            {item.src && <div className="text-[10px] text-green-400 flex items-center space-x-1"><CheckCircle className="w-3 h-3" /><span>Gambar tersimpan (dikompresi)</span></div>}
+                            {item.src && <div className="text-[10px] text-green-700 flex items-center space-x-1"><CheckCircle className="w-3 h-3" /><span>Gambar tersimpan (dikompresi)</span></div>}
                           </div>
                         )}
                       </div>
@@ -441,7 +441,7 @@ export default function AdminClientsPage() {
                   <button 
                     type="button" 
                     onClick={addGalleryItem} 
-                    className="w-full py-2.5 mt-2 border border-dashed border-white/20 rounded-lg text-xs font-bold text-slate-400 hover:text-white hover:border-white/40 transition-colors flex items-center justify-center space-x-1"
+                    className="w-full py-2.5 mt-2 border border-dashed border-line rounded-lg text-xs font-bold text-stone hover:text-ink hover:border-ink/40 transition-colors flex items-center justify-center space-x-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Tambah Foto Lainnya</span>
@@ -451,27 +451,27 @@ export default function AdminClientsPage() {
 
               {/* Angpao / Gift */}
               <div className="space-y-4">
-                <h3 className="font-semibold text-slate-300 text-sm">D. Angpao / Gift (Opsional)</h3>
+                <h3 className="font-semibold text-ink/80 text-sm">D. Angpao / Gift (Opsional)</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 mb-1">Nama Bank / e-Wallet</label>
-                    <input name="bank" value={formData.bank} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 text-sm bg-navy-darker text-white placeholder-slate-500" placeholder="BCA / GoPay" />
+                    <label className="block text-xs font-bold text-stone mb-1">Nama Bank / e-Wallet</label>
+                    <input name="bank" value={formData.bank} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line text-sm bg-white text-ink placeholder-stone/60" placeholder="BCA / GoPay" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 mb-1">Nomor Rekening</label>
-                    <input name="account" value={formData.account} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 text-sm bg-navy-darker text-white placeholder-slate-500" placeholder="1234567890" />
+                    <label className="block text-xs font-bold text-stone mb-1">Nomor Rekening</label>
+                    <input name="account" value={formData.account} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line text-sm bg-white text-ink placeholder-stone/60" placeholder="1234567890" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 mb-1">Atas Nama</label>
-                  <input name="accountName" value={formData.accountName} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-white/10 text-sm bg-navy-darker text-white placeholder-slate-500" placeholder="Dilan Saputra" />
+                  <label className="block text-xs font-bold text-stone mb-1">Atas Nama</label>
+                  <input name="accountName" value={formData.accountName} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line text-sm bg-white text-ink placeholder-stone/60" placeholder="Dilan Saputra" />
                 </div>
               </div>
 
             </div>
             
-            <div className="border-t border-white/10 pt-6 flex justify-end">
-              <button type="submit" className="bg-gradient-to-r from-gold to-yellow-500 hover:from-yellow-600 hover:to-gold text-navy-dark px-8 py-3 rounded-xl font-bold text-sm shadow-md transition-all">
+            <div className="border-t border-line pt-6 flex justify-end">
+              <button type="submit" className="bg-brass hover:bg-[#c9a35b] text-navy px-8 py-3 rounded-xl font-bold text-sm shadow-md transition-all">
                 Buat Undangan Sekarang
               </button>
             </div>
@@ -480,17 +480,17 @@ export default function AdminClientsPage() {
       )}
 
       {/* List Klien */}
-      <div className="bg-white/5 rounded-3xl border border-white/10 shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-white/10 flex flex-col sm:flex-row justify-between items-start sm:items-center bg-transparent gap-4">
-          <h3 className="font-bold text-white flex items-center space-x-2">
-            <Globe className="w-5 h-5 text-gold" />
+      <div className="bg-white rounded-3xl border border-line shadow-sm overflow-hidden">
+        <div className="p-6 border-b border-line flex flex-col sm:flex-row justify-between items-start sm:items-center bg-transparent gap-4">
+          <h3 className="font-bold text-ink flex items-center space-x-2">
+            <Globe className="w-5 h-5 text-brass-deep" />
             <span>Daftar Semua Klien</span>
           </h3>
           <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-3 w-full sm:w-auto">
             <select 
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50 bg-navy-darker text-white w-full sm:w-auto"
+              className="px-3 py-2 rounded-lg border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brass/30 bg-white text-ink w-full sm:w-auto"
             >
               <option value="Semua">Semua Status</option>
               <option value="Aktif">Aktif</option>
@@ -499,46 +499,46 @@ export default function AdminClientsPage() {
             </select>
             <div className="relative w-full sm:w-auto flex items-center space-x-2">
               <div className="relative w-full">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input type="text" placeholder="Cari klien..." className="pl-9 pr-4 py-2 rounded-lg border border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50 w-full sm:w-64 bg-navy-darker text-white placeholder-slate-500" />
+                <Search className="w-4 h-4 text-stone absolute left-3 top-1/2 -translate-y-1/2" />
+                <input type="text" placeholder="Cari klien..." className="pl-9 pr-4 py-2 rounded-lg border border-line text-sm focus:outline-none focus:ring-2 focus:ring-brass/30 w-full sm:w-64 bg-white text-ink placeholder-stone/60" />
               </div>
               <button 
                 onClick={loadClients}
-                className="p-2 rounded-lg border border-white/10 text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                className="p-2 rounded-lg border border-line text-stone hover:text-ink hover:bg-sand/40 transition-colors"
                 title="Refresh Data"
               >
-                <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-gold")} />
+                <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-brass-deep")} />
               </button>
             </div>
           </div>
         </div>
         
         {loading ? (
-          <div className="p-12 text-center text-slate-500 animate-pulse">Memuat data...</div>
+          <div className="p-12 text-center text-stone/80 animate-pulse">Memuat data...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-white/5 text-slate-300 text-xs uppercase tracking-wider">
-                  <th className="px-6 py-4 font-bold border-b border-white/10">ID / Slug</th>
-                  <th className="px-6 py-4 font-bold border-b border-white/10">Nama Mempelai</th>
-                  <th className="px-6 py-4 font-bold border-b border-white/10">Paket & Masa Aktif</th>
-                  <th className="px-6 py-4 font-bold border-b border-white/10">PIN Portal</th>
-                  <th className="px-6 py-4 font-bold border-b border-white/10">Status</th>
-                  <th className="px-6 py-4 font-bold border-b border-white/10 text-left">Aksi</th>
+                <tr className="bg-white text-ink/80 text-xs uppercase tracking-wider">
+                  <th className="px-6 py-4 font-bold border-b border-line">ID / Slug</th>
+                  <th className="px-6 py-4 font-bold border-b border-line">Nama Mempelai</th>
+                  <th className="px-6 py-4 font-bold border-b border-line">Paket & Masa Aktif</th>
+                  <th className="px-6 py-4 font-bold border-b border-line">PIN Portal</th>
+                  <th className="px-6 py-4 font-bold border-b border-line">Status</th>
+                  <th className="px-6 py-4 font-bold border-b border-line text-left">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-line">
                 {filteredClients.map((client) => (
-                  <tr key={client.id} className="hover:bg-white/5 transition-colors group">
+                  <tr key={client.id} className="hover:bg-ivory transition-colors group">
                     <td className="px-6 py-4">
-                      <div className="font-mono text-xs text-slate-400 bg-black/20 px-2 py-1 rounded inline-block">{client.id}</div>
+                      <div className="font-mono text-xs text-stone bg-ivory/70 px-2 py-1 rounded inline-block">{client.id}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-bold text-white text-sm">{client.short}</div>
-                      <div className="text-xs text-slate-400">{client.dateStr}</div>
+                      <div className="font-bold text-ink text-sm">{client.short || `${client.groomNick || client.groom || ""} & ${client.brideNick || client.bride || ""}`}</div>
+                      <div className="text-xs text-stone">{client.dateStr}</div>
                       <label
-                        className="mt-1 inline-flex max-w-[220px] cursor-pointer items-center gap-1 text-[11px] text-slate-400 hover:text-white"
+                        className="mt-1 inline-flex max-w-[220px] cursor-pointer items-center gap-1 text-[11px] text-stone hover:text-ink"
                         title="Unggah lagu latar (MP3/M4A)"
                       >
                         <Music className="h-3 w-3 shrink-0" />
@@ -562,7 +562,7 @@ export default function AdminClientsPage() {
                       <select
                         value={clientPackageId(client, themesData)}
                         onChange={(e) => handleTierChange(client.id, e.target.value)}
-                        className="px-2 py-1.5 border border-white/10 rounded-lg bg-navy-darker text-white text-xs font-semibold"
+                        className="px-2 py-1.5 border border-line rounded-lg bg-white text-ink text-xs font-semibold"
                         aria-label={`Paket ${client.short}`}
                       >
                         {INVITATION_PACKAGES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -572,7 +572,7 @@ export default function AdminClientsPage() {
                         onClick={() => handleActiveUntil(client)}
                         className={cn(
                           "mt-1 block text-[11px] underline underline-offset-2",
-                          client.activeUntil && client.activeUntil < new Date().toISOString().slice(0, 10) ? "text-red-400" : "text-slate-400 hover:text-white"
+                          client.activeUntil && client.activeUntil < new Date().toISOString().slice(0, 10) ? "text-red-700" : "text-stone hover:text-ink"
                         )}
                         title="Ubah masa aktif"
                       >
@@ -581,12 +581,12 @@ export default function AdminClientsPage() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center space-x-2">
-                        <div className="font-mono text-sm tracking-widest text-gold bg-gold/10 px-3 py-1.5 rounded-lg inline-block font-bold">
+                        <div className="font-mono text-sm tracking-widest text-brass-deep bg-brass/10 px-3 py-1.5 rounded-lg inline-block font-bold">
                           {client.pin || '------'}
                         </div>
                         <button 
                           onClick={() => handleCopyPin(client.id, client.pin)}
-                          className="p-1.5 rounded-lg border border-white/10 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                          className="p-1.5 rounded-lg border border-line text-stone hover:bg-sand/40 hover:text-ink transition-colors"
                           title="Salin PIN"
                         >
                           {copiedPinId === client.id ? <CheckCircle className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
@@ -595,9 +595,9 @@ export default function AdminClientsPage() {
                     </td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                        client.status === 'Diarsipkan' ? 'bg-slate-500/10 text-slate-400 border border-slate-500/20' : 
-                        client.status === 'Nonaktif' ? 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20' :
-                        'bg-green-500/10 text-green-400 border border-green-500/20'}`}>
+                        client.status === 'Diarsipkan' ? 'bg-slate-500/10 text-stone border border-slate-500/20' : 
+                        client.status === 'Nonaktif' ? 'bg-yellow-500/10 text-amber-700 border border-yellow-500/20' :
+                        'bg-green-500/10 text-green-700 border border-green-500/20'}`}>
                         {client.status || 'Aktif'}
                       </span>
                     </td>
@@ -606,7 +606,7 @@ export default function AdminClientsPage() {
                         <button 
                           onClick={() => handleCopyLink(client.id)}
                           disabled={client.status === 'Diarsipkan' || client.status === 'Nonaktif'}
-                          className={`inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border text-xs font-semibold ${client.status === 'Diarsipkan' || client.status === 'Nonaktif' ? 'border-white/5 text-slate-500 cursor-not-allowed' : 'border-white/10 text-slate-300 hover:bg-white/10 transition-colors'}`}
+                          className={`inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border text-xs font-semibold ${client.status === 'Diarsipkan' || client.status === 'Nonaktif' ? 'border-line text-stone/80 cursor-not-allowed' : 'border-line text-ink/80 hover:bg-sand/40 transition-colors'}`}
                           title={client.status === 'Diarsipkan' || client.status === 'Nonaktif' ? 'Undangan dinonaktifkan/diarsipkan' : 'Salin Link Undangan Publik'}
                         >
                           {copiedId === client.id ? <CheckCircle className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
@@ -614,7 +614,7 @@ export default function AdminClientsPage() {
                         </button>
                         <button 
                           onClick={() => handleCopyPortalLink(client.id)}
-                          className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border border-gold/20 text-gold hover:bg-gold/10 transition-colors text-xs font-semibold"
+                          className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border border-brass/30 text-brass-deep hover:bg-brass/10 transition-colors text-xs font-semibold"
                           title="Salin Link Akses Portal Klien"
                         >
                           {copiedPortalId === client.id ? <CheckCircle className="w-3.5 h-3.5 text-green-500" /> : <Globe className="w-3.5 h-3.5" />}
@@ -623,7 +623,7 @@ export default function AdminClientsPage() {
                         <select
                           value={client.status || 'Aktif'}
                           onChange={(e) => handleStatusChange(client.id, e.target.value)}
-                          className="px-2 py-1.5 border border-white/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-gold/50 bg-navy-darker text-white text-xs font-semibold"
+                          className="px-2 py-1.5 border border-line rounded-lg focus:outline-none focus:ring-1 focus:ring-brass/30 bg-white text-ink text-xs font-semibold"
                         >
                           <option value="Aktif">Aktif</option>
                           <option value="Nonaktif">Nonaktif</option>
@@ -631,7 +631,7 @@ export default function AdminClientsPage() {
                         </select>
                         <button 
                           onClick={() => handleDeleteClient(client.id)}
-                          className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 transition-colors text-xs font-semibold"
+                          className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg border border-red-500/20 text-red-700 hover:bg-red-500/10 transition-colors text-xs font-semibold"
                           title="Hapus Klien Permanen"
                         >
                           <span>Hapus</span>

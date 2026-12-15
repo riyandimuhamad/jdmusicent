@@ -1,18 +1,29 @@
 import React from "react";
-import { Globe } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+
+export const metadata = {
+  title: "Portal Klien",
+  robots: { index: false, follow: false },
+};
 
 export default function ClientPortalLayout({ children }) {
   return (
-    <div className="min-h-screen bg-navy-darker flex flex-col text-white font-sans">
-      <header className="border-b border-white/10 bg-navy-dark px-6 py-4 flex items-center justify-between">
-        <h2 className="font-heading font-black text-xl text-white tracking-tight flex items-center space-x-2">
-          <Globe className="w-6 h-6 text-gold" />
-          <span>JD<span className="text-gold">Music</span> <span className="font-sans text-sm font-normal text-slate-400">Client Portal</span></span>
-        </h2>
+    <div className="flex min-h-screen flex-col bg-ivory font-sans text-ink">
+      <header className="bg-navy text-white">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4 sm:px-8">
+          <Link href="/" className="flex items-center gap-3">
+            <span className="relative h-9 w-9 overflow-hidden rounded-lg">
+              <Image src="/logo-3d.png" alt="" fill sizes="36px" className="object-cover" />
+            </span>
+            <span className="leading-tight">
+              <span className="block font-serif text-[17px]">JD Music</span>
+              <span className="block text-[10px] uppercase tracking-[0.22em] text-brass">Portal klien</span>
+            </span>
+          </Link>
+        </div>
       </header>
-      <main className="flex-1 max-w-5xl mx-auto w-full p-4 sm:p-8">
-        {children}
-      </main>
+      <main className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-8">{children}</main>
     </div>
   );
 }

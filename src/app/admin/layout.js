@@ -5,15 +5,16 @@ import { AuthProvider } from "@/components/admin/AuthContext";
 import { SidebarProvider } from "@/components/admin/SidebarContext";
 
 export const metadata = {
-  title: "Admin Dashboard",
-  description: "SaaS Admin Dashboard for Managing Invitations",
+  title: "Panel Admin",
+  description: "Panel admin JD Music Entertainment",
+  robots: { index: false, follow: false },
 };
 
 export default function AdminLayout({ children }) {
   return (
     <AuthProvider>
       <SidebarProvider>
-        <div className="min-h-screen bg-navy-darker flex text-white font-sans overflow-x-hidden">
+        <div className="flex min-h-screen overflow-x-hidden bg-ivory font-sans text-ink">
           <AdminSidebar />
 
           {/* Main Content Area */}

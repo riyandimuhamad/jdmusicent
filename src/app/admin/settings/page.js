@@ -7,6 +7,7 @@ import { formatIDR, cn } from "@/lib/utils";
 import { useAuth } from "@/components/admin/AuthContext";
 import { useRouter } from "next/navigation";
 import { INVITATION_PACKAGES } from "@/data/invitation-packages";
+import LIVE_PACKAGES from "@/data/live-music-packages.json";
 
 /** Always the three invitation packages, filled with the defaults when nothing is saved yet. Old keys (per theme) are dropped. */
 function withPackagePrices(data) {
@@ -17,7 +18,16 @@ function withPackagePrices(data) {
       return [p.id, c && Number(c.basePrice) ? { basePrice: Number(c.basePrice), discount: Number(c.discount || 0) } : { basePrice: p.listPrice, discount: p.listPrice - p.price }];
     })
   );
-  return { ...data, invitations };
+  // Live music: every band package, with its catalogue price when nothing is saved yet.
+  const savedLive = data?.liveMusic || {};
+  const liveMusic = Object.fromEntries(
+    LIVE_PACKAGES.map((p) => {
+      const c = savedLive[p.id];
+      const base = Number(p.originalPrice || p.price);
+      return [p.id, c && Number(c.basePrice) ? { basePrice: Number(c.basePrice), discount: Number(c.discount || 0) } : { basePrice: base, discount: Math.max(0, base - Number(p.price)) }];
+    })
+  );
+  return { ...data, invitations, liveMusic };
 }
 
 export default function AdminSettingsPage() {
@@ -115,32 +125,32 @@ export default function AdminSettingsPage() {
   };
 
   if (loading || !settings) {
-    return <div className="p-12 text-center text-slate-500 animate-pulse">Memuat pengaturan...</div>;
+    return <div className="p-12 text-center text-stone/80 animate-pulse">Memuat pengaturan...</div>;
   }
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 w-full max-w-7xl">
       <div className="mb-8">
-        <h1 className="text-3xl font-heading font-black text-white tracking-tight">Pengaturan Harga & Diskon</h1>
-        <p className="text-slate-400 mt-1 text-sm">Ubah harga dasar dan diskon untuk semua paket dan tema.</p>
+        <h1 className="text-3xl font-serif font-medium text-ink tracking-tight">Pengaturan Harga & Diskon</h1>
+        <p className="text-stone mt-1 text-sm">Ubah harga dasar dan diskon paket live music dan undangan digital.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-8">
         {/* Live Music Settings */}
-        <div className="bg-white/5 rounded-3xl border border-white/10 shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-white/10 bg-transparent flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-3xl border border-line shadow-sm overflow-hidden">
+          <div className="p-6 border-b border-line bg-transparent flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-blue-500/10 text-blue-700 flex items-center justify-center">
                 <Music className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-white">Live Music Packages</h3>
-                <p className="text-xs text-slate-400">Atur harga untuk layanan panggung</p>
+                <h3 className="font-bold text-ink">Paket Live Music</h3>
+                <p className="text-xs text-stone">Atur harga untuk layanan panggung</p>
               </div>
             </div>
             <div className="flex items-center space-x-3">
               {messageLiveMusic && (
-                <div className="text-green-400 font-medium text-xs flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/20">
+                <div className="text-green-700 font-medium text-xs flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/20">
                   <CheckCircle className="w-3.5 h-3.5" />
                   <span>{messageLiveMusic}</span>
                 </div>
@@ -148,7 +158,7 @@ export default function AdminSettingsPage() {
               {!isEditingLiveMusic ? (
                 <button 
                   onClick={() => setIsEditingLiveMusic(true)}
-                  className="flex items-center space-x-2 px-4 py-2 text-sm rounded-lg bg-white/10 text-white font-semibold hover:bg-white/20 transition-colors"
+                  className="flex items-center space-x-2 px-4 py-2 text-sm rounded-lg bg-sand/50 text-ink font-semibold hover:bg-sand/60 transition-colors"
                 >
                   <Settings className="w-4 h-4" />
                   <span>Edit Harga</span>
@@ -158,14 +168,14 @@ export default function AdminSettingsPage() {
                   <button 
                     onClick={() => setIsEditingLiveMusic(false)}
                     disabled={saving}
-                    className="px-4 py-2 text-sm rounded-lg bg-red-500/10 text-red-400 font-semibold hover:bg-red-500/20 transition-colors disabled:opacity-50"
+                    className="px-4 py-2 text-sm rounded-lg bg-red-500/10 text-red-700 font-semibold hover:bg-red-500/20 transition-colors disabled:opacity-50"
                   >
                     Batal
                   </button>
                   <button 
                     onClick={() => saveSettings('liveMusic')}
                     disabled={saving}
-                    className="flex items-center space-x-2 px-4 py-2 text-sm rounded-lg bg-gold text-navy-dark font-bold hover:bg-gold-champagne transition-colors disabled:opacity-50"
+                    className="flex items-center space-x-2 px-4 py-2 text-sm rounded-lg bg-brass text-navy font-bold hover:bg-[#c9a35b] transition-colors disabled:opacity-50"
                   >
                     <Save className="w-4 h-4" />
                     <span>Simpan</span>
@@ -176,11 +186,11 @@ export default function AdminSettingsPage() {
           </div>
           <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {Object.entries(settings.liveMusic).map(([key, data]) => (
-              <div key={key} className="space-y-4 p-5 rounded-2xl bg-white/5 border border-white/5">
-                <h4 className="font-bold text-sm text-gold capitalize">{key.replace(/-/g, ' ')}</h4>
+              <div key={key} className="space-y-4 p-5 rounded-2xl bg-white border border-line">
+                <h4 className="font-bold text-sm text-brass-deep">{LIVE_PACKAGES.find((p) => p.id === key)?.name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) || key}</h4>
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">Harga Asli (Rp)</label>
+                    <label className="block text-xs text-stone mb-1">Harga Asli (Rp)</label>
                     <input 
                       type="number" 
                       value={data.basePrice}
@@ -189,14 +199,14 @@ export default function AdminSettingsPage() {
                       className={cn(
                         "w-full px-3 py-2 rounded-lg border text-sm focus:outline-none transition-colors",
                         isEditingLiveMusic 
-                          ? "bg-navy-dark border-white/10 text-white focus:border-gold" 
-                          : "bg-transparent border-transparent text-white opacity-80 cursor-not-allowed px-0"
+                          ? "bg-white border-line text-ink focus:border-brass" 
+                          : "bg-transparent border-transparent text-ink opacity-80 cursor-not-allowed px-0"
                       )}
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs text-slate-400 mb-1">Diskon (%)</label>
+                      <label className="block text-xs text-stone mb-1">Diskon (%)</label>
                       <div className="relative">
                         <input 
                           type="number" 
@@ -210,15 +220,15 @@ export default function AdminSettingsPage() {
                           className={cn(
                             "w-full px-3 py-2 rounded-lg border text-sm focus:outline-none transition-colors",
                             isEditingLiveMusic 
-                              ? "bg-navy-dark border-white/10 text-white focus:border-gold" 
-                              : "bg-transparent border-transparent text-white opacity-80 cursor-not-allowed px-0"
+                              ? "bg-white border-line text-ink focus:border-brass" 
+                              : "bg-transparent border-transparent text-ink opacity-80 cursor-not-allowed px-0"
                           )}
                         />
-                        {isEditingLiveMusic && <span className="absolute right-3 top-2 text-sm text-slate-400 pointer-events-none">%</span>}
+                        {isEditingLiveMusic && <span className="absolute right-3 top-2 text-sm text-stone pointer-events-none">%</span>}
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs text-slate-400 mb-1">Diskon (Rp)</label>
+                      <label className="block text-xs text-stone mb-1">Diskon (Rp)</label>
                       <input 
                         type="number" 
                         value={data.discount}
@@ -227,16 +237,16 @@ export default function AdminSettingsPage() {
                         className={cn(
                           "w-full px-3 py-2 rounded-lg border text-sm focus:outline-none transition-colors",
                           isEditingLiveMusic 
-                            ? "bg-navy-dark border-white/10 text-white focus:border-gold" 
-                            : "bg-transparent border-transparent text-white opacity-80 cursor-not-allowed px-0"
+                            ? "bg-white border-line text-ink focus:border-brass" 
+                            : "bg-transparent border-transparent text-ink opacity-80 cursor-not-allowed px-0"
                         )}
                       />
                     </div>
                   </div>
-                  <div className="pt-2 border-t border-white/10">
+                  <div className="pt-2 border-t border-line">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400">Harga Akhir:</span>
-                      <span className="font-bold text-white">{formatIDR(data.basePrice - data.discount)}</span>
+                      <span className="text-stone">Harga Akhir:</span>
+                      <span className="font-bold text-ink">{formatIDR(data.basePrice - data.discount)}</span>
                     </div>
                   </div>
                 </div>
@@ -246,20 +256,20 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* Invitations Settings */}
-        <div className="bg-white/5 rounded-3xl border border-white/10 shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-white/10 bg-transparent flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-3xl border border-line shadow-sm overflow-hidden">
+          <div className="p-6 border-b border-line bg-transparent flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-purple-500/10 text-purple-700 flex items-center justify-center">
                 <Globe className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-white">Paket Undangan Digital</h3>
-                <p className="text-xs text-slate-400">Harga Premium, Eksklusif, dan Luxury. Berlaku untuk semua tema.</p>
+                <h3 className="font-bold text-ink">Paket Undangan Digital</h3>
+                <p className="text-xs text-stone">Harga Premium, Eksklusif, dan Luxury. Berlaku untuk semua tema.</p>
               </div>
             </div>
             <div className="flex items-center space-x-3">
               {messageInvitations && (
-                <div className="text-green-400 font-medium text-xs flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/20">
+                <div className="text-green-700 font-medium text-xs flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/20">
                   <CheckCircle className="w-3.5 h-3.5" />
                   <span>{messageInvitations}</span>
                 </div>
@@ -267,7 +277,7 @@ export default function AdminSettingsPage() {
               {!isEditingInvitations ? (
                 <button 
                   onClick={() => setIsEditingInvitations(true)}
-                  className="flex items-center space-x-2 px-4 py-2 text-sm rounded-lg bg-white/10 text-white font-semibold hover:bg-white/20 transition-colors"
+                  className="flex items-center space-x-2 px-4 py-2 text-sm rounded-lg bg-sand/50 text-ink font-semibold hover:bg-sand/60 transition-colors"
                 >
                   <Settings className="w-4 h-4" />
                   <span>Edit Harga</span>
@@ -277,14 +287,14 @@ export default function AdminSettingsPage() {
                   <button 
                     onClick={() => setIsEditingInvitations(false)}
                     disabled={saving}
-                    className="px-4 py-2 text-sm rounded-lg bg-red-500/10 text-red-400 font-semibold hover:bg-red-500/20 transition-colors disabled:opacity-50"
+                    className="px-4 py-2 text-sm rounded-lg bg-red-500/10 text-red-700 font-semibold hover:bg-red-500/20 transition-colors disabled:opacity-50"
                   >
                     Batal
                   </button>
                   <button 
                     onClick={() => saveSettings('invitations')}
                     disabled={saving}
-                    className="flex items-center space-x-2 px-4 py-2 text-sm rounded-lg bg-gold text-navy-dark font-bold hover:bg-gold-champagne transition-colors disabled:opacity-50"
+                    className="flex items-center space-x-2 px-4 py-2 text-sm rounded-lg bg-brass text-navy font-bold hover:bg-[#c9a35b] transition-colors disabled:opacity-50"
                   >
                     <Save className="w-4 h-4" />
                     <span>Simpan</span>
@@ -295,11 +305,11 @@ export default function AdminSettingsPage() {
           </div>
           <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {Object.entries(settings.invitations).map(([key, data]) => (
-              <div key={key} className="space-y-4 p-5 rounded-2xl bg-white/5 border border-white/5">
-                <h4 className="font-bold text-sm text-gold truncate" title={key}>Paket {INVITATION_PACKAGES.find((p) => p.id === key)?.name || key}</h4>
+              <div key={key} className="space-y-4 p-5 rounded-2xl bg-white border border-line">
+                <h4 className="font-bold text-sm text-brass-deep truncate" title={key}>Paket {INVITATION_PACKAGES.find((p) => p.id === key)?.name || key}</h4>
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">Harga Asli (Rp)</label>
+                    <label className="block text-xs text-stone mb-1">Harga Asli (Rp)</label>
                     <input 
                       type="number" 
                       value={data.basePrice}
@@ -308,14 +318,14 @@ export default function AdminSettingsPage() {
                       className={cn(
                         "w-full px-3 py-2 rounded-lg border text-sm focus:outline-none transition-colors",
                         isEditingInvitations 
-                          ? "bg-navy-dark border-white/10 text-white focus:border-gold" 
-                          : "bg-transparent border-transparent text-white opacity-80 cursor-not-allowed px-0"
+                          ? "bg-white border-line text-ink focus:border-brass" 
+                          : "bg-transparent border-transparent text-ink opacity-80 cursor-not-allowed px-0"
                       )}
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs text-slate-400 mb-1">Diskon (%)</label>
+                      <label className="block text-xs text-stone mb-1">Diskon (%)</label>
                       <div className="relative">
                         <input 
                           type="number" 
@@ -329,15 +339,15 @@ export default function AdminSettingsPage() {
                           className={cn(
                             "w-full px-3 py-2 rounded-lg border text-sm focus:outline-none transition-colors",
                             isEditingInvitations 
-                              ? "bg-navy-dark border-white/10 text-white focus:border-gold" 
-                              : "bg-transparent border-transparent text-white opacity-80 cursor-not-allowed px-0"
+                              ? "bg-white border-line text-ink focus:border-brass" 
+                              : "bg-transparent border-transparent text-ink opacity-80 cursor-not-allowed px-0"
                           )}
                         />
-                        {isEditingInvitations && <span className="absolute right-3 top-2 text-sm text-slate-400 pointer-events-none">%</span>}
+                        {isEditingInvitations && <span className="absolute right-3 top-2 text-sm text-stone pointer-events-none">%</span>}
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs text-slate-400 mb-1">Diskon (Rp)</label>
+                      <label className="block text-xs text-stone mb-1">Diskon (Rp)</label>
                       <input 
                         type="number" 
                         value={data.discount}
@@ -346,16 +356,16 @@ export default function AdminSettingsPage() {
                         className={cn(
                           "w-full px-3 py-2 rounded-lg border text-sm focus:outline-none transition-colors",
                           isEditingInvitations 
-                            ? "bg-navy-dark border-white/10 text-white focus:border-gold" 
-                            : "bg-transparent border-transparent text-white opacity-80 cursor-not-allowed px-0"
+                            ? "bg-white border-line text-ink focus:border-brass" 
+                            : "bg-transparent border-transparent text-ink opacity-80 cursor-not-allowed px-0"
                         )}
                       />
                     </div>
                   </div>
-                  <div className="pt-2 border-t border-white/10">
+                  <div className="pt-2 border-t border-line">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400">Harga Akhir:</span>
-                      <span className="font-bold text-white">{formatIDR(data.basePrice - data.discount)}</span>
+                      <span className="text-stone">Harga Akhir:</span>
+                      <span className="font-bold text-ink">{formatIDR(data.basePrice - data.discount)}</span>
                     </div>
                   </div>
                 </div>

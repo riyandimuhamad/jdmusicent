@@ -82,24 +82,24 @@ export default function AdminGuestsPage() {
     document.body.removeChild(link);
   };
 
-  if (loading) return <div className="text-center py-20 font-bold text-slate-400">Memuat data tamu...</div>;
-  if (error) return <div className="text-center py-20 font-bold text-red-400">{error}</div>;
+  if (loading) return <div className="text-center py-20 font-bold text-stone">Memuat data tamu...</div>;
+  if (error) return <div className="text-center py-20 font-bold text-red-700">{error}</div>;
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pr-0 sm:pr-16">
         <div>
-          <h1 className="font-heading font-black text-3xl text-white">Daftar Tamu (RSVP)</h1>
-          <p className="text-slate-400 mt-1">Kelola dan lihat konfirmasi kehadiran tamu Anda.</p>
+          <h1 className="font-serif font-medium text-3xl text-ink">Daftar Tamu (RSVP)</h1>
+          <p className="text-stone mt-1">Kelola dan lihat konfirmasi kehadiran tamu Anda.</p>
         </div>
         
         <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
           <div className="flex items-center space-x-2">
-            <label className="text-sm font-semibold text-slate-300">Filter Klien:</label>
+            <label className="text-sm font-semibold text-ink/80">Filter Klien:</label>
             <select 
               value={selectedClient}
               onChange={(e) => setSelectedClient(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-white/10 focus:ring-2 focus:ring-gold/50 text-sm bg-navy-darker text-white"
+              className="px-3 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink"
             >
               <option value="all">Semua Klien</option>
               {clients.map(c => (
@@ -110,7 +110,7 @@ export default function AdminGuestsPage() {
           
           <button 
             onClick={handleExportCSV}
-            className="bg-green-600/20 hover:bg-green-600/40 border border-green-500/30 text-green-400 px-4 py-2 rounded-lg font-bold text-sm transition-colors flex items-center space-x-2"
+            className="bg-green-600/20 hover:bg-green-600/40 border border-green-500/30 text-green-700 px-4 py-2 rounded-lg font-bold text-sm transition-colors flex items-center space-x-2"
           >
             <Download className="w-4 h-4" />
             <span>Export CSV</span>
@@ -118,10 +118,10 @@ export default function AdminGuestsPage() {
         </div>
       </div>
 
-      <div className="bg-white/5 rounded-2xl border border-white/10 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-line shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse">
-            <thead className="bg-white/5 text-slate-300 font-semibold border-b border-white/10">
+            <thead className="bg-white text-ink/80 font-semibold border-b border-line">
               <tr>
                 <th className="px-6 py-4">Nama Tamu</th>
                 <th className="px-6 py-4">Klien / Acara</th>
@@ -131,11 +131,11 @@ export default function AdminGuestsPage() {
                 <th className="px-6 py-4"><span className="sr-only">Aksi</span></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="divide-y divide-line">
               {guests.map((guest) => (
-                <tr key={guest.id} className="hover:bg-white/5 transition-colors">
-                  <td className="px-6 py-4 font-medium text-white">{guest.name}</td>
-                  <td className="px-6 py-4 text-xs font-mono text-slate-400 bg-black/20 rounded px-2">{guest.client_id}</td>
+                <tr key={guest.id} className="hover:bg-ivory transition-colors">
+                  <td className="px-6 py-4 font-medium text-ink">{guest.name}</td>
+                  <td className="px-6 py-4 text-xs font-mono text-stone bg-ivory/70 rounded px-2">{guest.client_id}</td>
                   <td className="px-6 py-4">
                     {guest.status === "hadir" ? (
                       <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold uppercase">
@@ -149,17 +149,17 @@ export default function AdminGuestsPage() {
                       </span>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-slate-300 max-w-xs truncate" title={guest.message}>
+                  <td className="px-6 py-4 text-ink/80 max-w-xs truncate" title={guest.message}>
                     {guest.message || "-"}
                   </td>
-                  <td className="px-6 py-4 text-slate-400 text-xs">
+                  <td className="px-6 py-4 text-stone text-xs">
                     {new Date(guest.created_at).toLocaleString("id-ID")}
                   </td>
                   <td className="px-6 py-4 text-right">
                     <button
                       type="button"
                       onClick={() => handleDelete(guest)}
-                      className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                      className="p-2 rounded-lg text-stone hover:text-red-700 hover:bg-red-500/10 transition-colors"
                       aria-label={`Hapus ucapan dari ${guest.name}`}
                       title="Hapus ucapan"
                     >
@@ -171,7 +171,7 @@ export default function AdminGuestsPage() {
               
               {guests.length === 0 && (
                 <tr>
-                  <td colSpan="6" className="px-6 py-8 text-center text-slate-400">Belum ada tamu yang mengisi RSVP.</td>
+                  <td colSpan="6" className="px-6 py-8 text-center text-stone">Belum ada tamu yang mengisi RSVP.</td>
                 </tr>
               )}
             </tbody>
