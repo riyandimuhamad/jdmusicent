@@ -1,6 +1,6 @@
 import Link from "next/link";
 import themesData from "@/data/themes.json";
-import ThemeThumbnail, { allThemeFontsHref } from "@/components/invitations/ThemeThumbnail";
+import ThemeThumbnail from "@/components/invitations/ThemeThumbnail";
 import { Container, Eyebrow } from "@/components/site/ui";
 
 const SHOWCASE = [
@@ -19,9 +19,8 @@ const POINTS = [
 export default function InvitationSection() {
   return (
     <section className="overflow-hidden bg-navy-soft py-20 text-white sm:py-28">
-      <link rel="stylesheet" href={allThemeFontsHref()} precedence="default" />
       <Container className="grid items-center gap-14 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5" data-reveal>
           <Eyebrow tone="light">Undangan digital</Eyebrow>
           <h2 className="mt-4 font-serif text-[32px] font-medium leading-[1.15] sm:text-[42px]">
             {themesData.length} desain undangan, dari Aceh sampai Kyoto.
@@ -47,7 +46,7 @@ export default function InvitationSection() {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="relative mx-auto flex max-w-[560px] items-start justify-center gap-0 py-6">
+          <div className="relative mx-auto flex max-w-[560px] items-start justify-center gap-0 py-6" data-reveal="fade">
             {SHOWCASE.map((s, i) => (
               <Link
                 key={s.id}
@@ -55,10 +54,12 @@ export default function InvitationSection() {
                 className={`block w-[38%] shrink-0 transition-transform duration-300 hover:-translate-y-1 ${s.tilt} ${i > 0 ? "-ml-[7%]" : ""}`}
                 aria-label="Buka contoh undangan"
               >
-                <ThemeThumbnail
-                  themeId={s.id}
-                  className="aspect-[9/16] rounded-xl shadow-[0_30px_60px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/10"
-                />
+                <div className="jd-float" style={{ "--float-delay": `${i * -2.3}s` }}>
+                  <ThemeThumbnail
+                    themeId={s.id}
+                    className="aspect-[9/16] rounded-xl shadow-[0_30px_60px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/10"
+                  />
+                </div>
               </Link>
             ))}
           </div>

@@ -172,8 +172,8 @@ export default function ClientPortal() {
 
   const handleQrisUpload = async (file) => {
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      alert("Ukuran file terlalu besar! Maksimal 2MB.");
+    if (file.size > 25 * 1024 * 1024) {
+      alert("Ukuran file terlalu besar! Maksimal 25MB.");
       return;
     }
     try {
@@ -250,9 +250,9 @@ export default function ClientPortal() {
   const handleFileUpload = async (index, file) => {
     if (!file) return;
     
-    // Check file size (max 2MB)
-    if (file.size > 2 * 1024 * 1024) {
-      alert("Ukuran file terlalu besar! Maksimal 2MB.");
+    // Photos are shrunk in the browser before upload (lib/compress-image), so camera photos are fine.
+    if (file.size > 25 * 1024 * 1024) {
+      alert("Ukuran file terlalu besar! Maksimal 25MB.");
       return;
     }
 
@@ -267,7 +267,7 @@ export default function ClientPortal() {
         return { ...prev, galleryItems: items };
       });
     } catch (err) {
-      alert(err.message || "Gagal mengunggah foto. Pastikan ukuran file di bawah 2MB dan formatnya JPG, PNG atau WebP.");
+      alert(err.message || "Gagal mengunggah foto. Pastikan formatnya JPG, PNG, atau WebP.");
     } finally {
       setUploadingIndex(null);
     }

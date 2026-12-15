@@ -19,7 +19,7 @@ export default function AboutSection() {
   return (
     <section id="tentang" className="scroll-mt-16 bg-ivory py-20 text-ink sm:py-28">
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5" data-reveal>
           <Eyebrow>Tentang kami</Eyebrow>
           <h2 className="mt-4 font-serif text-[32px] font-medium leading-[1.15] sm:text-[42px]">
             Band pernikahan yang bekerja seperti tim produksi.
@@ -33,7 +33,7 @@ export default function AboutSection() {
 
         <ol className="lg:col-span-7 lg:pt-2">
           {PRINCIPLES.map((p, i) => (
-            <li key={p.title} className="grid grid-cols-[52px_1fr] gap-4 border-t border-line py-7 first:border-t-0 first:pt-0 sm:grid-cols-[72px_1fr]">
+            <li key={p.title} data-reveal style={{ "--reveal-i": i + 1 }} className="grid grid-cols-[52px_1fr] gap-4 border-t border-line py-7 first:border-t-0 first:pt-0 sm:grid-cols-[72px_1fr]">
               <span className="font-serif text-[28px] leading-none text-brass-deep sm:text-[34px]">
                 {String(i + 1).padStart(2, "0")}
               </span>

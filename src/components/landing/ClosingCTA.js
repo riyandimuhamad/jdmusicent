@@ -5,9 +5,14 @@ const WA = process.env.NEXT_PUBLIC_ADMIN_WA || "6285147746761";
 
 export default function ClosingCTA() {
   return (
-    <section className="bg-navy py-20 text-white sm:py-24">
-      <Container className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
-        <div className="max-w-2xl">
+    <section className="relative overflow-hidden bg-navy py-20 text-white sm:py-24">
+      <div
+        aria-hidden
+        className="jd-drift pointer-events-none absolute -inset-[8%]"
+        style={{ background: "radial-gradient(600px 300px at 90% 100%, rgba(184,146,74,0.16), transparent 65%)" }}
+      />
+      <Container className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
+        <div className="max-w-2xl" data-reveal>
           <h2 className="font-serif text-[32px] font-medium leading-[1.15] sm:text-[42px]">
             Akhir pekan di musim pernikahan cepat terisi.
           </h2>

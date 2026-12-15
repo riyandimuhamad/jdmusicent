@@ -15,7 +15,6 @@ import { formatIDR } from "@/lib/utils";
 import { titleCase } from "@/components/landing/PackagesSection";
 import { Container, PageHeader } from "@/components/site/ui";
 import ThemePicker from "@/components/invitations/ThemePicker";
-import { allThemeFontsHref } from "@/components/invitations/ThemeThumbnail";
 import {
   ADMIN_WA,
   Field,
@@ -323,8 +322,7 @@ Apakah tanggal tersebut masih tersedia? Terima kasih.`;
 
   return (
     <div className="bg-ivory text-ink">
-      <link rel="stylesheet" href={allThemeFontsHref()} precedence="default" />
-      <PageHeader eyebrow="Booking live music" title="Cek ketersediaan tanggal acara Anda.">
+      <PageHeader decor="stave" eyebrow="Booking live music" title="Cek ketersediaan tanggal acara Anda.">
         Isi formulir singkat ini. Admin kami membalas lewat WhatsApp untuk mengonfirmasi jadwal, biasanya di hari
         yang sama.
       </PageHeader>

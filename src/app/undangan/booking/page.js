@@ -12,7 +12,6 @@ import { api } from "@/lib/api";
 import { formatIDR } from "@/lib/utils";
 import ThemeThumbnail from "@/components/invitations/ThemeThumbnail";
 import ThemePicker from "@/components/invitations/ThemePicker";
-import { allThemeFontsHref } from "@/components/invitations/ThemeThumbnail";
 import { Container, PageHeader } from "@/components/site/ui";
 import {
   ADMIN_WA,
@@ -284,8 +283,7 @@ Terima kasih.`;
 
   return (
     <div className="bg-ivory text-ink">
-      <link rel="stylesheet" href={allThemeFontsHref()} precedence="default" />
-      <PageHeader eyebrow="Pesan undangan digital" title="Lengkapi data undangan Anda.">
+      <PageHeader decor="frame" eyebrow="Pesan undangan digital" title="Lengkapi data undangan Anda.">
         Tim kami menyusun undangan dari data ini dan mengirimkan tautan pratinjau lewat WhatsApp sebelum
         disebarkan ke tamu.
       </PageHeader>
@@ -311,7 +309,7 @@ Terima kasih.`;
           <FormSection step={2} title="Tema">
             {!changingTheme ? (
               <div className="flex items-center gap-4 rounded-xl border border-line p-3">
-                <ThemeThumbnail themeId={theme.id} className="aspect-[4/5] w-20 shrink-0 rounded-md" />
+                <ThemeThumbnail eager themeId={theme.id} className="aspect-[4/5] w-20 shrink-0 rounded-md" />
                 <div className="min-w-0 flex-1">
                   <p className="font-serif text-[19px]">{theme.name}</p>
                   <p className="text-[13px] text-stone">{design.region || theme.vibe.split(",")[0]}</p>
@@ -481,6 +479,7 @@ Terima kasih.`;
         <aside className="lg:sticky lg:top-[84px] lg:col-span-4">
           <div className="rounded-2xl border border-line bg-white p-6 sm:p-7">
             <ThemeThumbnail
+              eager
               themeId={theme.id}
               names={[form.groomNick || form.groomName.split(" ")[0] || "Arya", form.brideNick || form.brideName.split(" ")[0] || "Nadia"]}
               date={form.akadDate ? form.akadDate.split("-").reverse().join(" . ") : "19 . 06 . 2027"}

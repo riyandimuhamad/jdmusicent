@@ -34,7 +34,7 @@ export default function PricelistPage() {
 
   return (
     <div className="bg-ivory text-ink">
-      <PageHeader eyebrow="Paket live music" title="Pilih formasi yang sesuai dengan acara Anda.">
+      <PageHeader decor="stave" eyebrow="Paket live music" title="Pilih formasi yang sesuai dengan acara Anda.">
         Semua paket sudah termasuk sound system, operator, dan konsultasi setlist. Harga per acara untuk wilayah
         Bandung dan sekitarnya.
       </PageHeader>
@@ -110,13 +110,15 @@ export default function PricelistPage() {
             </Link>
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {INVITATION_PACKAGES.map((p) => {
+            {INVITATION_PACKAGES.map((p, i) => {
               const price = standalonePrice(p.id, settings);
               const was = listPrice(p.id, settings);
               return (
                 <Link
                   key={p.id}
                   href={`/undangan/booking?paket=${p.id}`}
+                  data-reveal
+                  style={{ "--reveal-i": i }}
                   className="group flex flex-col rounded-2xl border border-line bg-white p-6 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-ink/30"
                 >
                   <div className="flex items-center justify-between">

@@ -1,3 +1,4 @@
+import { compressImage } from "@/lib/compress-image";
 /**
  * Browser-side access to the app's own API. The browser never talks to the
  * database directly: every read and write goes through /api, where the server
@@ -86,9 +87,9 @@ export const api = {
     login: (slug, pin) => call("POST", `/api/portal/${enc(slug)}/login`, { pin }),
     logout: (slug) => call("POST", `/api/portal/${enc(slug)}/logout`),
     save: (slug, patch) => call("PATCH", `/api/portal/${enc(slug)}`, patch),
-    upload: (slug, file) => {
+    upload: async (slug, file) => {
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", await compressImage(file));
       return call("POST", `/api/portal/${enc(slug)}/upload`, form);
     },
   },

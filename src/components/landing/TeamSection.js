@@ -45,7 +45,7 @@ export default function TeamSection() {
   return (
     <section id="tim" className="scroll-mt-16 bg-white py-20 text-ink sm:py-28">
       <Container>
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid gap-6 lg:grid-cols-12" data-reveal>
           <div className="lg:col-span-6">
             <Eyebrow>Tim musisi</Eyebrow>
             <h2 className="mt-4 font-serif text-[32px] font-medium leading-[1.15] sm:text-[42px]">
@@ -59,11 +59,11 @@ export default function TeamSection() {
         </div>
 
         <ul className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {MEMBERS.map((m) => (
-            <li key={m.name} className="flex gap-5">
+          {MEMBERS.map((m, i) => (
+            <li key={m.name} data-reveal style={{ "--reveal-i": i % 3 }} className="group flex gap-5">
               <span
                 aria-hidden
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ivory font-serif text-[19px] text-brass-deep ring-1 ring-line"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ivory font-serif text-[19px] text-brass-deep ring-1 ring-line transition-[box-shadow,background-color] duration-300 group-hover:bg-white group-hover:ring-brass/60"
               >
                 {initials(m.name)}
               </span>

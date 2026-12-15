@@ -15,7 +15,7 @@ export default function PackagesSection() {
   return (
     <section id="paket" className="scroll-mt-16 bg-white py-20 text-ink sm:py-28">
       <Container>
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end" data-reveal>
           <div className="max-w-2xl">
             <Eyebrow>Paket live music</Eyebrow>
             <h2 className="mt-4 font-serif text-[32px] font-medium leading-[1.15] sm:text-[42px]">
@@ -28,14 +28,20 @@ export default function PackagesSection() {
         </div>
 
         <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {packages.map((pkg) => {
+          {packages.map((pkg, i) => {
             const count = pkg.specifications?.personnel?.length || 0;
             return (
               <Link
                 key={pkg.id}
                 href={`/booking?package=${pkg.id}`}
-                className="group flex flex-col bg-white p-7 transition-colors hover:bg-ivory"
+                data-reveal
+                style={{ "--reveal-i": i }}
+                className="group relative flex flex-col bg-white p-7 transition-colors hover:bg-ivory"
               >
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-brass transition-transform duration-500 ease-out group-hover:scale-x-100"
+                />
                 <div className="flex min-h-[20px] items-center justify-between">
                   <span className="text-[12px] text-stone">{count} musisi</span>
                   {pkg.isPopular && (

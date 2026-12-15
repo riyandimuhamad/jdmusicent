@@ -50,13 +50,58 @@ export function Arrow() {
   );
 }
 
-export function PageHeader({ eyebrow, title, children, className = "" }) {
+/** Thin ornament on the right of a page header: a music stave or an arch frame. */
+function HeaderDecor({ kind }) {
+  if (kind === "stave") {
+    return (
+      <svg aria-hidden viewBox="0 0 400 120" preserveAspectRatio="none" className="jd-drift pointer-events-none absolute right-0 top-1/2 hidden h-40 w-[46%] -translate-y-1/2 md:block">
+        <defs>
+          <linearGradient id="jd-stave-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="400" y2="0">
+            <stop offset="0" stopColor="#B8924A" stopOpacity="0" />
+            <stop offset="1" stopColor="#B8924A" stopOpacity="0.45" />
+          </linearGradient>
+        </defs>
+        {[20, 40, 60, 80, 100].map((y) => (
+          <line key={y} x1="0" x2="400" y1={y} y2={y} stroke="url(#jd-stave-fade)" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+        ))}
+      </svg>
+    );
+  }
+  if (kind === "frame") {
+    return (
+      <svg aria-hidden viewBox="0 0 200 260" className="jd-float pointer-events-none absolute -bottom-10 right-[6%] hidden h-[280px] opacity-30 md:block">
+        <path d="M10 260 V100 A90 90 0 0 1 190 100 V260" fill="none" stroke="#B8924A" strokeWidth="1" />
+        <path d="M24 260 V104 A76 76 0 0 1 176 104 V260" fill="none" stroke="#B8924A" strokeWidth="0.6" />
+        <circle cx="100" cy="64" r="3" fill="#B8924A" />
+      </svg>
+    );
+  }
+  return null;
+}
+
+export function PageHeader({ eyebrow, title, children, className = "", decor }) {
   return (
-    <section className={`bg-navy pb-14 pt-32 text-white sm:pb-16 sm:pt-36 ${className}`}>
-      <Container>
-        {eyebrow && <Eyebrow tone="light">{eyebrow}</Eyebrow>}
-        <h1 className="mt-4 max-w-3xl font-serif text-[34px] font-medium leading-[1.12] sm:text-[48px]">{title}</h1>
-        {children && <div className="mt-5 max-w-2xl text-[15.5px] leading-relaxed text-slate-300">{children}</div>}
+    <section className={`relative overflow-hidden bg-navy pb-14 pt-32 text-white sm:pb-16 sm:pt-36 ${className}`}>
+      <div
+        aria-hidden
+        className="jd-drift pointer-events-none absolute -inset-[8%]"
+        style={{ background: "radial-gradient(700px 360px at 88% 0%, rgba(184,146,74,0.13), transparent 62%)" }}
+      />
+      <HeaderDecor kind={decor} />
+      <Container className="relative">
+        {eyebrow && (
+          <div className="jd-rise">
+            <Eyebrow tone="light">{eyebrow}</Eyebrow>
+          </div>
+        )}
+        <h1 className="jd-rise mt-4 max-w-3xl font-serif text-[34px] font-medium leading-[1.12] sm:text-[48px]" style={{ "--rise-i": 1 }}>
+          {title}
+        </h1>
+        {children && (
+          <div className="jd-rise mt-5 max-w-2xl text-[15.5px] leading-relaxed text-slate-300" style={{ "--rise-i": 2 }}>
+            {children}
+          </div>
+        )}
       </Container>
     </section>
   );

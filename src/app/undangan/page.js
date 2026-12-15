@@ -8,7 +8,7 @@ import themesData from "@/data/themes.json";
 import { getThemeDesign } from "@/data/theme-designs";
 import { getPackage, INVITATION_PACKAGES } from "@/data/invitation-packages";
 import { PackageComparison } from "@/components/invitations/PackagePicker";
-import ThemeThumbnail, { allThemeFontsHref } from "@/components/invitations/ThemeThumbnail";
+import ThemeThumbnail from "@/components/invitations/ThemeThumbnail";
 import { api } from "@/lib/api";
 import { formatIDR, cn } from "@/lib/utils";
 import { PageHeader } from "@/components/site/ui";
@@ -70,10 +70,9 @@ function Catalog() {
 
   return (
     <div className="min-h-screen bg-ivory text-ink">
-      <link rel="stylesheet" href={allThemeFontsHref()} precedence="default" />
       <title>Katalog undangan digital | JD Music Entertainment</title>
 
-      <PageHeader eyebrow="Undangan digital" title={`${themesData.length} desain undangan, dari ragam budaya Nusantara hingga gaya mancanegara.`}>
+      <PageHeader decor="frame" eyebrow="Undangan digital" title={`${themesData.length} desain undangan, dari ragam budaya Nusantara hingga gaya mancanegara.`}>
         <p>
           Pilih desain yang Anda suka, lalu pilih paketnya. Semua tema bisa dipakai di paket Premium, Eksklusif,
           maupun Luxury, mulai {formatIDR(startingPrice(settings))}.
@@ -111,10 +110,10 @@ function Catalog() {
       <main className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
         <p className="mb-6 text-sm text-stone">{list.length} tema</p>
         <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
-          {list.map((theme) => {
+          {list.map((theme, i) => {
             const d = getThemeDesign(theme.id);
             return (
-              <article key={theme.id} className="group">
+              <article key={theme.id} data-reveal style={{ "--reveal-i": i % 4 }} className="group">
                 <button
                   type="button"
                   onClick={() => setPreviewId(theme.id)}

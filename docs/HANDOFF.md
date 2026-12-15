@@ -69,6 +69,7 @@ src/
     api/                                   SEMUA akses data (lihat bagian 4)
   components/
     site/        Navbar, Footer, ui.js, form.js     kerangka dan komponen dasar situs publik
+               RevealObserver.js                  animasi muncul saat scroll ([data-reveal], CSS di globals.css)
     landing/     bagian-bagian halaman depan
     live-music/  PackageCard, DetailsModal          kartu dan detail paket live band
     invitations/ InvitationTheme.js (template undangan), InvitationCover.js (sampul per paket),
@@ -215,7 +216,7 @@ Status terakhir:
 **Sisa pekerjaan berikutnya**
 - S1: admin dan portal klien pindah ke sistem desain baru (`components/site/ui.js`).
 - S6: ganti konten contoh di halaman depan (testimoni, tim, angka "500+", portofolio) dengan data asli dari pemilik.
-- S8: optimasi pemuatan Google Fonts per tema yang terlihat di katalog dan optimasi gambar galeri (`next/image`).
+- ~~S8~~ selesai: thumbnail tema memuat font sendiri saat terlihat (hanya huruf yang tampil) dan ornamennya baru digambar saat mendekati layar; foto unggahan dikecilkan di browser (`src/lib/compress-image.js`, maks 2000px, WebP).
 - S9: berkas audio berlisensi untuk `SONG_LIST` (`src/data/invitation-packages.js`). Saat ini daftar lagu hanya judul; tim JD memasang audionya.
 - QR check-in tamu (butuh tim JD di lokasi, hanya bila live band juga dipesan).
 - Pindahkan rate limit ke Redis/Upstash bila di-host serverless dengan banyak instance.
