@@ -2,7 +2,13 @@ import "server-only";
 import { db } from "./db";
 import { HttpError } from "./http";
 import themesData from "@/data/themes.json";
-import { clientPackageId, getPackage, isPackageId } from "@/data/invitation-packages";
+import {
+  clientPackageId,
+  getPackage,
+  isFrameAllowedForPackage,
+  isPackageId,
+  isPortraitFrameId,
+} from "@/data/invitation-packages";
 import { audioSrc, faithOrEmpty, httpUrl, imageSrc, isoDate, str, themeExists } from "./validate";
 
 /** Copies only the keys present in `src`, each through its cleaner, so partial updates never wipe fields. */
@@ -70,6 +76,7 @@ export function cleanClientFields(body, { allowData = false } = {}) {
       gallery: (v) => (Array.isArray(v) ? v.slice(0, 30).map(img).filter(Boolean) : []),
       photoGroom: img,
       photoBride: img,
+      portraitFrame: (v) => (isPortraitFrameId(v) ? v : "auto"),
       bgmTitle: text(120),
       bgmUrl: audioSrc,
       bgmRef: (v) => httpUrl(v),
@@ -96,6 +103,9 @@ export function applyPackageLimits(client) {
   const { limits, features } = pkg;
   const out = { ...client };
   if (out.assets?.gallery) out.assets = { ...out.assets, gallery: out.assets.gallery.slice(0, limits.photos) };
+  if (out.assets?.portraitFrame && !isFrameAllowedForPackage(out.assets.portraitFrame, pkg.id)) {
+    out.assets = { ...out.assets, portraitFrame: "auto" };
+  }
   const extraAccounts = Math.max(0, limits.accounts - (out.gift?.account ? 1 : 0));
   if (Array.isArray(out.gifts)) out.gifts = out.gifts.slice(0, extraAccounts);
   if (out.gift) {
@@ -157,6 +167,7 @@ export function publicInvitation(c) {
     gallery: a.gallery || [],
     photoGroom: a.photoGroom,
     photoBride: a.photoBride,
+    portraitFrame: a.portraitFrame || "auto",
     bgmTitle: a.bgmTitle,
     bgmUrl: a.bgmUrl,
     bgmStart: a.bgmStart,

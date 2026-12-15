@@ -6,7 +6,12 @@ import Link from "next/link";
 import { X, ExternalLink } from "lucide-react";
 import themesData from "@/data/themes.json";
 import { getThemeDesign } from "@/data/theme-designs";
-import { getPackage, INVITATION_PACKAGES } from "@/data/invitation-packages";
+import {
+  allowedFramesForPackage,
+  getPackage,
+  INVITATION_PACKAGES,
+  resolvePortraitFrameId,
+} from "@/data/invitation-packages";
 import { PackageComparison } from "@/components/invitations/PackagePicker";
 import ThemeThumbnail from "@/components/invitations/ThemeThumbnail";
 import { api } from "@/lib/api";
@@ -181,10 +186,14 @@ function Catalog() {
 function PreviewDialog({ theme, settings, onClose }) {
   const d = getThemeDesign(theme.id);
   const [pkgId, setPkgId] = useState("eksklusif");
+  const [frameId, setFrameId] = useState("auto");
   const pkg = getPackage(pkgId);
+  const activeFrame = resolvePortraitFrameId(frameId, pkg.id);
+  const availableFrames = allowedFramesForPackage(pkg.id);
   const price = standalonePrice(pkg.id, settings);
   const was = listPrice(pkg.id, settings);
-  const demoUrl = `/demo/${theme.id}?to=Tamu+Undangan&paket=${pkg.id}`;
+  const frameQuery = activeFrame !== "auto" ? `&bingkai=${activeFrame}` : "";
+  const demoUrl = `/demo/${theme.id}?to=Tamu+Undangan&paket=${pkg.id}${frameQuery}`;
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -261,8 +270,39 @@ function PreviewDialog({ theme, settings, onClose }) {
               ))}
             </div>
             <p className="mt-2 text-[12.5px] text-stone">
-              {pkg.coverLabel} · {pkg.limits.photos} foto · aktif {pkg.activeMonths} bulan
+              {pkg.coverLabel} · {pkg.frameLabel.toLowerCase()} · {pkg.limits.photos} foto · aktif {pkg.activeMonths} bulan
             </p>
+            {pkg.features.customFrame && (
+              <div className="mt-3">
+                <p className="text-xs text-stone">Coba bentuk bingkai foto mempelai</p>
+                <div
+                  className="mt-1.5 flex flex-wrap gap-1.5"
+                  role="radiogroup"
+                  aria-label="Bingkai foto demo"
+                >
+                  {availableFrames.map((f) => {
+                    const selected = activeFrame === f.id;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => setFrameId(f.id)}
+                        className={cn(
+                          "rounded-full border px-2.5 py-1 text-[11.5px] transition-colors",
+                          selected
+                            ? "border-brass bg-ivory font-medium text-ink"
+                            : "border-line bg-white text-stone hover:border-ink/30 hover:text-ink"
+                        )}
+                      >
+                        {f.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <div className="mt-3 flex items-baseline gap-3">
               <span className="font-serif text-3xl">{formatIDR(price)}</span>
               {was > price && <span className="text-sm text-stone line-through">{formatIDR(was)}</span>}
@@ -271,7 +311,7 @@ function PreviewDialog({ theme, settings, onClose }) {
           </div>
 
           <div className="mt-auto flex flex-col gap-2 pt-8">
-            <Link href={`/undangan/booking?themeId=${theme.id}&paket=${pkg.id}`} className="flex h-12 items-center justify-center rounded-full bg-ink text-sm font-medium text-white hover:bg-navy-soft">
+            <Link href={`/undangan/booking?themeId=${theme.id}&paket=${pkg.id}${frameQuery}`} className="flex h-12 items-center justify-center rounded-full bg-ink text-sm font-medium text-white hover:bg-navy-soft">
               Pilih tema ini
             </Link>
             <a href={demoUrl} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-white text-sm font-medium hover:border-ink/30">

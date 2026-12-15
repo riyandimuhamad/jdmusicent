@@ -9,6 +9,45 @@
 export const PACKAGE_IDS = ["premium", "eksklusif", "luxury"];
 export const DEFAULT_PACKAGE = "premium";
 
+const TIER_RANK = { premium: 1, eksklusif: 2, luxury: 3 };
+
+/**
+ * Portrait frame silhouettes couples can pick for the Kedua Mempelai section.
+ * "auto" keeps the theme's authentic cultural frame (e.g. gunungan for Jawa,
+ * gonjong for Minang/Toraja), while Eksklusif and Luxury unlock extra classic
+ * & sculptural shapes without mixing regional cultural symbols.
+ */
+export const PORTRAIT_FRAMES = [
+  { id: "auto", label: "Bawaan tema", minTier: "premium" },
+  { id: "arch", label: "Lengkung klasik", minTier: "eksklusif" },
+  { id: "oval", label: "Medali oval", minTier: "eksklusif" },
+  { id: "circle", label: "Lingkaran tondo", minTier: "eksklusif" },
+  { id: "pointed", label: "Kubah runcing", minTier: "eksklusif" },
+  { id: "deco", label: "Art Deco", minTier: "eksklusif" },
+  { id: "rounded", label: "Sudut lembut", minTier: "eksklusif" },
+  { id: "rect", label: "Editorial tegas", minTier: "eksklusif" },
+  { id: "scallop", label: "Kelopak bunga", minTier: "luxury" },
+  { id: "octagon", label: "Permata segi-8", minTier: "luxury" },
+  { id: "moroccan", label: "Kubah kerajaan", minTier: "luxury" },
+  { id: "hex", label: "Perisai segi-6", minTier: "luxury" },
+];
+
+export const isPortraitFrameId = (id) => PORTRAIT_FRAMES.some((f) => f.id === id);
+
+export function isFrameAllowedForPackage(frameId, pkgId = DEFAULT_PACKAGE) {
+  const f = PORTRAIT_FRAMES.find((x) => x.id === frameId);
+  if (!f) return false;
+  return (TIER_RANK[pkgId] || 1) >= (TIER_RANK[f.minTier] || 1);
+}
+
+export function allowedFramesForPackage(pkgId = DEFAULT_PACKAGE) {
+  return PORTRAIT_FRAMES.filter((f) => isFrameAllowedForPackage(f.id, pkgId));
+}
+
+export function resolvePortraitFrameId(frameId, pkgId = DEFAULT_PACKAGE) {
+  return isFrameAllowedForPackage(frameId, pkgId) ? frameId : "auto";
+}
+
 export const INVITATION_PACKAGES = [
   {
     id: "premium",
@@ -16,11 +55,14 @@ export const INVITATION_PACKAGES = [
     tagline: "Semua yang wajib ada di undangan.",
     cover: "card",
     coverLabel: "Sampul kartu",
+    frameTier: "simple",
+    frameLabel: "Bingkai tunggal bawaan tema",
     listPrice: 150000,
     price: 115000,
     activeMonths: 3,
     limits: { photos: 4, accounts: 1, storyItems: 0 },
     features: {
+      customFrame: false,
       qris: false,
       giftAddress: false,
       musicRequest: false,
@@ -38,12 +80,15 @@ export const INVITATION_PACKAGES = [
     tagline: "Lebih personal: kisah, video, dan sesi tamu.",
     cover: "gate",
     coverLabel: "Sampul gerbang terbuka",
+    frameTier: "double",
+    frameLabel: "Bingkai ganda + 8 pilihan bentuk",
     listPrice: 200000,
     price: 140000,
     activeMonths: 6,
     popular: true,
     limits: { photos: 10, accounts: 2, storyItems: 5 },
     features: {
+      customFrame: true,
       qris: true,
       giftAddress: false,
       musicRequest: true,
@@ -61,11 +106,14 @@ export const INVITATION_PACKAGES = [
     tagline: "Dikerjakan tim JD dari awal sampai siap dibagikan.",
     cover: "envelope",
     coverLabel: "Sampul amplop bersegel",
+    frameTier: "royal",
+    frameLabel: "Bingkai mahkota ornamen + 12 bentuk",
     listPrice: 299000,
     price: 229000,
     activeMonths: 9,
     limits: { photos: 15, accounts: 3, storyItems: 8 },
     features: {
+      customFrame: true,
       qris: true,
       giftAddress: true,
       musicRequest: true,
@@ -90,6 +138,7 @@ export const COMPARISON = [
   { label: "Nama tamu personal, RSVP & buku ucapan", get: () => true },
   { label: "Peta lokasi, hitung mundur, simpan ke kalender", get: () => true },
   { label: "Animasi sampul pembuka", get: (p) => p.coverLabel.replace("Sampul ", "") },
+  { label: "Bingkai foto mempelai", get: (p) => p.frameLabel },
   { label: "Foto galeri", get: (p) => `${p.limits.photos} foto` },
   { label: "Rekening amplop digital", get: (p) => `${p.limits.accounts} rekening` },
   { label: "QRIS di amplop digital", get: (p) => p.features.qris },

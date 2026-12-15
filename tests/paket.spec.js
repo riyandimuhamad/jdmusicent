@@ -17,8 +17,15 @@ test.describe("Paket undangan", () => {
     // Premium: lagu dipilih dari daftar, satu rekening saja.
     await expect(page.locator('select[name="bgmTitle"]')).toHaveCount(1);
     await expect(page.locator('input[name="bank2Account"]')).toHaveCount(0);
+    await expect(page.getByRole("radiogroup", { name: "Pilihan bentuk bingkai foto mempelai" })).toHaveCount(0);
+
+    await page.getByRole("radio", { name: /Eksklusif/ }).click();
+    const frameGroup = page.getByRole("radiogroup", { name: "Pilihan bentuk bingkai foto mempelai" });
+    await expect(frameGroup).toBeVisible();
+    await expect(frameGroup.getByRole("radio", { name: /Kelopak bunga/i })).toBeDisabled();
 
     await page.getByRole("radio", { name: /Luxury/ }).click();
+    await expect(frameGroup.getByRole("radio", { name: /Kelopak bunga/i })).toBeEnabled();
     await expect(page.locator('input[name="bank3Account"]')).toHaveCount(1);
     await expect(page.locator('input[name="giftAddress"]')).toHaveCount(1);
   });

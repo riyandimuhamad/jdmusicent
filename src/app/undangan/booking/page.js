@@ -5,7 +5,14 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import themesData from "@/data/themes.json";
 import { getThemeDesign } from "@/data/theme-designs";
-import { getPackage, isPackageId, SONG_LIST } from "@/data/invitation-packages";
+import {
+  getPackage,
+  isPackageId,
+  PORTRAIT_FRAMES,
+  resolvePortraitFrameId,
+  SONG_LIST,
+} from "@/data/invitation-packages";
+import FramePicker from "@/components/invitations/FramePicker";
 import PackagePicker from "@/components/invitations/PackagePicker";
 import { standalonePrice, listPrice, discountPercent } from "@/lib/pricing/invitation";
 import { api } from "@/lib/api";
@@ -110,6 +117,7 @@ function InvitationOrderForm() {
   );
   const [changingTheme, setChangingTheme] = useState(false);
   const [packageId, setPackageId] = useState(() => (isPackageId(params.get("paket")) ? params.get("paket") : "eksklusif"));
+  const [portraitFrame, setPortraitFrame] = useState(() => params.get("bingkai") || "auto");
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -125,6 +133,8 @@ function InvitationOrderForm() {
   const faith = form.religion || design.faith || "umum";
   const ceremony = CEREMONY_LABEL[faith] || CEREMONY_LABEL.umum;
   const pkg = getPackage(packageId);
+  const activeFrame = resolvePortraitFrameId(portraitFrame, pkg.id);
+  const activeFrameLabel = PORTRAIT_FRAMES.find((f) => f.id === activeFrame)?.label || "Bawaan tema";
   const price = standalonePrice(pkg.id, settings);
   const was = listPrice(pkg.id, settings);
   const pct = discountPercent(pkg.id, settings);
@@ -184,6 +194,7 @@ Orang tua      : ${form.groomParents || "-"}
 Wanita         : ${form.brideName} (${form.brideNick || "-"})
 Orang tua      : ${form.brideParents || "-"}
 Agama/tradisi  : ${FAITHS.find(([k]) => k === faith)?.[1] || "-"}
+Bingkai foto   : ${activeFrameLabel} (${pkg.frameLabel})
 
 *ACARA*
 ${ceremony}: ${dmy(form.akadDate)}, ${form.akadTime || "-"} ${form.akadVenue ? `di ${form.akadVenue}` : ""}
@@ -237,6 +248,7 @@ Terima kasih.`;
         },
         assets: {
           gallery: [],
+          portraitFrame: activeFrame,
           bgmTitle: form.bgmTitle,
           // Reference link for the admin, who uploads a playable audio file.
           bgmRef: form.bgmUrl,
@@ -313,7 +325,11 @@ Terima kasih.`;
                 <div className="min-w-0 flex-1">
                   <p className="font-serif text-[19px]">{theme.name}</p>
                   <p className="text-[13px] text-stone">{design.region || theme.vibe.split(",")[0]}</p>
-                  <Link href={`/demo/${theme.id}?to=Tamu+Undangan&paket=${pkg.id}`} target="_blank" className="mt-1 inline-block text-[13px] text-brass-deep underline underline-offset-4">
+                  <Link
+                    href={`/demo/${theme.id}?to=Tamu+Undangan&paket=${pkg.id}${activeFrame !== "auto" ? `&bingkai=${activeFrame}` : ""}`}
+                    target="_blank"
+                    className="mt-1 inline-block text-[13px] text-brass-deep underline underline-offset-4"
+                  >
                     Lihat contoh
                   </Link>
                 </div>
@@ -370,6 +386,16 @@ Terima kasih.`;
                 {input("brideNick", "Nama panggilan")}
                 {input("brideParents", "Nama orang tua", { placeholder: "Bapak … & Ibu …" })}
               </fieldset>
+            </div>
+            <div className="space-y-2 pt-2">
+              <p className="text-[13.5px] font-medium text-ink">Bingkai foto mempelai</p>
+              <p className="text-[12.5px] text-stone">{pkg.frameLabel}</p>
+              <FramePicker
+                value={activeFrame}
+                onChange={setPortraitFrame}
+                packageId={pkg.id}
+                themeFrame={design.frame}
+              />
             </div>
           </FormSection>
 

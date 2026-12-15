@@ -106,6 +106,7 @@ memilih paket lain.
 |---|---|---|---|
 | RSVP, ucapan, peta, hitung mundur, link nama tamu | ✓ | ✓ | ✓ |
 | Animasi sampul | kartu | gerbang | amplop bersegel |
+| Bingkai foto mempelai | tunggal bawaan tema | bingkai ganda + 8 pilihan bentuk | bingkai mahkota ornamen + 12 bentuk |
 | Foto galeri | 4 | 8–10 | 15 |
 | Amplop digital | 1 rekening | 2 rekening + QRIS | 3 rekening + alamat kirim kado |
 | Lagu | pilih dari daftar | request bebas | request bebas |

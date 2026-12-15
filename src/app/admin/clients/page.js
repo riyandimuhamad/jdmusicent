@@ -6,7 +6,13 @@ import { api } from "@/lib/api";
 import { toast, confirmDialog, promptDialog } from "@/components/ui/feedback";
 import themesData from "@/data/themes.json";
 import { cn } from "@/lib/utils";
-import { clientPackageId, getPackage, INVITATION_PACKAGES } from "@/data/invitation-packages";
+import {
+  allowedFramesForPackage,
+  clientPackageId,
+  getPackage,
+  INVITATION_PACKAGES,
+  resolvePortraitFrameId,
+} from "@/data/invitation-packages";
 
 export default function AdminClientsPage() {
   const [clients, setClients] = useState([]);
@@ -25,6 +31,7 @@ export default function AdminClientsPage() {
     parentsGroom: "", parentsBride: "",
     themeId: themesData[0].id,
     tier: "premium",
+    portraitFrame: "auto",
     eventDateISO: "", // Store the actual YYYY-MM-DD
     akadDate: "", akadTime: "",
     resepsiDate: "", resepsiTime: "", resepsiVenue: "", resepsiAddress: "",
@@ -110,6 +117,18 @@ export default function AdminClientsPage() {
       toast.error(e.message);
     }
     await loadClients();
+  };
+
+  const handleFrameChange = async (slug, portraitFrame) => {
+    try {
+      await api.admin.updateClient(slug, { assets: { portraitFrame } });
+      setClients((prev) =>
+        prev.map((c) => (c.id === slug ? { ...c, assets: { ...(c.assets || {}), portraitFrame } } : c))
+      );
+      toast.success("Bingkai foto mempelai diperbarui.");
+    } catch (e) {
+      toast.error(e.message);
+    }
   };
 
   const handleActiveUntil = async (client) => {
@@ -240,6 +259,7 @@ export default function AdminClientsPage() {
       resepsi: { date: formData.resepsiDate, time: formData.resepsiTime, venue: formData.resepsiVenue, address: formData.resepsiAddress },
       assets: {
         gallery: formData.galleryItems.map(item => item.src).filter(Boolean),
+        portraitFrame: resolvePortraitFrameId(formData.portraitFrame, formData.tier),
         bgmTitle: formData.bgmTitle,
         bgmUrl: formData.bgmUrl,
         bgmStart: formData.bgmStart
@@ -263,7 +283,7 @@ export default function AdminClientsPage() {
     // Reset
     setFormData({
       groom: "", bride: "", short: "", parentsGroom: "", parentsBride: "",
-      themeId: themesData[0].id, tier: "premium", akadDate: "", akadTime: "",
+      themeId: themesData[0].id, tier: "premium", portraitFrame: "auto", akadDate: "", akadTime: "",
       resepsiDate: "", resepsiTime: "", resepsiVenue: "", resepsiAddress: "",
       bgmTitle: "", bgmUrl: "", bgmStart: "", bank: "", account: "", accountName: "",
       galleryItems: [{ type: 'url', src: '' }]
@@ -328,6 +348,21 @@ export default function AdminClientsPage() {
                     <label className="block text-xs font-bold text-stone mb-1">Paket</label>
                     <select aria-label="Paket" name="tier" value={formData.tier} onChange={handleChange} className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink">
                       {INVITATION_PACKAGES.map(p => <option key={p.id} value={p.id}>{p.name} · {p.limits.photos} foto · {p.activeMonths} bln</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-stone mb-1">Bingkai Foto Mempelai</label>
+                    <select
+                      aria-label="Bingkai Foto Mempelai"
+                      name="portraitFrame"
+                      value={resolvePortraitFrameId(formData.portraitFrame, formData.tier)}
+                      onChange={handleChange}
+                      disabled={formData.tier === "premium"}
+                      className="w-full px-4 py-2 rounded-lg border border-line focus:ring-2 focus:ring-brass/30 text-sm bg-white text-ink disabled:bg-ivory/70 disabled:text-stone"
+                    >
+                      {allowedFramesForPackage(formData.tier).map((f) => (
+                        <option key={f.id} value={f.id}>{f.label}</option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -576,6 +611,19 @@ export default function AdminClientsPage() {
                       >
                         {INVITATION_PACKAGES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                       </select>
+                      {clientPackageId(client, themesData) !== "premium" && (
+                        <select
+                          value={resolvePortraitFrameId(client.assets?.portraitFrame, clientPackageId(client, themesData))}
+                          onChange={(e) => handleFrameChange(client.id, e.target.value)}
+                          className="ml-1.5 px-2 py-1.5 border border-line rounded-lg bg-ivory/70 text-ink text-xs"
+                          aria-label={`Bingkai foto ${client.short || client.id}`}
+                          title="Bingkai foto mempelai"
+                        >
+                          {allowedFramesForPackage(clientPackageId(client, themesData)).map((f) => (
+                            <option key={f.id} value={f.id}>Bingkai: {f.label}</option>
+                          ))}
+                        </select>
+                      )}
                       <button
                         type="button"
                         onClick={() => handleActiveUntil(client)}

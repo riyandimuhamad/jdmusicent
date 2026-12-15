@@ -36,7 +36,13 @@ import {
   REGIONAL_FAREWELL,
 } from "@/data/theme-designs";
 import { api } from "@/lib/api";
-import { clientPackageId, getPackage, isPackageId } from "@/data/invitation-packages";
+import {
+  clientPackageId,
+  getPackage,
+  isFrameAllowedForPackage,
+  isPackageId,
+} from "@/data/invitation-packages";
+import { getFrameShape } from "./FramePicker";
 import { Emblem, Corner, Divider, patternImage } from "./motifs";
 import InvitationCover from "./InvitationCover";
 import {
@@ -156,30 +162,6 @@ function SectionTitle({ eyebrow, title, design }) {
   );
 }
 
-const FRAMES = {
-  arch: { borderRadius: "999px 999px 18px 18px" },
-  pointed: { clipPath: "polygon(50% 0, 100% 20%, 100% 100%, 0 100%, 0 20%)" },
-  gunungan: {
-    clipPath:
-      "polygon(50% 0, 80% 22%, 100% 52%, 100% 100%, 0 100%, 0 52%, 20% 22%)",
-  },
-  gonjong: {
-    clipPath:
-      "polygon(0 6%, 16% 16%, 32% 4%, 50% 14%, 68% 4%, 84% 16%, 100% 6%, 100% 100%, 0 100%)",
-  },
-  circle: { borderRadius: "50%", aspectRatio: "1 / 1" },
-  oval: { borderRadius: "50%" },
-  rounded: { borderRadius: "26px" },
-  rect: { borderRadius: "3px" },
-  hex: {
-    clipPath: "polygon(50% 0, 100% 18%, 100% 82%, 50% 100%, 0 82%, 0 18%)",
-  },
-  moroccan: { borderRadius: "50% 50% 14px 14px / 34% 34% 14px 14px" },
-  deco: {
-    clipPath: "polygon(14% 0, 86% 0, 100% 10%, 100% 100%, 0 100%, 0 10%)",
-  },
-};
-
 /** Image that disappears (leaving the themed placeholder) if it fails to load. */
 function SafeImg({ src, alt, className }) {
   const [failed, setFailed] = useState(false);
@@ -199,12 +181,134 @@ function SafeImg({ src, alt, className }) {
   );
 }
 
-function Portrait({ src, name, frame, initial }) {
-  const shape = FRAMES[frame] || FRAMES.rounded;
+function Portrait({ src, name, frameId, design, tier = "simple", initial }) {
+  const shape = getFrameShape(frameId, design.frame);
   const ratio = shape.aspectRatio || "3 / 4";
+  const clipOnly = { ...shape, aspectRatio: undefined };
+
+  const innerPhoto = (
+    <div className="relative h-full w-full overflow-hidden bg-surface" style={clipOnly}>
+      <div className="absolute inset-0 pattern-layer" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 flex items-center justify-center font-script text-7xl t-accent"
+      >
+        {initial}
+      </div>
+      <SafeImg
+        src={src}
+        alt={name}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    </div>
+  );
+
+  // Paket Luxury: bingkai pusaka 3 lapis + mahkota emblem budaya tema + ukiran sudut + segel permata bawah.
+  if (tier === "royal") {
+    return (
+      <div className="relative mx-auto w-[254px] pt-7 pb-4">
+        {design.corner && design.corner !== "none" && (
+          <>
+            <Corner
+              type={design.corner}
+              className="pointer-events-none absolute left-0 top-4 h-14 w-14 opacity-75"
+            />
+            <Corner
+              type={design.corner}
+              className="pointer-events-none absolute right-0 top-4 h-14 w-14 -scale-x-100 opacity-75"
+            />
+            <Corner
+              type={design.corner}
+              className="pointer-events-none absolute bottom-1 left-0 h-14 w-14 -scale-y-100 opacity-75"
+            />
+            <Corner
+              type={design.corner}
+              className="pointer-events-none absolute bottom-1 right-0 h-14 w-14 -scale-100 opacity-75"
+            />
+          </>
+        )}
+
+        <div
+          aria-hidden="true"
+          className="relative z-10 mx-auto -mb-4 flex h-11 w-20 items-center justify-center rounded-full border border-accent-soft bg-surface shadow-sm"
+        >
+          <Emblem motif={design.motif} className="h-8 w-14" />
+        </div>
+
+        <div
+          className="mx-auto w-[228px]"
+          style={{
+            ...shape,
+            aspectRatio: ratio,
+            background: "linear-gradient(145deg, var(--accent), var(--accent2), var(--accent))",
+            padding: 3.5,
+            filter: "drop-shadow(0 18px 28px rgba(0, 0, 0, 0.18))",
+          }}
+        >
+          <div
+            className="relative h-full w-full bg-surface"
+            style={{ ...clipOnly, padding: 8 }}
+          >
+            <div className="absolute inset-0 pattern-layer opacity-50" style={clipOnly} />
+            <div
+              className="relative h-full w-full"
+              style={{
+                ...clipOnly,
+                background: "var(--accent)",
+                padding: 2.5,
+              }}
+            >
+              {innerPhoto}
+            </div>
+          </div>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="relative z-10 mx-auto -mt-4 flex h-9 w-9 items-center justify-center rounded-full bg-accent font-script text-lg shadow-sm t-on-accent"
+        >
+          {initial}
+        </div>
+      </div>
+    );
+  }
+
+  // Paket Eksklusif: bingkai ganda (double passe-partout matting) + ornamen pembatas bawah.
+  if (tier === "double") {
+    return (
+      <div className="relative mx-auto w-[230px]">
+        <div
+          className="mx-auto w-[218px]"
+          style={{
+            ...shape,
+            aspectRatio: ratio,
+            background: "var(--accent)",
+            padding: 2.5,
+            filter: "drop-shadow(0 14px 22px rgba(0, 0, 0, 0.13))",
+          }}
+        >
+          <div className="h-full w-full bg-surface" style={{ ...clipOnly, padding: 6 }}>
+            <div
+              className="h-full w-full"
+              style={{
+                ...clipOnly,
+                background: "color-mix(in srgb, var(--accent) 70%, var(--accent2))",
+                padding: 2,
+              }}
+            >
+              {innerPhoto}
+            </div>
+          </div>
+        </div>
+        <Divider motif={design.motif} className="mx-auto mt-2.5 h-5 w-28 opacity-85" />
+      </div>
+    );
+  }
+
+  // Paket Premium: bingkai tunggal bersih sesuai bentuk bawaan tema.
   return (
     <div
-      className="mx-auto w-[210px]"
+      className="mx-auto w-[204px]"
       style={{
         ...shape,
         aspectRatio: ratio,
@@ -212,20 +316,7 @@ function Portrait({ src, name, frame, initial }) {
         padding: 3,
       }}
     >
-      <div
-        className="relative h-full w-full overflow-hidden bg-surface"
-        style={{ ...shape, aspectRatio: undefined }}
-      >
-        <div className="absolute inset-0 pattern-layer" />
-        <div className="absolute inset-0 flex items-center justify-center font-script text-7xl t-accent opacity-70">
-          {initial}
-        </div>
-        <SafeImg
-          src={src}
-          alt={name}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      </div>
+      {innerPhoto}
     </div>
   );
 }
@@ -287,6 +378,11 @@ export default function InvitationTheme({ injectedClientData }) {
     ? injectedClientData.religion
     : design.faith;
   const data = buildInvitation(injectedClientData || null, faith, pkg);
+  const demoFrame = search.get("bingkai");
+  const portraitFrame =
+    !injectedClientData && demoFrame && isFrameAllowedForPackage(demoFrame, pkg.id)
+      ? demoFrame
+      : data.portraitFrame;
   // Eksklusif+ can send a guest a link for one session only (?sesi=akad or ?sesi=resepsi).
   const rawSession = search.get("sesi");
   const session = data.sessions && (rawSession === "akad" || rawSession === "resepsi") ? rawSession : null;
@@ -401,7 +497,7 @@ export default function InvitationTheme({ injectedClientData }) {
               }
             />
             <Opening design={design} copy={copy} quote={quote} faith={faith} />
-            <Couple design={design} data={data} />
+            <Couple design={design} data={data} portraitFrame={portraitFrame} />
             <Countdown design={design} data={data} />
             {data.story.length > 0 && <Story design={design} data={data} />}
             <Events design={design} data={data} copy={copy} session={session} />
@@ -583,7 +679,7 @@ function Opening({ design, copy, quote, faith }) {
   );
 }
 
-function Couple({ design, data }) {
+function Couple({ design, data, portraitFrame }) {
   const person = (who) => {
     const isGroom = who === "groom";
     return (
@@ -591,7 +687,9 @@ function Couple({ design, data }) {
         <Portrait
           src={data.photos[who]}
           name={isGroom ? data.groom : data.bride}
-          frame={design.frame}
+          frameId={portraitFrame}
+          design={design}
+          tier={data.frameTier}
           initial={(isGroom ? data.groomNick : data.brideNick)[0]}
         />
         <h3 className="mt-7 font-script text-[44px] leading-tight t-accent">

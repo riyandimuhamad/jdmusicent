@@ -3,6 +3,8 @@
  * invitation template can rely on.
  */
 
+import { resolvePortraitFrameId } from "@/data/invitation-packages";
+
 const MONTHS = {
   januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5,
   juli: 6, agustus: 7, september: 8, oktober: 9, november: 10, desember: 11,
@@ -187,6 +189,8 @@ export function buildInvitation(client, faith = "islam", pkg = null) {
       groom: c.assets?.photoGroom || (demo ? DEMO_PHOTOS.groom : null),
       bride: c.assets?.photoBride || (demo ? DEMO_PHOTOS.bride : null),
     },
+    portraitFrame: resolvePortraitFrameId(c.assets?.portraitFrame, pkg?.id || "luxury"),
+    frameTier: pkg?.frameTier || "simple",
     gallery: (gallery.length ? gallery : demo ? DEMO_PHOTOS.gallery : []).slice(0, limits.photos),
     gifts: gifts.slice(0, limits.accounts),
     giftAddress: pkg && !features.giftAddress ? "" : c.gift?.address || (demo && features.giftAddress ? "Jl. Merdeka No. 12, Bandung 40111" : ""),

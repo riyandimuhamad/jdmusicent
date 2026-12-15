@@ -4,7 +4,9 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { toast } from "@/components/ui/feedback";
-import { getPackage, SONG_LIST } from "@/data/invitation-packages";
+import { getThemeDesign } from "@/data/theme-designs";
+import { getPackage, resolvePortraitFrameId, SONG_LIST } from "@/data/invitation-packages";
+import FramePicker from "@/components/invitations/FramePicker";
 import { Download, RefreshCw, Users, UserCheck, UserX, Copy, CheckCircle, Link as LinkIcon, Edit, Save, Plus, Trash2, Calendar, MapPin, Music, Heart } from "lucide-react";
 
 const ADMIN_WA = process.env.NEXT_PUBLIC_ADMIN_WA || "6285147746761";
@@ -42,6 +44,9 @@ export default function ClientPortal() {
     setFormData({
       groom: cData.groom || '', bride: cData.bride || '', short: cData.short || '',
       parentsGroom: cData.parentsGroom || '', parentsBride: cData.parentsBride || '',
+      photoGroom: cData.assets?.photoGroom || '',
+      photoBride: cData.assets?.photoBride || '',
+      portraitFrame: cData.assets?.portraitFrame || 'auto',
       akadDate: cData.akad?.date || '', akadTime: cData.akad?.time || '',
       resepsiDate: cData.resepsi?.date || '', resepsiTime: cData.resepsi?.time || '',
       resepsiVenue: cData.resepsi?.venue || '', resepsiAddress: cData.resepsi?.address || '', mapUrl: cData.resepsi?.mapUrl || '',
@@ -102,6 +107,7 @@ export default function ClientPortal() {
   }, [isAuthenticated, clientSlug]);
 
   const pkg = getPackage(clientData?.tier);
+  const themeDesign = getThemeDesign(clientData?.themeId);
   const [guestSession, setGuestSession] = useState("");
 
   const handleGenerateLink = (e) => {
@@ -173,6 +179,23 @@ export default function ClientPortal() {
     setFormData((prev) => ({ ...prev, story: prev.story.map((x, j) => (j === i ? { ...x, [field]: value } : x)) }));
   };
 
+  const handleCouplePhotoUpload = async (field, file) => {
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      toast.error("Ukuran file terlalu besar. Maksimal 25 MB.");
+      return;
+    }
+    try {
+      setUploadingIndex(field);
+      const { url } = await api.portal.upload(clientSlug, file);
+      setFormData((prev) => ({ ...prev, [field]: url }));
+    } catch (err) {
+      toast.error(err.message || "Gagal mengunggah foto mempelai.");
+    } finally {
+      setUploadingIndex(null);
+    }
+  };
+
   const handleQrisUpload = async (file) => {
     if (!file) return;
     if (file.size > 25 * 1024 * 1024) {
@@ -207,6 +230,9 @@ export default function ClientPortal() {
       resepsi: { date: formData.resepsiDate, time: formData.resepsiTime, venue: formData.resepsiVenue, address: formData.resepsiAddress, mapUrl: formData.mapUrl },
       assets: {
         gallery: (formData.galleryItems || []).map(item => item.src).filter(Boolean),
+        photoGroom: formData.photoGroom || "",
+        photoBride: formData.photoBride || "",
+        portraitFrame: resolvePortraitFrameId(formData.portraitFrame, pkg.id),
         bgmTitle: formData.bgmTitle, bgmRef: formData.bgmRef, bgmStart: formData.bgmStart
       },
       gift: {
@@ -567,6 +593,65 @@ export default function ClientPortal() {
                   <label className="block text-xs font-bold text-stone mb-1.5">Nama Orang Tua (Wanita)</label>
                   <input aria-label="Nama Orang Tua (Wanita)" type="text" name="parentsBride" value={formData.parentsBride || ''} onChange={handleFormChange} placeholder="Putri dari Bpk... & Ibu..." required className="w-full px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-ink text-sm focus:outline-none focus:border-brass" />
                 </div>
+                <div>
+                  <label className="block text-xs font-bold text-stone mb-1.5">Foto Mempelai Pria (Opsional)</label>
+                  {uploadingIndex === "photoGroom" ? (
+                    <div className="flex items-center px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-sm text-stone">
+                      <RefreshCw className="w-4 h-4 mr-2 animate-spin text-brass-deep" /> Mengunggah foto...
+                    </div>
+                  ) : formData.photoGroom ? (
+                    <div className="flex items-center gap-3 rounded-xl border border-line bg-ivory/70 p-2.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={formData.photoGroom} alt="Foto mempelai pria" className="h-12 w-12 rounded-lg object-cover border border-line bg-white" />
+                      <span className="flex-1 truncate text-xs font-medium text-green-800">Foto terpasang</span>
+                      <button type="button" onClick={() => setFormData((prev) => ({ ...prev, photoGroom: "" }))} className="rounded-lg border border-line bg-white px-2.5 py-1 text-xs text-red-700 hover:bg-red-50">
+                        Ganti
+                      </button>
+                    </div>
+                  ) : (
+                    <input
+                      aria-label="Unggah Foto Mempelai Pria"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => handleCouplePhotoUpload("photoGroom", e.target.files?.[0])}
+                      className="block w-full text-sm text-stone file:mr-3 file:rounded-full file:border-0 file:bg-brass/10 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-brass-deep hover:file:bg-brass/20 cursor-pointer"
+                    />
+                  )}
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-stone mb-1.5">Foto Mempelai Wanita (Opsional)</label>
+                  {uploadingIndex === "photoBride" ? (
+                    <div className="flex items-center px-4 py-2.5 rounded-xl border border-line bg-ivory/70 text-sm text-stone">
+                      <RefreshCw className="w-4 h-4 mr-2 animate-spin text-brass-deep" /> Mengunggah foto...
+                    </div>
+                  ) : formData.photoBride ? (
+                    <div className="flex items-center gap-3 rounded-xl border border-line bg-ivory/70 p-2.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={formData.photoBride} alt="Foto mempelai wanita" className="h-12 w-12 rounded-lg object-cover border border-line bg-white" />
+                      <span className="flex-1 truncate text-xs font-medium text-green-800">Foto terpasang</span>
+                      <button type="button" onClick={() => setFormData((prev) => ({ ...prev, photoBride: "" }))} className="rounded-lg border border-line bg-white px-2.5 py-1 text-xs text-red-700 hover:bg-red-50">
+                        Ganti
+                      </button>
+                    </div>
+                  ) : (
+                    <input
+                      aria-label="Unggah Foto Mempelai Wanita"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => handleCouplePhotoUpload("photoBride", e.target.files?.[0])}
+                      className="block w-full text-sm text-stone file:mr-3 file:rounded-full file:border-0 file:bg-brass/10 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-brass-deep hover:file:bg-brass/20 cursor-pointer"
+                    />
+                  )}
+                </div>
+              </div>
+              <div className="pt-2 space-y-2">
+                <label className="block text-xs font-bold text-stone">Gaya Bingkai Foto Mempelai ({pkg.frameLabel})</label>
+                <FramePicker
+                  value={resolvePortraitFrameId(formData.portraitFrame, pkg.id)}
+                  onChange={(id) => setFormData((prev) => ({ ...prev, portraitFrame: id }))}
+                  packageId={pkg.id}
+                  themeFrame={themeDesign.frame}
+                />
               </div>
             </div>
 
