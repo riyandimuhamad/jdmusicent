@@ -76,6 +76,19 @@ disimpan di memori server (per instance) dan situs tetap berjalan.
    gerbang → Eksklusif, lainnya → Premium). Atur paket dan masa aktifnya di
    Manajemen Klien.
 
+## Lagu latar dan konten halaman depan (Desember 2026)
+
+1. Di Supabase **SQL Editor**, jalankan
+   `supabase/migrations/20261216000000_music_bucket.sql` (bucket publik `music`,
+   MP3/M4A maks 12 MB). Setelah itu admin bisa memasang lagu lewat tombol
+   **Pasang lagu latar** di Manajemen Klien. Klien hanya memilih judul lagu; berkas
+   audionya selalu dipasang admin, jadi pastikan lagunya berlisensi.
+2. Testimoni, tim, angka, dan portofolio di halaman depan ada di
+   `src/data/site-content.js`. Isinya masih contoh. Ganti dengan data asli, lalu ubah
+   `sample: true` menjadi `false` di bagian itu. Selama masih contoh, mode
+   pengembangan menampilkan label "Konten contoh" (tidak tampil di produksi).
+3. Opsional: set `NEXT_PUBLIC_ADMIN_WA` untuk nomor WhatsApp yang dipakai portal klien.
+
 ## Deploy pertama kali setelah pembaruan keamanan
 
 1. Di Supabase **SQL Editor**, jalankan

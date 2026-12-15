@@ -199,9 +199,10 @@ Status terakhir:
 ## 7. Yang belum dikerjakan (urutan saran)
 
 **Langkah pemilik di luar kode (belum dikonfirmasi sudah dilakukan)**
-1. Jalankan `supabase/migrations/20261213000000_initial_schema.sql`, `supabase/migrations/20261214000000_lock_down.sql`, dan `supabase/migrations/20261215000000_invitation_packages.sql` di Supabase.
+1. Jalankan `supabase/migrations/20261213000000_initial_schema.sql`, `supabase/migrations/20261214000000_lock_down.sql`, `supabase/migrations/20261215000000_invitation_packages.sql`, dan `supabase/migrations/20261216000000_music_bucket.sql` di Supabase.
 2. Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan `JWT_SECRET` (serta opsional `NEXT_PUBLIC_SITE_URL`) di hosting.
 3. Ganti semua password admin dan PIN klien, karena nilai lamanya pernah terbuka.
+4. Ganti konten contoh di `src/data/site-content.js` dengan data asli, lalu set `sample: false` per bagian.
 
 **Sudah selesai pada tahap Fondasi, Operasional & Pertumbuhan terbaru**
 - T5: skema tabel lengkap + storage bucket di `supabase/migrations/20261213000000_initial_schema.sql`.
@@ -214,12 +215,12 @@ Status terakhir:
 - S4 & T6: `sitemap.js`, `robots.js`, `opengraph-image.js`, JSON-LD `EntertainmentBusiness`, dan halaman Kebijakan Privasi (`/privasi`, UU PDP).
 
 **Sisa pekerjaan berikutnya**
-- S1: admin dan portal klien pindah ke sistem desain baru (`components/site/ui.js`).
-- S6: ganti konten contoh di halaman depan (testimoni, tim, angka "500+", portofolio) dengan data asli dari pemilik.
+- ~~S1~~ selesai: admin dan portal klien memakai token desain baru (ivory, navy, brass); sidebar navy, login dua panel, portal berlatar ivory, keduanya `noindex`.
+- S6 sebagian: konten halaman depan dipusatkan di `src/data/site-content.js` dengan penanda `sample`. Datanya masih contoh; pemilik perlu mengisi data asli.
 - ~~S8~~ selesai: thumbnail tema memuat font sendiri saat terlihat (hanya huruf yang tampil) dan ornamennya baru digambar saat mendekati layar; foto unggahan dikecilkan di browser (`src/lib/compress-image.js`, maks 2000px, WebP).
-- S9: berkas audio berlisensi untuk `SONG_LIST` (`src/data/invitation-packages.js`). Saat ini daftar lagu hanya judul; tim JD memasang audionya.
-- QR check-in tamu (butuh tim JD di lokasi, hanya bila live band juga dipesan).
-- Pindahkan rate limit ke Redis/Upstash bila di-host serverless dengan banyak instance.
+- ~~S9~~ selesai: admin mengunggah MP3/M4A (maks 12 MB, dicek dari isi berkas) ke bucket `music` lewat `/api/admin/music`, lalu memasangnya per klien. Klien hanya mengirim pilihan judul (`bgmRef`).
+- ~~Rate limit Redis~~ selesai: `src/server/rate-limit.js` memakai Upstash REST bila `UPSTASH_REDIS_REST_URL`/`_TOKEN` diset, jatuh ke memori bila tidak.
+- QR check-in tamu (ditunda atas keputusan pemilik; butuh tim JD di lokasi, hanya bila live band juga dipesan).
 - R1–R5 di `AUDIT.md` (pembayaran DP/invoice otomatis, notifikasi WA/email admin, analitik, Sentry/backup, audit aksesibilitas admin/portal).
 
 ## 8. Jebakan yang pernah terjadi
