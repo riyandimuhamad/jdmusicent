@@ -34,7 +34,7 @@ Akun ini hanya ada di mode memori dan tidak pernah aktif di production. Ganti le
 Untuk memakai data Supabase yang asli saat development, salin `.env.example` menjadi
 `.env.local` lalu isi nilainya.
 
-Portal klien (`/portal`) dibuka dengan PIN 6 digit milik tiap klien. PIN dibuat otomatis saat admin
+Portal klien (`/client-portal`) dibuka dengan PIN 6 digit milik tiap klien. PIN dibuat otomatis saat admin
 menambah klien di **Manajemen Klien** dan hanya terlihat oleh admin.
 
 ### Admin pertama di Supabase
@@ -55,7 +55,7 @@ Dengan Supabase, akun `admin` / `admin-lokal-123` **tidak ada**. Buat admin pert
    values ('nama-admin', 'Nama Anda', 'superadmin', 'scrypt$...');
    ```
 
-4. Masuk di `/admin/login`. Admin berikutnya bisa ditambah dari menu **Admin** (khusus superadmin).
+4. Masuk di `/admin/login`. Admin berikutnya bisa ditambah dari menu **Manajemen Admin** (khusus superadmin).
 
 ## Konfigurasi
 
