@@ -34,6 +34,29 @@ Akun ini hanya ada di mode memori dan tidak pernah aktif di production. Ganti le
 Untuk memakai data Supabase yang asli saat development, salin `.env.example` menjadi
 `.env.local` lalu isi nilainya.
 
+Portal klien (`/portal`) dibuka dengan PIN 6 digit milik tiap klien. PIN dibuat otomatis saat admin
+menambah klien di **Manajemen Klien** dan hanya terlihat oleh admin.
+
+### Admin pertama di Supabase
+
+Dengan Supabase, akun `admin` / `admin-lokal-123` **tidak ada**. Buat admin pertama sekali saja:
+
+1. Jalankan semua file di `supabase/migrations/` berurutan di **SQL Editor** (lihat bagian di bawah).
+2. Buat hash kata sandi di komputer Anda (kata sandi tidak tampil saat diketik):
+
+   ```bash
+   node scripts/hash-password.mjs
+   ```
+
+3. Di **SQL Editor**, ganti `username`, nama, dan tempel hash dari langkah 2:
+
+   ```sql
+   insert into public.admins (username, name, role, password)
+   values ('nama-admin', 'Nama Anda', 'superadmin', 'scrypt$...');
+   ```
+
+4. Masuk di `/admin/login`. Admin berikutnya bisa ditambah dari menu **Admin** (khusus superadmin).
+
 ## Konfigurasi
 
 Lihat `.env.example`.
